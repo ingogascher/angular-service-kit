@@ -42,10 +42,13 @@ function newestOf(versions: readonly string[]): string | undefined {
   return versions.toSorted(compareVersions).at(-1);
 }
 
-/** Every stable version up to `latest` that has been published long enough. */
+/** Every stable version up to `latest` that has been published long enough; without a network npm prints only its error. */
 function dueVersions(document: JsonObject): string[] {
   const publishedBy = Date.now() - MIN_RELEASE_AGE_DAYS * DAY_MS;
-  const latest = stringEntries(document['dist-tags'])['latest'] ?? '';
+  const latest = stringEntries(document['dist-tags'])['latest'];
+  if (latest === undefined || document['time'] === undefined) {
+    throw new Error(`npm: ${JSON.stringify(document['error'] ?? 'no versions')}`);
+  }
   return Object.entries(stringEntries(document['time']))
     .filter(([version]) => STABLE.test(version) && compareVersions(version, latest) <= 0)
     .filter(([, published]) => Date.parse(published) <= publishedBy)
