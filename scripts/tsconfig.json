@@ -1,0 +1,4 @@
+{
+  "extends": "../projects/angular-service-kit/tools/tsconfig.json",
+  "include": ["*.ts"]
+}

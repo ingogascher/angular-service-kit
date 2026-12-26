@@ -1,0 +1,12 @@
+node_modules/
+/dist/
+/coverage/
+/.angular/
+/storybook-static/
+*.log
+*.tgz
+# lokaler Zustand von Claude Code (Lauf-Protokolle)
+/.claude/state/
+/.claude/settings.local.json
+.vitest/
+.storybook/storybook.lock

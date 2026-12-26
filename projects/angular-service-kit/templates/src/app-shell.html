@@ -1,0 +1,12 @@
+<header>
+  <mat-toolbar>
+    <ng-content select="[kitAppIcon]" />
+    <ng-content select="[kitAppName]" />
+    <div class="actions">
+      <ng-content select="[kitAppActions]" />
+    </div>
+  </mat-toolbar>
+</header>
+<main>
+  <ng-content />
+</main>

@@ -1,0 +1,7 @@
+{
+  "extends": "../projects/angular-service-kit/config/tsconfig.json",
+  "compilerOptions": {
+    "types": ["vitest/globals"]
+  },
+  "include": ["src/**/*.ts"]
+}

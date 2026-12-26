@@ -1,0 +1,4 @@
+/* A theme file as the kit generates it. */
+html {
+  --mat-sys-primary: light-dark(#336699, #99ccff);
+}

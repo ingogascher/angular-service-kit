@@ -1,0 +1,9 @@
+{
+  "extends": "../projects/angular-service-kit/tools/tsconfig.json",
+  "compilerOptions": {
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "lib": ["ES2024", "DOM"]
+  },
+  "include": ["**/*.ts"]
+}

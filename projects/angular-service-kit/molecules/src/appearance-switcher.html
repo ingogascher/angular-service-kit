@@ -1,0 +1,24 @@
+<mat-button-toggle-group
+  hideSingleSelectionIndicator
+  [attr.aria-label]="labels().group"
+  [value]="store.choice()"
+  (change)="chooseAppearance($event)"
+>
+  <mat-button-toggle value="light" [aria-label]="labels().light" [title]="labels().light">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" />
+    </svg>
+  </mat-button-toggle>
+  <mat-button-toggle value="dark" [aria-label]="labels().dark" [title]="labels().dark">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />
+    </svg>
+  </mat-button-toggle>
+  <mat-button-toggle value="device" [aria-label]="labels().device" [title]="labels().device">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="12" rx="1.5" />
+      <path d="M9 20h6M12 16v4" />
+    </svg>
+  </mat-button-toggle>
+</mat-button-toggle-group>

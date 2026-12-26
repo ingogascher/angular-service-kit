@@ -1,0 +1,7 @@
+{
+  "extends": "../projects/angular-service-kit/config/tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["*.ts", "../projects/angular-service-kit/**/*.stories.ts"]
+}

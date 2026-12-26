@@ -1,0 +1,2 @@
+# Breaks the rules on purpose, checked by tests/gate.test.ts.
+gate-examples/

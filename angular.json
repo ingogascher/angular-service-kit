@@ -1,0 +1,77 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm",
+    "analytics": false
+  },
+  "newProjectRoot": "projects",
+  "projects": {
+    "angular-service-kit": {
+      "projectType": "library",
+      "root": "projects/angular-service-kit",
+      "sourceRoot": "projects/angular-service-kit",
+      "prefix": "kit",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "projects/angular-service-kit/tsconfig.lib.json",
+            "allowedNonPeerDependencies": ["."],
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/angular-service-kit/config",
+                "output": "config"
+              },
+              {
+                "glob": "**/*",
+                "input": "projects/angular-service-kit/styles",
+                "output": "styles"
+              },
+              { "glob": "{README.md,CHANGELOG.md,LICENSE}", "input": "." }
+            ]
+          },
+          "configurations": {
+            "production": {},
+            "development": {
+              "compilationMode": "full",
+              "declarationMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/angular-service-kit/tsconfig.spec.json",
+            "browsers": ["ChromiumHeadless"],
+            "watch": false,
+            "include": ["**/*.spec.ts"],
+            "coverage": true,
+            "coverageReporters": ["text"],
+            "coverageThresholds": { "lines": 90 }
+          }
+        },
+        "storybook": {
+          "builder": "@storybook/angular-vite:start-storybook",
+          "options": {
+            "configDir": ".storybook",
+            "tsConfig": ".storybook/tsconfig.json",
+            "host": "0.0.0.0",
+            "port": 6006,
+            "ci": true
+          }
+        },
+        "build-storybook": {
+          "builder": "@storybook/angular-vite:build-storybook",
+          "options": {
+            "configDir": ".storybook",
+            "tsConfig": ".storybook/tsconfig.json",
+            "outputDir": "storybook-static"
+          }
+        }
+      }
+    }
+  }
+}

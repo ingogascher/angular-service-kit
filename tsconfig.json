@@ -1,0 +1,9 @@
+{
+  "extends": "./projects/angular-service-kit/config/tsconfig.json",
+  "files": [],
+  "references": [
+    { "path": "./projects/angular-service-kit/tsconfig.lib.json" },
+    { "path": "./projects/angular-service-kit/tsconfig.spec.json" },
+    { "path": "./.storybook/tsconfig.json" }
+  ]
+}

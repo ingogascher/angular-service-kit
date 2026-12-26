@@ -1,0 +1,15 @@
+:host {
+  display: inline-block;
+}
+
+svg {
+  display: block;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  margin-block: 0.75rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

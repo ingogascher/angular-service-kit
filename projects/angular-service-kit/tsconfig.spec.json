@@ -1,0 +1,9 @@
+{
+  "extends": "./config/tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../out-tsc/spec",
+    "types": ["@vitest/browser-playwright"]
+  },
+  "include": ["src/**/*.ts", "theme/**/*.ts", "molecules/**/*.ts", "templates/**/*.ts"],
+  "exclude": ["**/*.stories.ts"]
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  "workspaces": {
+    ".": {
+      "entry": [".storybook/theme.generated.css"],
+      // Examples of the gate, read by path in tests/gate/example-app.ts.
+      "ignore": ["gate-examples/**"],
+      "ignoreDependencies": [
+        // The versions the kit is developed with; the package only names them as peers.
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/material",
+        // Comes with the settings of the kit.
+        "stylelint-config-standard",
+        // Read as a file by tests/catalog/accessibility.test.ts.
+        "axe-core",
+      ],
+    },
+    "projects/angular-service-kit": {
+      "entry": ["tools/{cli,eslint,stylelint,dependency-cruiser}.ts"],
+      // Imported by styles/styles.css.
+      "ignoreDependencies": ["@fontsource/roboto"],
+    },
+  },
+}

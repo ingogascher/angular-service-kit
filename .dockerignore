@@ -1,0 +1,5 @@
+# Das Dev-Image braucht nur die Manifeste und die Lock-Datei (npm ci); die Quellen kommen per Bind-Mount.
+*
+!package.json
+!package-lock.json
+!projects/angular-service-kit/package.json
