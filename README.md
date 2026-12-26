@@ -70,6 +70,26 @@ erzeugen sein. In `src/styles.css`:
 
 Die gespeicherte Auswahl wirkt, sobald `AppearanceStore` benutzt wird, etwa durch den Umschalter.
 
+### Darstellung vom ersten Bild an
+
+Bis Angular startet, folgt die Seite sonst dem Gerät und blitzt nach einem Neuladen kurz in der falschen Helligkeit auf. Das
+Paket bringt dafür `browser/appearance.js` mit: Es liest die gespeicherte Auswahl und setzt `color-scheme`; ohne Auswahl, bei
+einem unbekannten Wert oder gesperrtem Speicher tut es nichts. Die App liefert die Datei selbst aus, ein Skript in der Seite
+ist nicht nötig (`Content-Security-Policy: script-src 'self'` genügt). In `angular.json` unter `assets` des Builds:
+
+```json
+{ "glob": "appearance.js", "input": "node_modules/angular-service-kit/browser", "output": "/" }
+```
+
+In `src/index.html` im `<head>`, nach `<base href="/">`, ohne `defer`, `async` und `type="module"`, damit es vor dem ersten
+Bild läuft:
+
+```html
+<script src="appearance.js"></script>
+```
+
+Der Name der Datei trägt keinen Hash: Der Webserver soll sie nicht dauerhaft zwischenspeichern lassen.
+
 ### Einstellungen des Gates
 
 Die App schreibt nur Verweise, keine eigene Fassung. `package.json` der App hat `"type": "module"`.

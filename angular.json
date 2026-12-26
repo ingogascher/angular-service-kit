@@ -26,6 +26,11 @@
               },
               {
                 "glob": "**/*",
+                "input": "projects/angular-service-kit/browser",
+                "output": "browser"
+              },
+              {
+                "glob": "**/*",
                 "input": "projects/angular-service-kit/styles",
                 "output": "styles"
               },

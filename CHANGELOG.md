@@ -5,6 +5,7 @@
 Erste Ausgabe:
 
 - `angular-service-kit/theme`: `AppearanceStore` — helle, dunkle oder die Darstellung des Geräts, je Gerät gespeichert.
+- `browser/appearance.js`: zeigt die gespeicherte Darstellung schon vor dem Start von Angular.
 - `angular-service-kit/molecules`: `AppearanceSwitcher` — Umschalter für die Darstellung.
 - `angular-service-kit/templates`: `AppShell` — App-Rahmen mit Kopfzeile.
 - `angular-service-kit/styles.css`: Grundlage jeder Seite, Roboto aus dem Paket.
