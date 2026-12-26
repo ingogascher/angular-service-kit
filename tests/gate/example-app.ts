@@ -59,8 +59,14 @@ export async function checkFiles(files: readonly string[]): Promise<Finding[]> {
   ];
 }
 
-/** Every import of the app that crosses a boundary, by the file it is in. */
-export async function checkBoundaries(): Promise<Finding[]> {
+/** An import between two files of the app. */
+interface ExampleImport {
+  readonly file: string;
+  readonly imports: string;
+}
+
+/** Every import of the app that crosses a boundary; without this one among the imports checked, it is an error. */
+export async function checkBoundaries({ file, imports }: ExampleImport): Promise<Finding[]> {
   const { output } = await cruise(['src'], {
     ...boundaries.options,
     baseDir: APP,
@@ -69,6 +75,10 @@ export async function checkBoundaries(): Promise<Finding[]> {
   });
   if (typeof output === 'string') {
     throw new Error(`dependency-cruiser gave no result: ${output}`);
+  }
+  const checked = output.modules.find(({ source }) => source === file)?.dependencies ?? [];
+  if (!checked.some(({ resolved }) => resolved === imports)) {
+    throw new Error(`the import of ${imports} in ${file} was not checked`);
   }
   return violationsOf(output);
 }

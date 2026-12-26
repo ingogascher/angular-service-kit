@@ -153,28 +153,32 @@ test.each([
   {
     name: 'slice imports from the shared part',
     file: 'src/app/features/orders/order-total.ts',
+    imports: 'src/app/shared/money/format-money.ts',
     rules: [],
   },
   {
     name: 'slice imports from another slice',
     file: 'src/app/features/customers/customer-orders.counterexample.ts',
+    imports: 'src/app/features/orders/order-total.ts',
     rules: ['slices-are-independent'],
   },
   {
     name: 'organism imports an atom',
     file: 'src/app/ui/organisms/price-list.ts',
+    imports: 'src/app/ui/atoms/price-tag.ts',
     rules: [],
   },
   {
     name: 'atom imports an organism',
     file: 'src/app/ui/atoms/price-overview.counterexample.ts',
+    imports: 'src/app/ui/organisms/price-list.ts',
     rules: ['atomic-design-atoms'],
   },
-])('001 TC-027: $name', async ({ file, rules }) => {
+])('001 TC-027: $name', async ({ file, imports, rules }) => {
   // given: gate-examples/, a small app with slices and stages
 
   // when
-  const findings = await checkBoundaries();
+  const findings = await checkBoundaries({ file, imports });
 
   // then
   expect(findings.filter((finding) => finding.file === file).map(({ rule }) => rule)).toEqual(
