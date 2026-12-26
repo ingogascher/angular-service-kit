@@ -8,7 +8,10 @@ export default defineConfig({
       provider: 'v8',
       include: ['projects/angular-service-kit/tools/**/*.ts', 'scripts/**/*.ts'],
       reporter: ['text'],
-      thresholds: { 'projects/angular-service-kit/tools/**': { lines: 90 } },
+      thresholds: {
+        'projects/angular-service-kit/tools/**': { lines: 90 },
+        'scripts/**': { lines: 75 },
+      },
     },
     projects: [
       { test: { name: 'tools', include: ['tests/*.test.ts'], testTimeout: 120_000 } },
