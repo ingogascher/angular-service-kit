@@ -88,6 +88,19 @@ Bild läuft:
 <script src="appearance.js"></script>
 ```
 
+Der Build von Angular fügt mit seinen Voreinstellungen selbst ein Skript in die Seite ein (kritische Stile); eine strenge
+Richtlinie blockiert es, und die Stile laden nicht. Mit ihr gehört in den Build:
+
+```json
+{
+  "optimization": {
+    "scripts": true,
+    "styles": { "minify": true, "inlineCritical": false },
+    "fonts": true
+  }
+}
+```
+
 Der Name der Datei trägt keinen Hash: Der Webserver soll sie nicht dauerhaft zwischenspeichern lassen.
 
 ### Einstellungen des Gates
