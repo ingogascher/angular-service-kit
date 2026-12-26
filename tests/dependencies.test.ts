@@ -55,11 +55,18 @@ const noReport: AskNpm = () => Promise.resolve({ error: { code: 'ENOLOCK' } });
 /** Without a network npm still prints an object: its error. */
 const noAnswer: AskNpm = () => Promise.resolve({ error: { code: 'ENOTFOUND' } });
 
-/** The registry with these versions, each published so many days ago; the last one is `latest`. */
-function published(daysAgo: Readonly<Record<string, number>>): AskNpm {
+/** The registry with these versions of the package, each published so many days ago; the last one is `latest`. */
+function published(
+  daysAgo: Readonly<Record<string, number>>,
+  { withdrawn }: Readonly<{ withdrawn?: string }> = {},
+): AskNpm {
   const versions = Object.entries({ [LOCKED_VERSION]: LONG_AGO, ...daysAgo });
-  return () =>
-    Promise.resolve({
+  return (args) => {
+    if (!args.includes(PACKAGE)) {
+      return Promise.resolve({ error: { code: 'E404' } });
+    }
+    return Promise.resolve({
+      versions: versions.map(([version]) => version).filter((version) => version !== withdrawn),
       'dist-tags': { latest: versions.at(-1)?.[0] },
       time: Object.fromEntries(
         versions.map(([version, days]) => [
@@ -68,6 +75,13 @@ function published(daysAgo: Readonly<Record<string, number>>): AskNpm {
         ]),
       ),
     });
+  };
+}
+
+/** The project depends on this instead. */
+function dependOn(name: string, specification: string, locked: string): void {
+  writeJson('package.json', { dependencies: { [name]: specification } });
+  writeJson('package-lock.json', { packages: { [`node_modules/${name}`]: { version: locked } } });
 }
 
 async function check(command: 'audit' | 'outdated', askNpm: AskNpm) {
@@ -139,6 +153,33 @@ test.each([
 });
 
 test.each([
+  {
+    name: 'package under another name',
+    dependency: ['alias', `npm:${PACKAGE}@${LOCKED_VERSION}`, LOCKED_VERSION] as const,
+    newer: '1.3.0',
+  },
+  {
+    name: 'release after the locked preview',
+    dependency: [PACKAGE, '2.0.0-rc.1', '2.0.0-rc.1'] as const,
+    newer: '2.0.0',
+  },
+])('001 TC-032: outdated is red: $name', async ({ dependency, newer }) => {
+  // given
+  dependOn(...dependency);
+
+  // when
+  const { exitCode, lines } = await check('outdated', published({ [newer]: LONG_AGO }));
+
+  // then
+  expect(exitCode).not.toBe(0);
+  expect(lines).toContain(`-> ${newer}`);
+});
+
+test.each([
+  {
+    name: 'newer version that was withdrawn',
+    askNpm: published({ '1.2.1': LONG_AGO, '1.3.0': 1 }, { withdrawn: '1.2.1' }),
+  },
   { name: 'newer version for 6 days', askNpm: published({ '1.3.0': 6 }) },
   {
     name: 'later major with an exception',

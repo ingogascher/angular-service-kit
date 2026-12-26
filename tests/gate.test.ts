@@ -163,6 +163,7 @@ test.each([
   { name: 'colour value in the theme file', files: ['theme.generated.css'] },
   { name: 'computed value in a binding', files: ['computed-style.ts', 'computed-style.html'] },
   { name: 'computed value in a style binding of the host', files: ['computed-host-style.ts'] },
+  { name: 'style of the host from a constant', files: ['constant-host-style.ts'] },
 ])('001 TC-026: the check stays green: $name', async ({ files }) => {
   // given
   const examples = files.map((file) => `src/app/features/allowed/${file}`);

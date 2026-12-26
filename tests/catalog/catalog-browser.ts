@@ -1,9 +1,19 @@
 // The built catalogue in a browser without a window, shared by the tests of a file.
 import { type Browser, chromium, type Page } from 'playwright';
 import { afterAll, beforeAll } from 'vitest';
+import { isJsonObject, readJsonObject } from '../../projects/angular-service-kit/tools/json.ts';
 import { serve } from './static-server.ts';
 
 export const CATALOG = 'storybook-static';
+/** Every entry of the built catalogue. */
+export function catalogEntries(): string[] {
+  const { entries } = readJsonObject(`${CATALOG}/index.json`);
+  return Object.values(isJsonObject(entries) ? entries : {})
+    .filter(isJsonObject)
+    .filter(({ type }) => type === 'story')
+    .map(({ id }) => String(id));
+}
+
 /** Without the check that the catalogue starts on its own: axe refuses a second run at the same time. */
 const NO_OWN_CHECK = 'globals=a11y.manual:!true';
 
