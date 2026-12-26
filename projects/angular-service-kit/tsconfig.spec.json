@@ -1,8 +1,12 @@
 {
+  // The entry points of the kit resolve to their sources. As a package they would be bundled once and tested stale.
   "extends": "./config/tsconfig.json",
   "compilerOptions": {
     "outDir": "../../out-tsc/spec",
-    "types": ["@vitest/browser-playwright"]
+    "types": ["@vitest/browser-playwright"],
+    "paths": {
+      "angular-service-kit/*": ["./*/src/public-api.ts"]
+    }
   },
   "include": ["src/**/*.ts", "theme/**/*.ts", "molecules/**/*.ts", "templates/**/*.ts"],
   "exclude": ["**/*.stories.ts"]

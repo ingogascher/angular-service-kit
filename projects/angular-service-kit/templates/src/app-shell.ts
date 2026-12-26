@@ -11,8 +11,4 @@ import { MatToolbar } from '@angular/material/toolbar';
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.css',
 })
-export class AppShell {
-  constructor() {
-    throw new Error('not implemented');
-  }
-}
+export class AppShell {}
