@@ -10,6 +10,9 @@ const PAGE =
 /** What the browser reports for a page that sets nothing itself; there the theme file follows the device. */
 const NOTHING_SET = 'normal';
 
+/** Two frames: Angular has shown the last click by then. */
+const SHOWN = 'new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))';
+
 const catalog = useCatalog();
 
 /** The switcher of the kit after these choices, so that key and value in the storage are the ones of the kit. */
@@ -18,6 +21,7 @@ async function choose(...choices: readonly string[]) {
   for (const name of choices) {
     await page.getByRole('radio', { name, exact: true }).click();
   }
+  await page.evaluate(SHOWN);
   return page;
 }
 
