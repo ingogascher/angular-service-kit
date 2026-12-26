@@ -1,0 +1,14 @@
+{
+  "extraKnownMarketplaces": {
+    "claude-dev-tools": {
+      "source": {
+        "source": "github",
+        "repo": "ingogascher/claude-dev-tools"
+      },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "devtools-angular@claude-dev-tools": true
+  }
+}
