@@ -42,7 +42,7 @@ test.each([
   { choices: ['Light'], expected: 'light' },
   { choices: ['Dark', 'Like the device'], expected: 'light dark' },
 ])(
-  '001 TC-004: before Angular starts, the page has the appearance chosen last: $choices',
+  '001 TC-035: before Angular starts, the page has the appearance chosen last: $choices',
   async ({ choices, expected }) => {
     // given
     const page = await choose(...choices);
@@ -70,7 +70,7 @@ test.each([
       "Object.defineProperty(window, 'localStorage', { get() { throw new Error('denied'); } })",
   },
 ])(
-  '001 TC-004: before Angular starts, the page stays as it is when $name',
+  '001 TC-035: before Angular starts, the page stays as it is when $name',
   async ({ choices, change }) => {
     // given
     const page = await choose(...choices);
