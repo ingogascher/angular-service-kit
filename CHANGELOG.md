@@ -9,5 +9,5 @@ Erste Ausgabe:
 - `angular-service-kit/templates`: `AppShell` — App-Rahmen mit Kopfzeile.
 - `angular-service-kit/styles.css`: Grundlage jeder Seite, Roboto aus dem Paket.
 - Befehl `angular-service-kit`: `theme` (Farbschema aus der Konfiguration, mit Prüfung für das Gate), `audit`, `outdated`.
-- Einstellungen des Gates: TypeScript und Angular-Compiler, ESLint, stylelint, Grenzen (dependency-cruiser), jscpd.
+- Einstellungen des Gates: TypeScript und Angular-Compiler, ESLint, stylelint, Prettier, Grenzen (dependency-cruiser), jscpd.
 - Katalog mit Storybook, geprüft auf fehlende Einträge und auf Barrierefreiheit in hell und dunkel.

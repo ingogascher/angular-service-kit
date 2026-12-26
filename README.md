@@ -19,7 +19,7 @@ Dazu gehören als Peer-Pakete `@angular/core`, `@angular/common`, `@angular/cdk`
 `typescript` (6.0) sowie die Werkzeuge des Gates; die App trägt sie selbst ein, damit ihre Versionen fest sind:
 
 ```sh
-npm install --save-dev --save-exact eslint@10 stylelint@18 dependency-cruiser@18 jscpd@5 knip@6
+npm install --save-dev --save-exact eslint@10 stylelint@18 dependency-cruiser@18 jscpd@5 knip@6 prettier@3
 ```
 
 Die Regelsätze für ESLint und stylelint bringt das Kit in fester Version mit: Eine Verschärfung kommt erst mit einer neuen
@@ -88,10 +88,19 @@ import { createEslintConfig } from 'angular-service-kit/eslint';
 export default createEslintConfig({ tsconfigRootDir: import.meta.dirname, prefix: 'app' });
 ```
 
-`stylelint.config.js`, Aufruf `stylelint --max-warnings=0 "src/**/*.css"`:
+`stylelint.config.js`, Aufruf `stylelint --max-warnings=0 "src/**/*.{css,scss,sass,less}"`:
 
 ```js
 export default { extends: ['angular-service-kit/stylelint'] };
+```
+
+Stile gibt es nur in CSS. ESLint meldet eine Komponente mit einer anderen Stil-Datei, stylelint jede andere Stil-Datei, die es
+findet; deshalb nennt der Aufruf auch die übrigen Endungen.
+
+Format, Aufruf `prettier --check .`, als Verweis in `package.json`:
+
+```json
+{ "prettier": "angular-service-kit/prettier.json" }
 ```
 
 `.dependency-cruiser.js`, Aufruf `depcruise src`:

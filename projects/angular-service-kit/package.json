@@ -44,6 +44,7 @@
     "./templates": "./templates/src/public-api.ts",
     "./styles.css": "./styles/styles.css",
     "./tsconfig.json": "./config/tsconfig.json",
+    "./prettier.json": "./config/prettier.json",
     "./eslint": {
       "types": "./tools/eslint.d.ts",
       "default": "./tools/eslint.js"

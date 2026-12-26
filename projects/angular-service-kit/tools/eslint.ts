@@ -3,9 +3,10 @@
 import comments from '@eslint-community/eslint-plugin-eslint-comments/configs';
 import js from '@eslint/js';
 import angular from 'angular-eslint';
-import type { Linter, Rule } from 'eslint';
+import type { Linter } from 'eslint';
 import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
+import { noFixedHostStyle, noStyleElement, ONLY_COMPUTED_STYLES } from './eslint-rules.ts';
 
 const MAX_CYCLOMATIC_COMPLEXITY = 10;
 const MAX_NESTING_DEPTH = 3;
@@ -16,11 +17,6 @@ const TYPESCRIPT_AND_TEMPLATES = [...TYPESCRIPT, '**/*.html'];
 const PLAIN_JAVASCRIPT = ['**/*.js', '**/*.mjs', '**/*.cjs'];
 /** Settings of tools in the root of an app, outside of every tsconfig.json. */
 const ROOT_SETTINGS = ['*.js', '*.mjs', '*.ts', '*.mts'];
-
-const HTML_COMMENT = /<!--[\s\S]*?-->/g;
-const STYLE_ELEMENT = /<style[\s>]/gi;
-/** Keeps the positions of what follows. */
-const blank = (text: string) => ' '.repeat(text.length);
 
 const SANITIZER_BYPASS = {
   selector:
@@ -35,24 +31,17 @@ const HOST_STYLE = {
     "Property:matches([key.name='style'], [key.value='style'])",
   message: 'A fixed style belongs into the style file of the component.',
 };
-/** The parser of the templates takes `<style>` out before any rule sees it, so this rule reads the source. */
-const noStyleElement: Rule.RuleModule = {
-  meta: {
-    type: 'problem',
-    schema: [],
-    messages: {
-      styleElement: 'Styles belong into the style file of the component, not into the template.',
-    },
+/** ESLint cannot read the file itself; its name is enough, stylelint sees nothing but CSS. */
+const STYLE_FILE_NOT_CSS = {
+  selector:
+    "Decorator[expression.callee.name='Component'] Property[key.name=/^styleUrls?$/] " +
+    ':matches(Literal[value!=/\\.css$/], TemplateElement[value.cooked!=/\\.css$/])',
+  message: 'Styles are written in CSS; the gate checks no other syntax.',
+};
+const OWN_RULES = {
+  'angular-service-kit': {
+    rules: { 'no-style-element': noStyleElement, 'no-fixed-host-style': noFixedHostStyle },
   },
-  create: (context) => ({
-    Program() {
-      const { sourceCode } = context;
-      const template = sourceCode.getText().replace(HTML_COMMENT, blank);
-      for (const { index } of template.matchAll(STYLE_ELEMENT)) {
-        context.report({ loc: sourceCode.getLocFromIndex(index), messageId: 'styleElement' });
-      }
-    },
-  }),
 };
 
 /** What differs from app to app. */
@@ -66,6 +55,7 @@ export interface EslintOptions {
 function typescriptConfig({ tsconfigRootDir, prefix }: EslintOptions): Linter.Config[] {
   return defineConfig({
     files: TYPESCRIPT,
+    plugins: OWN_RULES,
     extends: [
       js.configs.recommended,
       tseslint.configs.strictTypeChecked,
@@ -83,7 +73,8 @@ function typescriptConfig({ tsconfigRootDir, prefix }: EslintOptions): Linter.Co
     rules: {
       complexity: ['error', MAX_CYCLOMATIC_COMPLEXITY],
       'max-depth': ['error', MAX_NESTING_DEPTH],
-      'no-restricted-syntax': ['error', SANITIZER_BYPASS, HOST_STYLE],
+      'no-restricted-syntax': ['error', SANITIZER_BYPASS, HOST_STYLE, STYLE_FILE_NOT_CSS],
+      'angular-service-kit/no-fixed-host-style': 'error',
 
       // An assertion replaces a check; `as const` stays allowed.
       '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
@@ -127,17 +118,14 @@ function typescriptConfig({ tsconfigRootDir, prefix }: EslintOptions): Linter.Co
 function templateConfig(): Linter.Config[] {
   return defineConfig({
     files: ['**/*.html'],
-    plugins: { 'angular-service-kit': { rules: { 'no-style-element': noStyleElement } } },
+    plugins: OWN_RULES,
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
     rules: {
       'angular-service-kit/no-style-element': 'error',
       '@angular-eslint/template/button-has-type': 'error',
       '@angular-eslint/template/no-any': 'error',
       '@angular-eslint/template/no-duplicate-attributes': 'error',
-      '@angular-eslint/template/no-inline-styles': [
-        'error',
-        { allowBindToStyle: 'dynamic', allowNgStyle: false },
-      ],
+      '@angular-eslint/template/no-inline-styles': ['error', ONLY_COMPUTED_STYLES],
       '@angular-eslint/template/no-non-null-assertion': 'error',
       '@angular-eslint/template/no-positive-tabindex': 'error',
       '@angular-eslint/template/prefer-class-binding': 'error',
