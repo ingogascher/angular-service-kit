@@ -1,0 +1,4 @@
+.total {
+  /* stylelint-disable-next-line color-named -- the example needs a rule that is easy to break */
+  color: teal;
+}

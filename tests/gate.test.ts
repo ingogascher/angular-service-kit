@@ -115,6 +115,31 @@ test.each([
     file: 'host-style.counterexample.ts',
     rule: 'no-restricted-syntax',
   },
+  {
+    name: 'constant in a style binding of the host',
+    file: 'host-style-property.counterexample.ts',
+    rule: 'angular-service-kit/no-fixed-host-style',
+  },
+  {
+    name: 'constant style object of the host',
+    file: 'host-style-object.counterexample.ts',
+    rule: 'angular-service-kit/no-fixed-host-style',
+  },
+  {
+    name: 'component with a style file that is not CSS',
+    file: 'style-syntax.counterexample.ts',
+    rule: 'no-restricted-syntax',
+  },
+  {
+    name: 'component with a list of style files, one of them not CSS',
+    file: 'style-syntax-list.counterexample.ts',
+    rule: 'no-restricted-syntax',
+  },
+  {
+    name: 'style file that is not CSS and belongs to no component',
+    file: 'style-syntax.counterexample.scss',
+    rule: 'angular-service-kit/only-css',
+  },
 ])('001 TC-025: the check is red and names file and rule: $name', async (example) => {
   // given
   const { file, checked = file, rule } = example;
@@ -132,11 +157,12 @@ test.each([
   { name: 'as in a template', files: ['alias-in-template.ts', 'alias-in-template.html'] },
   {
     name: 'rule switched off with a reason',
-    files: ['disable-with-reason.ts', 'disable-with-reason.html'],
+    files: ['disable-with-reason.ts', 'disable-with-reason.html', 'disable-with-reason.css'],
   },
   { name: 'colour from the theme, style in a style file', files: ['token-color.css'] },
   { name: 'colour value in the theme file', files: ['theme.generated.css'] },
   { name: 'computed value in a binding', files: ['computed-style.ts', 'computed-style.html'] },
+  { name: 'computed value in a style binding of the host', files: ['computed-host-style.ts'] },
 ])('001 TC-026: the check stays green: $name', async ({ files }) => {
   // given
   const examples = files.map((file) => `src/app/features/allowed/${file}`);

@@ -2,7 +2,7 @@ import { inputBinding } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { page, userEvent } from 'vitest/browser';
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { AppearanceChoice } from 'angular-service-kit/theme';
+import { type AppearanceChoice, AppearanceStore } from 'angular-service-kit/theme';
 import { type AppearanceLabels, AppearanceSwitcher } from './appearance-switcher';
 import { setDevice, shownAppearance } from './testing/device';
 
@@ -72,6 +72,7 @@ describe('AppearanceSwitcher', () => {
       // then
       await expect.element(option(selected)).toBeChecked();
       await expect.poll(shownAppearance).toBe(shown);
+      await expect.poll(() => TestBed.inject(AppearanceStore).appearance()).toBe(shown);
     },
   );
 

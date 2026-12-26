@@ -51,7 +51,7 @@ function compile(files: readonly string[]): Finding[] {
 export async function checkFiles(files: readonly string[]): Promise<Finding[]> {
   const withEnding = (ending: string) => files.filter((file) => file.endsWith(ending));
   const code = [...withEnding('.ts'), ...withEnding('.html')];
-  const styles = withEnding('.css');
+  const styles = [...withEnding('.css'), ...withEnding('.scss')];
   return [
     ...(code.length === 0 ? [] : await lintCode(code)),
     ...(styles.length === 0 ? [] : await lintStyles(styles)),
