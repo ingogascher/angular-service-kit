@@ -1,6 +1,6 @@
 {
   "name": "angular-service-kit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Farbschema, App-Rahmen, Umschalter für die Darstellung und die Einstellungen des Gates für Angular-Apps",
   "license": "MIT",
   "repository": {

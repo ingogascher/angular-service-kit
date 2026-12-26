@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 — 2026-12-27
+
+- Tastaturfokus: Jede Komponente von Material zeigt ihren deutlichen Rahmen.
+- `AppearanceSwitcher`: Die Auswahl hebt sich klar von der Kopfzeile ab, und er bleibt auch bei großer Schrift in der Kopfzeile.
+
 ## 0.1.0 — 2026-12-26
 
 Erste Ausgabe:

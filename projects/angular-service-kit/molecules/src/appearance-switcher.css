@@ -1,12 +1,22 @@
+/* The choice stands out from the header, the focus frame from the choice (WCAG 1.4.11); 48 px is a comfortable target. */
+
+/* No line of text around the icons, here and in the svg below: it would grow with the letters and push the bar out of the header. */
 :host {
-  display: inline-block;
+  display: inline-flex;
+
+  --mat-button-toggle-height: 48px;
+  --mat-button-toggle-label-text-line-height: 0;
+  --mat-button-toggle-selected-state-background-color: var(--mat-sys-primary);
+  --mat-button-toggle-selected-state-text-color: var(--mat-sys-on-primary);
+  --mat-focus-indicator-border-color: currentcolor;
 }
 
+/* As high as the icons of Material, whatever the size of the letters: the header does not grow with them either. */
 svg {
   display: block;
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
-  margin-block: 0.75rem;
+  inline-size: 24px;
+  block-size: 24px;
+  margin-block: 12px;
   fill: none;
   stroke: currentcolor;
   stroke-width: 2;
