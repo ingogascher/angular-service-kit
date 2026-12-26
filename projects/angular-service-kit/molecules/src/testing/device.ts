@@ -1,13 +1,19 @@
 import { cdp } from 'vitest/browser';
-import { vi } from 'vitest';
 import type { Appearance } from 'angular-service-kit/theme';
 
 /** Sets the appearance of the device through the browser and waits until the page has been told. */
 export async function setDevice(appearance: Appearance): Promise<void> {
+  const query = matchMedia(`(prefers-color-scheme: ${appearance})`);
+  if (query.matches) {
+    return;
+  }
+  const told = new Promise((resolve) => {
+    query.addEventListener('change', resolve, { once: true });
+  });
   await cdp().send('Emulation.setEmulatedMedia', {
     features: [{ name: 'prefers-color-scheme', value: appearance }],
   });
-  await vi.waitUntil(() => matchMedia(`(prefers-color-scheme: ${appearance})`).matches);
+  await told;
 }
 
 /** The appearance the browser really paints, whatever led to it. */

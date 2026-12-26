@@ -72,7 +72,7 @@ describe('AppearanceSwitcher', () => {
       // then
       await expect.element(option(selected)).toBeChecked();
       await expect.poll(shownAppearance).toBe(shown);
-      await expect.poll(() => TestBed.inject(AppearanceStore).appearance()).toBe(shown);
+      expect(TestBed.inject(AppearanceStore).appearance()).toBe(shown);
     },
   );
 
