@@ -8,8 +8,15 @@ mat-toolbar {
   gap: 0.75rem;
 }
 
+/* A long name gives way to the actions, so that the header fits a narrow phone. */
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .actions {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 0.5rem;
   margin-inline-start: auto;

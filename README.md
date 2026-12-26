@@ -110,8 +110,10 @@ Die App schreibt nur Verweise, keine eigene Fassung. `package.json` der App hat 
 `tsconfig.json` (TypeScript und Angular-Compiler):
 
 ```json
-{ "extends": "angular-service-kit/tsconfig.json" }
+{ "extends": "angular-service-kit/tsconfig.json", "include": ["src/**/*.ts"] }
 ```
+
+`include` ist nötig: Einstellungen von Werkzeugen im Wurzelverzeichnis (`playwright.config.ts`) prüft ESLint ohne `tsconfig.json`.
 
 `eslint.config.js` (Code, Templates, Tests), Aufruf `eslint --max-warnings=0 .`:
 
@@ -135,6 +137,8 @@ Format, Aufruf `prettier --check .`, als Verweis in `package.json`:
 ```json
 { "prettier": "angular-service-kit/prettier.json" }
 ```
+
+In `.prettierignore` steht `theme.generated.css`: Das Farbschema bleibt so, wie es erzeugt wird, sonst ist `theme --check` rot.
 
 `.dependency-cruiser.js`, Aufruf `depcruise src`:
 

@@ -36,12 +36,12 @@ const STYLE_BINDING = /^\[(?:attr\.)?style[.\]]/;
 
 type HostProperty = Extract<Rule.Node, { type: 'Property' }>;
 
-/** The text of a string in quotes or backticks; empty for everything whose text is not in this place. */
-function staticText(node: HostProperty['key'] | HostProperty['value']): string {
+/** The text of a string in quotes or backticks; nothing for a value whose text is not in this place. */
+function staticText(node: HostProperty['key'] | HostProperty['value']): string | undefined {
   if (node.type === 'TemplateLiteral' && node.expressions.length === 0) {
     return node.quasis.map(({ value }) => value.cooked).join('');
   }
-  return node.type === 'Literal' ? String(node.value) : '';
+  return node.type === 'Literal' ? String(node.value) : undefined;
 }
 
 /** Whether a template with this binding on an element would be red; the host of a component gets the same answer. */
@@ -74,6 +74,9 @@ export const noFixedHostStyle: Rule.RuleModule = {
     [HOST_BINDING](node: HostProperty) {
       const binding = staticText(node.key);
       const expression = staticText(node.value);
+      if (binding === undefined || expression === undefined) {
+        return; // a constant or something put together: whether it is fixed cannot be read here
+      }
       if (STYLE_BINDING.test(binding) && isFixedInTemplate(binding, expression)) {
         context.report({ node, messageId: 'fixedStyle' });
       }
