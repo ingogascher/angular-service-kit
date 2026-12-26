@@ -4,7 +4,7 @@ import { afterAll, beforeAll } from 'vitest';
 import { isJsonObject, readJsonObject } from '../../projects/angular-service-kit/tools/json.ts';
 import { serve } from './static-server.ts';
 
-export const CATALOG = 'storybook-static';
+const CATALOG = 'storybook-static';
 /** Every entry of the built catalogue. */
 export function catalogEntries(): string[] {
   const { entries } = readJsonObject(`${CATALOG}/index.json`);
