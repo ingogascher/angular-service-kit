@@ -1,0 +1,166 @@
+# angular-service-kit
+
+Angular-Bibliothek mit den allgemeinen Bausteinen für Angular-Apps — das Gegenstück zu `go-service-kit`,
+`node-service-kit`, `php-service-kit` und `python-service-kit` für die Oberfläche: Farbschema aus einer Konfiguration,
+App-Rahmen, Umschalter für die Darstellung und die Einstellungen eines strengen Quality Gates. Das Kit enthält keinen Namen,
+keine Farbe und keinen Text einer App. Lizenz: MIT (`LICENSE`).
+
+Angular 22, Angular Material, TypeScript 6.0, Node ≥ 26 (nur zum Bauen und Prüfen).
+
+## Einbinden
+
+Das Paket liegt nicht auf npm. Jede Version hängt als Datei am GitHub-Release; npm installiert sie ohne Zugangsdaten:
+
+```sh
+npm install --save-exact https://github.com/ingogascher/angular-service-kit/releases/download/v0.1.0/angular-service-kit-0.1.0.tgz
+```
+
+Dazu gehören als Peer-Pakete `@angular/core`, `@angular/common`, `@angular/cdk`, `@angular/material` (ab 22.3.4) und
+`typescript` (6.0) sowie die Werkzeuge des Gates; die App trägt sie selbst ein, damit ihre Versionen fest sind:
+
+```sh
+npm install --save-dev --save-exact eslint@10 stylelint@18 dependency-cruiser@18 jscpd@5 knip@6
+```
+
+Die Regelsätze für ESLint und stylelint bringt das Kit in fester Version mit: Eine Verschärfung kommt erst mit einer neuen
+Version des Kits in der App an.
+
+### Farbschema
+
+Die Farben stehen in `theme.config.json` im Wurzelverzeichnis der App. Pflicht sind `primary` und `background`; `secondary`
+und `tertiary` leitet Material sonst aus der Primärfarbe ab. Jeder Wert ist eine Hex-Farbe:
+
+```json
+{
+  "primary": "#336699",
+  "background": "#202830"
+}
+```
+
+```sh
+npx angular-service-kit theme            # schreibt src/theme.generated.css
+npx angular-service-kit theme --check    # für das Gate: rot, wenn Datei und Konfiguration nicht zusammenpassen
+```
+
+Andere Orte: `--config <datei>` und `--theme <datei>`; der Name `theme.generated.css` bleibt, nur diese Datei darf Farbwerte
+enthalten. Sie liegt im Repo der App und wird nie von Hand geändert. Nach einem Update von Angular Material kann sie neu zu
+erzeugen sein. In `src/styles.css`:
+
+```css
+@import './theme.generated.css';
+@import 'angular-service-kit/styles.css';
+```
+
+### Bausteine
+
+```html
+<kit-app-shell>
+  <img kitAppIcon alt="" src="icon.svg" />
+  <span kitAppName>Name der App</span>
+  <kit-appearance-switcher kitAppActions [labels]="labels" />
+  <router-outlet />
+</kit-app-shell>
+```
+
+| Import                          | Was                                                                                                                                                                                                                |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `angular-service-kit/theme`     | `AppearanceStore`: `appearance()` ist `'light'` oder `'dark'`, wie die Seite gerade aussieht; `choice()` die Auswahl (`'light'`, `'dark'`, `'device'`); `choose(…)` wählt und merkt sich die Auswahl auf dem Gerät |
+| `angular-service-kit/molecules` | `AppearanceSwitcher`, `<kit-appearance-switcher [labels]>`: Pflicht-Eingabe `labels` vom Typ `AppearanceLabels` mit den Texten `group`, `light`, `dark`, `device`                                                  |
+| `angular-service-kit/templates` | `AppShell`, `<kit-app-shell>`: Kopfzeile mit den Plätzen `kitAppIcon`, `kitAppName`, `kitAppActions`, darunter der übrige Inhalt                                                                                   |
+
+Die gespeicherte Auswahl wirkt, sobald `AppearanceStore` benutzt wird, etwa durch den Umschalter.
+
+### Einstellungen des Gates
+
+Die App schreibt nur Verweise, keine eigene Fassung. `package.json` der App hat `"type": "module"`.
+
+`tsconfig.json` (TypeScript und Angular-Compiler):
+
+```json
+{ "extends": "angular-service-kit/tsconfig.json" }
+```
+
+`eslint.config.js` (Code, Templates, Tests), Aufruf `eslint --max-warnings=0 .`:
+
+```js
+import { createEslintConfig } from 'angular-service-kit/eslint';
+
+export default createEslintConfig({ tsconfigRootDir: import.meta.dirname, prefix: 'app' });
+```
+
+`stylelint.config.js`, Aufruf `stylelint --max-warnings=0 "src/**/*.css"`:
+
+```js
+export default { extends: ['angular-service-kit/stylelint'] };
+```
+
+`.dependency-cruiser.js`, Aufruf `depcruise src`:
+
+```js
+export { default } from 'angular-service-kit/dependency-cruiser';
+```
+
+- Slices liegen unter `features/<name>/`; keiner importiert aus einem anderen. `shared/` kennt keinen Slice.
+- Die Stufen `theme`, `atoms`, `molecules`, `organisms`, `templates`, `pages` importieren nie aus einer höheren.
+
+Dazu ohne Datei in der App:
+
+| Aufruf                                                                  | Prüft                                                                     |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `jscpd --config node_modules/angular-service-kit/config/jscpd.json src` | doppelter Code, Schwelle 0 %                                              |
+| `knip`                                                                  | toter Code; knip ist ohne Konfiguration am strengsten                     |
+| `angular-service-kit audit`                                             | bekannte Lücken; Ausnahmen in `audit-exceptions.json` (Kennung → Grund)   |
+| `angular-service-kit outdated`                                          | veraltete Pakete; Ausnahmen in `outdated-exceptions.json` (Paket → Grund) |
+
+Eine Regel lässt sich nur mit Begründung abschalten:
+`// eslint-disable-next-line <regel> -- <grund>`, in Stilen `/* stylelint-disable-next-line <regel> -- <grund> */`.
+`no-experimental` gilt auch für fremde Pakete; `userEvent` aus `vitest/browser` braucht deshalb eine Begründung.
+
+## Katalog
+
+`make storybook` zeigt jede Komponente unter <http://127.0.0.1:6006> (anderer Port: `STORYBOOK_PORT=…`). Jede Komponente
+`x.ts` braucht daneben `x.stories.ts`. Die Farben des Katalogs sind erfunden und stehen in `.storybook/theme.config.json`;
+`make theme` erzeugt daraus das Farbschema.
+
+## Gegenbeispiele
+
+`gate-examples/` ist eine kleine App, an der die Tests die Einstellungen des Gates prüfen. Eine Datei, die absichtlich gegen
+eine Regel verstößt, trägt `.counterexample.` im Namen (`named-color.counterexample.css`,
+`type-assertion-in-test.counterexample.spec.ts`); alle anderen Dateien dort sind erlaubt. Die normale Prüfung des Kits lässt
+`gate-examples/` aus. Die Einstellungen selbst kennen die Kennzeichnung nicht: In einer App nimmt der Name keine Datei von der
+Prüfung aus.
+
+## Quality Gate
+
+Alles läuft im Dev-Container (`make dev-up` baut ihn mit den Paketen aus `package-lock.json` und einem Browser,
+`make dev-down` entfernt ihn), nie mit lokalem Node.
+
+| Befehl            | Was                                                                              |
+| ----------------- | -------------------------------------------------------------------------------- |
+| `make quality`    | komplettes Gate: cs → audit → tests — vor jedem Push und jedem Tag               |
+| `make quality-ci` | dasselbe Gate wie in der CI: veraltete Abhängigkeiten warnen nur                 |
+| `make cs-fast`    | schnelle Prüfung ohne Typprüfung und Tests                                       |
+| `make tests`      | alle Tests und der Bau des Pakets                                                |
+| `make format`     | Lint-Befunde und Format korrigieren                                              |
+| `make package`    | `dist/angular-service-kit-<version>.tgz`, genau die Datei für das GitHub-Release |
+| `make lock`       | `package-lock.json` nach einer Änderung an einem Manifest nachziehen             |
+| `make help`       | alle Ziele                                                                       |
+
+Die Schritte: `lint` (eslint, stylelint, prettier, hadolint), `typecheck` (ngc und tsc), `dead-code` (knip), `duplication`
+(jscpd), `architecture` (dependency-cruiser), `policy` (jede Komponente im Katalog, Farbschema des Katalogs passt),
+`deps-audit`, `secrets` (gitleaks über die Historie), `outdated`, `test-unit` (Befehle und Einstellungen), `test-ui`
+(Komponenten in Chromium ohne Fenster), `test-e2e` (jeder Eintrag des Katalogs in hell und dunkel nach WCAG 2.2 AA).
+`complexity`, `test-integration`, `test-contract` und `coverage` entfallen als eigene Schritte; `make` nennt je den Grund.
+Mit `make test-unit FILTER=…` und `make test-ui FILTER=…` läuft nur, was zum Namen passt.
+
+Alle Versionen sind fest. `.npmrc` nimmt nur Versionen, die mindestens 7 Tage veröffentlicht sind. Die CI
+(`.github/workflows/ci.yml`) fährt `make quality-ci` beim Versions-Tag (`v*`) und von Hand.
+
+### Neue Version
+
+Version in `projects/angular-service-kit/package.json` und `CHANGELOG.md` setzen, `make lock`, Gate, Tag `vX.Y.Z`,
+`make package`, die Datei an das Release hängen:
+
+```sh
+gh release create vX.Y.Z dist/angular-service-kit-X.Y.Z.tgz
+```
