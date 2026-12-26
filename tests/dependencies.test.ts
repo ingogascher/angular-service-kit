@@ -78,8 +78,14 @@ function published(
   };
 }
 
+interface Dependency {
+  readonly name: string;
+  readonly specification: string;
+  readonly locked: string;
+}
+
 /** The project depends on this instead. */
-function dependOn(name: string, specification: string, locked: string): void {
+function dependOn({ name, specification, locked }: Dependency): void {
   writeJson('package.json', { dependencies: { [name]: specification } });
   writeJson('package-lock.json', { packages: { [`node_modules/${name}`]: { version: locked } } });
 }
@@ -155,17 +161,21 @@ test.each([
 test.each([
   {
     name: 'package under another name',
-    dependency: ['alias', `npm:${PACKAGE}@${LOCKED_VERSION}`, LOCKED_VERSION] as const,
+    dependency: {
+      name: 'alias',
+      specification: `npm:${PACKAGE}@${LOCKED_VERSION}`,
+      locked: LOCKED_VERSION,
+    },
     newer: '1.3.0',
   },
   {
     name: 'release after the locked preview',
-    dependency: [PACKAGE, '2.0.0-rc.1', '2.0.0-rc.1'] as const,
+    dependency: { name: PACKAGE, specification: '2.0.0-rc.1', locked: '2.0.0-rc.1' },
     newer: '2.0.0',
   },
 ])('001 TC-032: outdated is red: $name', async ({ dependency, newer }) => {
   // given
-  dependOn(...dependency);
+  dependOn(dependency);
 
   // when
   const { exitCode, lines } = await check('outdated', published({ [newer]: LONG_AGO }));
