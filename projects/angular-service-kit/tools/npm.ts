@@ -5,7 +5,16 @@ import { parseJsonObject, type JsonObject } from './json.ts';
 const TIMEOUT_MS = 120_000;
 const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
 
-export function npmJson(args: readonly string[]): Promise<JsonObject> {
+/** Asks npm and answers with the object it prints. */
+export type AskNpm = (args: readonly string[]) => Promise<JsonObject>;
+
+/** What the checks of the dependencies look at: the folder with the manifests and exceptions, and who answers for npm. */
+export interface CheckedProject {
+  readonly folder: string;
+  readonly askNpm: AskNpm;
+}
+
+function npmJson(args: readonly string[]): Promise<JsonObject> {
   return new Promise((resolve, reject) => {
     execFile(
       'npm',
@@ -26,3 +35,6 @@ export function npmJson(args: readonly string[]): Promise<JsonObject> {
     );
   });
 }
+
+/** The project the command runs in. */
+export const CURRENT_PROJECT: CheckedProject = { folder: '.', askNpm: npmJson };

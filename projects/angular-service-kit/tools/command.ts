@@ -1,6 +1,7 @@
 // The command `angular-service-kit` of the package, run in the root of an app.
 import { parseArgs } from 'node:util';
 import { findVulnerabilities } from './audit.ts';
+import { type CheckedProject, CURRENT_PROJECT } from './npm.ts';
 import { findOutdated } from './outdated.ts';
 import { isThemeCurrent, writeTheme } from './theme.ts';
 
@@ -18,7 +19,11 @@ export interface CommandOutput {
   error(line: string): void;
 }
 
-type Command = (args: readonly string[], output: CommandOutput) => Promise<number>;
+type Command = (
+  args: readonly string[],
+  output: CommandOutput,
+  project: CheckedProject,
+) => Promise<number>;
 
 async function theme(args: readonly string[], output: CommandOutput): Promise<number> {
   const { values } = parseArgs({
@@ -42,16 +47,24 @@ async function theme(args: readonly string[], output: CommandOutput): Promise<nu
   return 1;
 }
 
-async function audit(_args: readonly string[], output: CommandOutput): Promise<number> {
-  const findings = await findVulnerabilities();
+async function audit(
+  _args: readonly string[],
+  output: CommandOutput,
+  project: CheckedProject,
+): Promise<number> {
+  const findings = await findVulnerabilities(project);
   findings.forEach((finding) => {
     output.error(finding);
   });
   return findings.length === 0 ? 0 : 1;
 }
 
-async function outdated(_args: readonly string[], output: CommandOutput): Promise<number> {
-  const findings = await findOutdated();
+async function outdated(
+  _args: readonly string[],
+  output: CommandOutput,
+  project: CheckedProject,
+): Promise<number> {
+  const findings = await findOutdated(project);
   findings.forEach(({ line }) => {
     output.log(line);
   });
@@ -66,7 +79,11 @@ const COMMANDS: ReadonlyMap<string, Command> = new Map([
 ]);
 
 /** Runs one command and answers with its exit code. */
-export async function runCommand(args: readonly string[], output: CommandOutput): Promise<number> {
+export async function runCommand(
+  args: readonly string[],
+  output: CommandOutput,
+  project: CheckedProject = CURRENT_PROJECT,
+): Promise<number> {
   const [name = '', ...rest] = args;
   const command = COMMANDS.get(name);
   if (command === undefined) {
@@ -74,7 +91,7 @@ export async function runCommand(args: readonly string[], output: CommandOutput)
     return 1;
   }
   try {
-    return await command(rest, output);
+    return await command(rest, output, project);
   } catch (error) {
     output.error(`${name}: ${error instanceof Error ? error.message : String(error)}`);
     return 1;

@@ -1,7 +1,8 @@
 // Known vulnerabilities in every dependency, development tools included. Each one without a fix is excepted on its own,
 // with a reason, in audit-exceptions.json (advisory -> reason); an exception nothing needs any more is reported too.
+import { join } from 'node:path';
 import { isJsonObject, readExceptions, type JsonObject } from './json.ts';
-import { npmJson } from './npm.ts';
+import type { CheckedProject } from './npm.ts';
 
 const EXCEPTIONS_FILE = 'audit-exceptions.json';
 
@@ -37,9 +38,9 @@ function advisoriesOf(report: JsonObject): Map<string, string> {
 }
 
 /** What makes the check red, one line each. */
-export async function findVulnerabilities(): Promise<string[]> {
-  const exceptions = readExceptions(EXCEPTIONS_FILE);
-  const advisories = advisoriesOf(await npmJson(['audit']));
+export async function findVulnerabilities({ folder, askNpm }: CheckedProject): Promise<string[]> {
+  const exceptions = readExceptions(join(folder, EXCEPTIONS_FILE));
+  const advisories = advisoriesOf(await askNpm(['audit']));
   const open = [...advisories]
     .filter(([id]) => exceptions[id] === undefined)
     .map(([id, description]) => `audit: ${id} ${description}`);
