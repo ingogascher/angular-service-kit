@@ -52,7 +52,8 @@ const oneVulnerability: AskNpm = () =>
   });
 const noVulnerability: AskNpm = () => Promise.resolve({ vulnerabilities: {} });
 const noReport: AskNpm = () => Promise.resolve({ error: { code: 'ENOLOCK' } });
-const noAnswer: AskNpm = () => Promise.reject(new Error('no network'));
+/** Without a network npm still prints an object: its error. */
+const noAnswer: AskNpm = () => Promise.resolve({ error: { code: 'ENOTFOUND' } });
 
 /** The registry with these versions, each published so many days ago; the last one is `latest`. */
 function published(daysAgo: Readonly<Record<string, number>>): AskNpm {
