@@ -12,7 +12,9 @@ const USAGE = `usage: angular-service-kit <command>
              generate the theme file from the colours of the app; --check only compares and fails on a difference
   audit      known vulnerabilities; exceptions with a reason in audit-exceptions.json
   outdated   direct dependencies behind their newest version; exceptions with a reason in outdated-exceptions.json
-             (GATE_CI set: only a warning)`;
+             (GATE_CI set: only a warning)
+  budget --app dist/<app>/browser --limit <kilobytes>
+             the JavaScript a built app loads at its start, compressed; fails over the limit and without any script`;
 
 /** Where a command writes to; `console` in the package. */
 export interface CommandOutput {
@@ -73,8 +75,36 @@ async function outdated(
   return onlyWarns || findings.every(({ fails }) => !fails) ? 0 : 1;
 }
 
-function budget(args: readonly string[]): Promise<number> {
-  return Promise.resolve(initialScripts(args.join()).length);
+const KILOBYTE = 1000;
+const inKilobytes = (bytes: number) => `${(bytes / KILOBYTE).toFixed(1)} KB`;
+
+function budget(args: readonly string[], output: CommandOutput): Promise<number> {
+  const { app, limit } = parseArgs({
+    args: [...args],
+    options: { app: { type: 'string' }, limit: { type: 'string' } },
+  }).values;
+  if (app === undefined) {
+    throw new Error('--app is missing, the folder of the built app');
+  }
+  const maximum = Number(limit) * KILOBYTE;
+  if (!(maximum > 0)) {
+    throw new Error('--limit is missing or no number, the most kilobytes the app may load');
+  }
+  const scripts = initialScripts(app);
+  if (scripts.length === 0) {
+    throw new Error(`${app}/index.html names no script`);
+  }
+  for (const { name, bytes } of scripts) {
+    output.log(`  ${name}: ${inKilobytes(bytes)}`);
+  }
+  const total = scripts.reduce((sum, { bytes }) => sum + bytes, 0);
+  const summary = `initial JavaScript, compressed: ${inKilobytes(total)} of ${inKilobytes(maximum)}`;
+  if (total > maximum) {
+    output.error(`budget: over the limit, ${summary}`);
+    return Promise.resolve(1);
+  }
+  output.log(`budget: ${summary}`);
+  return Promise.resolve(0);
 }
 
 const COMMANDS: ReadonlyMap<string, Command> = new Map([
