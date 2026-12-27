@@ -52,16 +52,16 @@ export class NewPasswordForm {
   /** Answers with the hint for the field that needs another value. */
   private async change(fields: FieldTree<Passwords>) {
     const { current, next } = this.passwords();
-    this.failure.clear();
+    this.failure.tryAgain();
     const failure = await this.session.changePassword(current, next);
-    if (failure?.kind === 'rule') {
-      return hintAt(fields.next, this.labels().rules[failure.rule]);
+    if (failure?.kind !== 'rule' && failure?.kind !== 'rejected') {
+      this.failure.show(failure);
+      return undefined;
     }
-    if (failure?.kind === 'rejected') {
-      return hintAt(fields.current, this.labels().rejected);
-    }
-    this.failure.show(failure);
-    return undefined;
+    this.failure.show(undefined);
+    return failure.kind === 'rule'
+      ? hintAt(fields.next, this.labels().rules[failure.rule])
+      : hintAt(fields.current, this.labels().rejected);
   }
 }
 

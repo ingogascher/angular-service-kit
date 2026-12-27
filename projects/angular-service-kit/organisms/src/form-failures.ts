@@ -14,12 +14,16 @@ export interface FailureLabels {
 
 /** What went wrong with the last attempt to send a form, as far as no field is to blame. */
 export class FormFailure {
-  private readonly failure = signal<SignInFailure | undefined>(undefined);
+  private readonly failure = signal<SignInFailure | 'trying-again' | undefined>(undefined);
 
+  /** Empty during the next attempt: the message keeps its place, and the same one is read again. */
   readonly text = computed(() => {
     const failure = this.failure();
     if (failure === undefined) {
       return undefined;
+    }
+    if (failure === 'trying-again') {
+      return '';
     }
     const labels = this.labels();
     return failure.kind === 'wait' ? labels.wait(failure.seconds) : labels[failure.kind];
@@ -31,8 +35,9 @@ export class FormFailure {
     this.failure.set(failure);
   }
 
-  clear(): void {
-    this.failure.set(undefined);
+  /** The next attempt starts. */
+  tryAgain(): void {
+    this.failure.update((failure) => failure && 'trying-again');
   }
 }
 

@@ -1,5 +1,5 @@
 import { afterNextRender, Component, inject, input, signal } from '@angular/core';
-import { form, FormField, FormRoot, required } from '@angular/forms/signals';
+import { form, FormField, FormRoot, pattern, required } from '@angular/forms/signals';
 import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { BusyButton, Notice } from 'angular-service-kit/molecules';
@@ -9,6 +9,8 @@ import {
 } from 'angular-service-kit/molecules/password-field';
 import { SessionStore } from 'angular-service-kit/session';
 import { type FailureLabels, focusFirstError, FormFailure } from './form-failures';
+
+const NOT_ONLY_SPACES = /\S/;
 
 /** The texts of the form in the language of the app. */
 export interface LoginLabels extends PasswordFieldLabels, FailureLabels {
@@ -48,7 +50,9 @@ export class LoginForm {
   protected readonly fields = form(
     this.credentials,
     (path) => {
-      required(path.name, { message: () => this.labels().nameMissing });
+      const nameMissing = { message: () => this.labels().nameMissing };
+      required(path.name, nameMissing);
+      pattern(path.name, NOT_ONLY_SPACES, nameMissing);
       required(path.password, { message: () => this.labels().passwordMissing });
     },
     { submission: { action: () => this.signIn(), onInvalid: focusFirstError } },
@@ -65,7 +69,8 @@ export class LoginForm {
 
   private async signIn(): Promise<undefined> {
     const { name, password } = this.credentials();
-    this.failure.clear();
-    this.failure.show(await this.session.signIn(name, password));
+    this.failure.tryAgain();
+    // Keyboards of phones add a space after a suggestion; in a password it may be meant.
+    this.failure.show(await this.session.signIn(name.trim(), password));
   }
 }
