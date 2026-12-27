@@ -1,9 +1,8 @@
 <form [formRoot]="fields">
-  @if (failure.text(); as text) {
-  <kit-notice [text]="text" />
-  } @else if (session.ended()) {
-  <kit-notice tone="hint" [text]="labels().ended" />
-  }
+  <kit-notice
+    [text]="failure.text() ?? (session.ended() ? labels().ended : undefined)"
+    [tone]="failure.text() === undefined ? 'hint' : 'error'"
+  />
   <mat-form-field hideRequiredMarker subscriptSizing="dynamic">
     <mat-label>{{ labels().name }}</mat-label>
     <input

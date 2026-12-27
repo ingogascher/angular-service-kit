@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { afterNextRender, Component, inject, input, signal } from '@angular/core';
 import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
@@ -54,6 +54,15 @@ export class LoginForm {
     },
     { submission: { action: () => this.signIn(), onInvalid: focusFirstError } },
   );
+
+  constructor() {
+    afterNextRender(() => {
+      // The page the person was working on is gone, and the focus with it.
+      if (this.session.ended()) {
+        this.fields.name().focusBoundControl();
+      }
+    });
+  }
 
   private async signIn(): Promise<undefined> {
     const { name, password } = this.credentials();

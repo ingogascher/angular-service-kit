@@ -8,12 +8,12 @@ export interface RetryLabels {
   readonly retry: string;
 }
 
-/** Says that something did not work and offers to try it again. */
+/** Says that something did not work and offers to try it again. During the attempt the message is empty, so that it is read again. */
 @Component({
   selector: 'kit-retry-message',
   imports: [BusyButton, Notice],
   template: `
-    <kit-notice [text]="labels().message" />
+    <kit-notice [text]="busy() ? '' : labels().message" />
     <kit-busy-button [text]="labels().retry" [busy]="busy()" (pressed)="retry.emit()" />
   `,
   styleUrl: './retry-message.css',
