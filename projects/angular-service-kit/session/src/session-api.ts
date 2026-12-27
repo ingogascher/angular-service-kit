@@ -29,7 +29,7 @@ export type PasswordFailure =
   SignInFailure | { readonly kind: 'rule'; readonly rule: PasswordRule };
 
 /** The server names the person who is signed in. */
-interface SignedIn {
+export interface SignedIn {
   readonly kind: 'signed-in';
   readonly person: Person;
 }

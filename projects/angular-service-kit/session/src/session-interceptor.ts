@@ -18,15 +18,14 @@ export const sessionInterceptor: HttpInterceptorFn = (request, next) => {
     return next(request);
   }
   const session = inject(SessionStore);
-  const person = session.person();
+  const { visit } = session;
   return next(request).pipe(
     tap({
       error: (error: unknown) => {
-        // A late answer to somebody who has left says nothing about the person who is here now.
         if (
           !(error instanceof HttpErrorResponse) ||
-          person === undefined ||
-          session.person() !== person
+          session.person() === undefined ||
+          session.visit !== visit
         ) {
           return;
         }

@@ -2,11 +2,13 @@ import { Location } from '@angular/common';
 import { computed, DestroyRef, DOCUMENT, inject, Service, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { isSamePerson, type Person } from './person';
-import { type PasswordFailure, SessionApi, type SignInFailure } from './session-api';
+import { type PasswordFailure, SessionApi, type SignedIn, type SignInFailure } from './session-api';
 import { OPEN_ANEW, SESSION_PATHS } from './session-paths';
 
 type SessionState =
-  | { readonly status: 'unknown' | 'unreachable' }
+  | { readonly status: 'unknown' }
+  /** With the person as last known when their page is open. */
+  | { readonly status: 'unreachable'; readonly person: Person | undefined }
   | { readonly status: 'signed-out'; readonly ended: boolean }
   | { readonly status: 'signed-in'; readonly person: Person };
 
@@ -26,6 +28,17 @@ function isWantedPage(value: unknown): value is WantedPage {
   );
 }
 
+/** Starts the work unless it is already running; whoever asks meanwhile gets the same result. */
+function shareWhileRunning<T>(work: () => Promise<T>): () => Promise<T> {
+  let running: Promise<T> | undefined;
+  return () => {
+    running ??= work().finally(() => {
+      running = undefined;
+    });
+    return running;
+  };
+}
+
 /** Who is signed in, and everything that starts, prolongs or ends it. */
 @Service()
 export class SessionStore {
@@ -38,9 +51,18 @@ export class SessionStore {
   private readonly state = signal<SessionState>({ status: 'unknown' });
   private readonly asking = signal(false);
   private reportKnown: () => void = () => undefined;
-  private renewing: Promise<void> | undefined;
   /** Whose data the memory of the page may hold, also after they have left. */
   private lastPersonId: string | undefined;
+
+  private currentVisit = 0;
+
+  /**
+   * Counts how often somebody came, left or got another password. An answer to a request from an earlier visit says
+   * nothing about the present one.
+   */
+  get visit(): number {
+    return this.currentVisit;
+  }
 
   /** Settles once it is known whether somebody is signed in; an unreachable server is waited out. */
   readonly known = new Promise<void>((resolve) => {
@@ -51,12 +73,12 @@ export class SessionStore {
   readonly person = computed(
     () => {
       const state = this.state();
-      return state.status === 'signed-in' ? state.person : undefined;
+      return 'person' in state ? state.person : undefined;
     },
     { equal: isSamePerson },
   );
 
-  /** The app was opened and the server does not say whether somebody is signed in. */
+  /** The server does not say who is signed in, and the app cannot go on without knowing: `check` tries again. */
   readonly unreachable = computed(() => this.state().status === 'unreachable');
 
   /** The session ended while the app was open. */
@@ -68,29 +90,18 @@ export class SessionStore {
   /** The server is being asked who is signed in. */
   readonly checking = this.asking.asReadonly();
 
+  /** Asks the server who is signed in. */
+  readonly check = shareWhileRunning(async () => {
+    this.asking.set(true);
+    await this.follow(() => this.askWhoIsSignedIn());
+    this.asking.set(false);
+  });
+
+  private readonly askForNewToken = shareWhileRunning(() => this.api.renew());
+
   constructor() {
     this.checkOnReturn();
     void this.check();
-  }
-
-  /** Asks the server who is signed in. */
-  async check(): Promise<void> {
-    const before = this.state();
-    this.asking.set(true);
-    const answer = await this.api.askWhoIsSignedIn();
-    this.asking.set(false);
-    if (this.state() !== before) {
-      return; // somebody signed in or out in the meantime, which is newer than this answer
-    }
-    if (answer.kind === 'signed-in') {
-      await this.update(answer.person);
-    } else if (before.status === 'signed-in') {
-      await (answer.kind === 'rejected' ? this.end() : undefined);
-    } else if (answer.kind === 'rejected') {
-      this.leave({ ended: false });
-    } else {
-      this.state.set({ status: 'unreachable' });
-    }
   }
 
   /** Signs in and leads to the page that was wanted; answers with the reason when it fails. */
@@ -126,12 +137,17 @@ export class SessionStore {
     if (change.kind !== 'signed-in') {
       return change;
     }
-    // Only a new token lifts the lock. Without one the new password is the way in.
+    this.currentVisit += 1;
+    // Only a new token lifts the lock, and one that was asked for before the change does not.
     const renewed = await this.api.renew();
-    if (renewed.kind !== 'signed-in') {
+    if (renewed.kind === 'signed-in') {
+      if (this.accept(renewed.person)) {
+        await this.router.navigateByUrl(this.paths.start, { replaceUrl: true });
+      }
+    } else if (renewed.kind === 'rejected') {
       await this.end();
-    } else if (this.accept(renewed.person)) {
-      await this.router.navigateByUrl(this.paths.start, { replaceUrl: true });
+    } else {
+      this.state.set({ status: 'unreachable', person: this.person() });
     }
     return undefined;
   }
@@ -146,35 +162,56 @@ export class SessionStore {
     await this.router.navigateByUrl(this.paths.login, { replaceUrl: true, state: wantedPage });
   }
 
-  /**
-   * The server refuses data until the password is changed. The token may only be older than the change, so it is
-   * renewed first; refusals that arrive meanwhile wait for the same answer.
-   */
+  /** The server refuses data until the password is changed. The token may only be older than the change, so it is renewed. */
   renew(): Promise<void> {
-    this.renewing ??= this.renewOnce().finally(() => {
-      this.renewing = undefined;
-    });
-    return this.renewing;
+    return this.follow(this.askForNewToken);
   }
 
-  private async renewOnce(): Promise<void> {
-    const before = this.state();
-    const answer = await this.api.renew();
-    if (this.state() !== before) {
+  /** The lock comes from the token, which may be older than the change of the password; only a new one is sure. */
+  private async askWhoIsSignedIn(): Promise<SignedIn | SignInFailure> {
+    const answer = await this.api.askWhoIsSignedIn();
+    return answer.kind === 'signed-in' && answer.person.mustChangePassword
+      ? this.askForNewToken()
+      : answer;
+  }
+
+  /** Asks the server and follows its answer, unless the visit has changed in the meantime. */
+  private async follow(ask: () => Promise<SignedIn | SignInFailure>): Promise<void> {
+    const { visit } = this;
+    const answer = await ask();
+    if (visit !== this.visit) {
       return;
     }
     if (answer.kind === 'signed-in') {
-      await this.update(answer.person);
+      await this.goOnWith(answer.person);
     } else if (answer.kind === 'rejected') {
-      await this.end();
+      await this.goOnWithNobody();
+    } else if (this.state().status === 'unknown') {
+      this.state.set({ status: 'unreachable', person: undefined });
     }
   }
 
-  /** Takes over what the server says about the person while the app is open. */
-  private async update(person: Person): Promise<void> {
-    const wasOpen = this.person() !== undefined;
-    if (this.accept(person) && wasOpen && person.mustChangePassword) {
-      await this.router.navigateByUrl(this.paths.newPassword, { replaceUrl: true });
+  private async goOnWith(person: Person): Promise<void> {
+    const wasSignedOut = this.state().status === 'signed-out';
+    const before = this.person();
+    if (!this.accept(person)) {
+      return;
+    }
+    if (wasSignedOut) {
+      await this.router.navigateByUrl(this.wantedAddress(person), { replaceUrl: true });
+    } else if (before !== undefined && before.mustChangePassword !== person.mustChangePassword) {
+      const { newPassword, start } = this.paths;
+      await this.router.navigateByUrl(person.mustChangePassword ? newPassword : start, {
+        replaceUrl: true,
+      });
+    }
+  }
+
+  private async goOnWithNobody(): Promise<void> {
+    if (this.person() !== undefined) {
+      await this.end();
+    } else if (this.state().status !== 'signed-out') {
+      this.leave({ ended: false });
     }
   }
 
@@ -184,6 +221,9 @@ export class SessionStore {
       this.openAnew(this.location.prepareExternalUrl(this.paths.start));
       return false;
     }
+    if (this.person() === undefined) {
+      this.currentVisit += 1;
+    }
     this.lastPersonId = person.id;
     this.state.set({ status: 'signed-in', person });
     this.reportKnown();
@@ -191,6 +231,7 @@ export class SessionStore {
   }
 
   private leave({ ended }: { readonly ended: boolean }): void {
+    this.currentVisit += 1;
     this.state.set({ status: 'signed-out', ended });
     this.reportKnown();
   }
@@ -203,16 +244,24 @@ export class SessionStore {
       : this.paths.start;
   }
 
+  /** In another window somebody may have signed in or out; with two visible ones only the focus tells of a return. */
   private checkOnReturn(): void {
     const document = inject(DOCUMENT);
+    const window = document.defaultView;
     const check = () => {
-      if (document.visibilityState === 'visible' && this.person() !== undefined) {
+      const { status } = this.state();
+      if (
+        document.visibilityState === 'visible' &&
+        (status === 'signed-in' || status === 'signed-out')
+      ) {
         void this.check();
       }
     };
     document.addEventListener('visibilitychange', check);
+    window?.addEventListener('focus', check);
     inject(DestroyRef).onDestroy(() => {
       document.removeEventListener('visibilitychange', check);
+      window?.removeEventListener('focus', check);
     });
   }
 }
