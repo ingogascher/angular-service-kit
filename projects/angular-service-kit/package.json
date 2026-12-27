@@ -55,6 +55,7 @@
     "./organisms": "./organisms/src/public-api.ts",
     "./organisms/login-form": "./organisms/src/login-form.ts",
     "./organisms/new-password-form": "./organisms/src/new-password-form.ts",
+    "./organisms/snap-list": "./organisms/src/snap-list.ts",
     "./templates": "./templates/src/public-api.ts",
     "./testing": "./testing/src/public-api.ts",
     "./styles.css": "./styles/styles.css",

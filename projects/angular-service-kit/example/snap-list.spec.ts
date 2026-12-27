@@ -1,0 +1,275 @@
+import { Component, signal } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
+import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { SnapItem, SnapList } from 'angular-service-kit/organisms/snap-list';
+import { AppShell } from 'angular-service-kit/templates';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { cdp, page } from 'vitest/browser';
+
+/** Something in an entry, higher or lower than the page. */
+interface Entry {
+  readonly name: string;
+  /** The height of its content in heights of the list. */
+  readonly height: number;
+}
+
+const LOW = 0.2;
+const TALL = 1.5;
+
+@Component({ selector: 'kit-example-dialog', template: '<button type="button">Close</button>' })
+class ExampleDialog {}
+
+@Component({
+  selector: 'kit-example-snap-page',
+  imports: [AppShell, MatMenu, MatMenuItem, MatMenuTrigger, SnapItem, SnapList],
+  template: `
+    <kit-app-shell>
+      <span kitAppName>Name</span>
+      <button kitAppActions type="button" [matMenuTriggerFor]="menu">Menu</button>
+      <mat-menu #menu><button mat-menu-item type="button">Point</button></mat-menu>
+      @if (withNavigation()) {
+        <nav kitAppNavigation>Navigation</nav>
+      }
+      <kit-snap-list (shown)="shown.set($event)">
+        @for (entry of entries(); track entry.name) {
+          <kit-snap-item>
+            <div [style.block-size.px]="entry.height * pageHeight()">{{ entry.name }}</div>
+          </kit-snap-item>
+        }
+      </kit-snap-list>
+    </kit-app-shell>
+  `,
+})
+class SnapPage {
+  readonly entries = signal<readonly Entry[]>([]);
+  readonly withNavigation = signal(false);
+  readonly shown = signal<number | undefined>(undefined);
+  /** The height the list should have; the test measures it. */
+  readonly pageHeight = signal(0);
+}
+
+const PHONE = { width: 360, height: 640 };
+
+const list = () => found('kit-snap-list');
+const entryNumber = (number: number) => found(`kit-snap-item:nth-of-type(${String(number)})`);
+/** How far the beginning of an entry lies below the beginning of the list. */
+const offsetOf = (number: number) =>
+  Math.round(entryNumber(number).getBoundingClientRect().top - list().getBoundingClientRect().top);
+
+function found(selector: string): HTMLElement {
+  const element = document.querySelector<HTMLElement>(selector);
+  if (element === null) {
+    throw new Error(`there is no ${selector}`);
+  }
+  return element;
+}
+
+async function openPage(
+  heights: readonly number[],
+  withNavigation = false,
+): Promise<ComponentFixture<SnapPage>> {
+  const fixture = TestBed.createComponent(SnapPage);
+  fixture.componentInstance.entries.set(named(heights));
+  fixture.componentInstance.withNavigation.set(withNavigation);
+  await fixture.whenStable();
+  fixture.componentInstance.pageHeight.set(
+    PHONE.height - found('header').getBoundingClientRect().height,
+  );
+  await fixture.whenStable();
+  if (heights.length > 1) {
+    expect(list().scrollHeight, 'given: the list scrolls').toBeGreaterThan(list().clientHeight);
+  }
+  return fixture;
+}
+
+const named = (heights: readonly number[]): Entry[] =>
+  heights.map((height, index) => ({ name: `Entry ${String(index + 1)}`, height }));
+
+/** Shows a place without a key, as a swipe would. */
+async function swipeTo(place: number): Promise<void> {
+  list().scrollTo({ top: place, behavior: 'instant' });
+  await atRest();
+  expect(list().scrollTop, 'given: the place is shown').toBeCloseTo(place, 0);
+}
+
+/** Until the list stands still for several frames. */
+async function atRest(): Promise<void> {
+  let [before, still] = [Number.NaN, 0];
+  while (still < 10) {
+    await new Promise(requestAnimationFrame);
+    still = list().scrollTop === before ? still + 1 : 0;
+    before = list().scrollTop;
+  }
+}
+
+/** A key of the device, wherever the focus is. */
+async function press(key: string): Promise<void> {
+  await cdp().send('Input.dispatchKeyEvent', { type: 'keyDown', key, code: key });
+  await cdp().send('Input.dispatchKeyEvent', { type: 'keyUp', key, code: key });
+}
+
+async function setMotion(value: 'reduce' | 'no-preference'): Promise<void> {
+  await cdp().send('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-reduced-motion', value }],
+  });
+}
+
+describe('SnapList', () => {
+  beforeEach(async () => {
+    await page.viewport(PHONE.width, PHONE.height);
+    await setMotion('reduce');
+  });
+
+  it.each([
+    { content: 'low', height: LOW, withNavigation: false, inLists: 1 },
+    { content: 'low, below a navigation', height: LOW, withNavigation: true, inLists: 1 },
+    {
+      content: 'one and a half times the page',
+      height: TALL,
+      withNavigation: false,
+      inLists: TALL,
+    },
+  ])('007 TC-003: content $content', async ({ height, withNavigation, inLists }) => {
+    // when
+    await openPage([height, LOW], withNavigation);
+
+    // then
+    const place = list().getBoundingClientRect();
+    const header = found('header').getBoundingClientRect();
+    expect(place.top).toBeCloseTo(header.bottom, 0);
+    expect(place.bottom).toBeCloseTo(PHONE.height, 0);
+    expect(entryNumber(1).getBoundingClientRect().height).toBeCloseTo(place.height * inLists, 0);
+    expect(document.documentElement.scrollHeight).toBe(PHONE.height);
+  });
+
+  /** Three entries, the second is one and a half pages high: places in heights of the list. */
+  it.each([
+    { from: 'first', at: 0, key: 'ArrowDown', then: 'the beginning of the second', place: 1 },
+    { from: 'end of the second', at: 1.5, key: 'ArrowDown', then: 'the third', place: 2.5 },
+    { from: 'third', at: 2.5, key: 'ArrowDown', then: 'the third', place: 2.5 },
+    { from: 'beginning of the second', at: 1, key: 'ArrowUp', then: 'the first', place: 0 },
+    { from: 'first', at: 0, key: 'ArrowUp', then: 'the first', place: 0 },
+  ])('007 TC-004: $from, $key shows $then', async ({ at, key, place }) => {
+    // given
+    await openPage([LOW, TALL, LOW]);
+    const height = list().clientHeight;
+    await swipeTo(at * height);
+
+    // when
+    await press(key);
+
+    // then
+    await atRest();
+    expect(list().scrollTop / height).toBeCloseTo(place, 1);
+  });
+
+  it('007 TC-004: beginning of the second, ArrowDown shows more of the second', async () => {
+    // given
+    await openPage([LOW, TALL, LOW]);
+    const height = list().clientHeight;
+    await swipeTo(height);
+
+    // when
+    await press('ArrowDown');
+
+    // then
+    await atRest();
+    expect(list().scrollTop / height).toBeGreaterThan(1.1);
+    expect(list().scrollTop / height).toBeLessThanOrEqual(1.51);
+  });
+
+  it.each([
+    {
+      open: 'menu',
+      opening: async () => {
+        await page.getByRole('button', { name: 'Menu' }).click();
+        await expect.element(page.getByRole('menu')).toBeVisible();
+      },
+    },
+    {
+      open: 'dialog',
+      opening: async () => {
+        TestBed.inject(MatDialog).open(ExampleDialog);
+        await expect.element(page.getByRole('dialog')).toBeVisible();
+      },
+    },
+  ])('007 TC-004: first with an open $open, ArrowDown shows the first', async ({ opening }) => {
+    // given
+    await openPage([LOW, TALL, LOW]);
+    await opening();
+
+    // when
+    await press('ArrowDown');
+
+    // then
+    await atRest();
+    expect(list().scrollTop).toBe(0);
+  });
+
+  it.each([
+    {
+      change: 'the phone is turned',
+      apply: async () => {
+        await page.viewport(PHONE.height, PHONE.width);
+      },
+    },
+    {
+      change: 'three entries come at the end',
+      apply: async (fixture: ComponentFixture<SnapPage>) => {
+        fixture.componentInstance.entries.set(named(Array.from({ length: 8 }, () => LOW)));
+        await fixture.whenStable();
+      },
+    },
+  ])('007 TC-005: $change, the third entry stays', async ({ apply }) => {
+    // given
+    const fixture = await openPage([LOW, LOW, LOW, LOW, LOW]);
+    await swipeTo(2 * list().clientHeight);
+    await vi.waitFor(() => {
+      expect(fixture.componentInstance.shown()).toBe(2);
+    });
+
+    // when
+    await apply(fixture);
+
+    // then
+    await atRest();
+    expect(offsetOf(3)).toBe(0);
+    expect(entryNumber(3).getBoundingClientRect().height).toBeCloseTo(list().clientHeight, 0);
+    expect(fixture.componentInstance.shown()).toBe(2);
+  });
+
+  it.each([
+    { motion: 'reduce', between: false },
+    { motion: 'no-preference', between: true },
+  ] as const)('007 TC-006: motion $motion', async ({ motion, between }) => {
+    // given
+    await setMotion(motion);
+    await openPage([LOW, LOW]);
+    const places = new Set<number>();
+    list().addEventListener('scroll', () => places.add(list().scrollTop));
+
+    // when
+    await press('ArrowDown');
+
+    // then
+    await atRest();
+    const height = list().clientHeight;
+    expect(list().scrollTop).toBeCloseTo(height, 0);
+    expect([...places].some((place) => place > 1 && place < height - 1)).toBe(between);
+  });
+
+  it('007 TC-006: two quick keys while it glides, the third entry', async () => {
+    // given
+    await setMotion('no-preference');
+    await openPage([LOW, LOW, LOW, LOW]);
+
+    // when
+    await press('ArrowDown');
+    await press('ArrowDown');
+
+    // then
+    await atRest();
+    expect(offsetOf(3)).toBe(0);
+  });
+});
