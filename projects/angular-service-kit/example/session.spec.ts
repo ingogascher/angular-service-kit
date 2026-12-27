@@ -257,19 +257,36 @@ describe('Session', () => {
     await expect.element(login.submit).toBeVisible();
   });
 
-  it('002 TC-038: the person has signed out in another window, no hint appears', async () => {
+  it.each([
+    { name: 'without a return to this one', comeBack: () => undefined },
+    { name: 'then a return to this one', comeBack: returnToApp },
+  ])('002 TC-038: signing out in another window, $name: no hint appears', async ({ comeBack }) => {
     // given
     await openSecondPage(server);
-    await signOutInAnotherWindow(server);
 
     // when
-    returnToApp();
+    await signOutInAnotherWindow(server);
+    comeBack();
 
     // then
     await expect.element(login.submit).toBeVisible();
     await settled();
     await expect.element(login.hint).not.toBeInTheDocument();
     await expect.element(login.submit).toBeVisible();
+  });
+
+  it('002 TC-038: this window saw the end first, then the news of signing out: the start page follows', async () => {
+    // given
+    await endSessionOnSecondPage();
+    server.signedIn = CARLA;
+    await signOutInAnotherWindow(server);
+    await expect.element(login.hint).not.toBeInTheDocument();
+
+    // when
+    await signInAs(CARLA.name);
+
+    // then
+    await expect.element(startPage).toBeVisible();
   });
 
   it('002 TC-038: a page for everybody stays when somebody signs in in another window', async () => {
