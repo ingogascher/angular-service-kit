@@ -3,7 +3,7 @@ import { MatToolbar } from '@angular/material/toolbar';
 
 /**
  * The frame of an app: a header above the page. The app fills it through attributes on its own elements:
- * `kitAppIcon`, `kitAppName` and `kitAppActions`; everything else is the page itself.
+ * `kitAppIcon`, `kitAppName` and `kitAppActions`, below them `kitAppNavigation`; everything else is the page itself.
  */
 @Component({
   selector: 'kit-app-shell',

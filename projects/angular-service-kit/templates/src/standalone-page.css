@@ -1,0 +1,13 @@
+:host {
+  display: grid;
+  place-content: center;
+  grid-template-columns: minmax(0, 22rem);
+  box-sizing: border-box;
+  min-block-size: 100dvh;
+  padding: 1rem;
+}
+
+main {
+  display: grid;
+  gap: 1.5rem;
+}
