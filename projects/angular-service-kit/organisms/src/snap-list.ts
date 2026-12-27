@@ -34,6 +34,7 @@ const OPEN_ABOVE = 'dialog[open], [role="dialog"], [role="alertdialog"], [role="
   styleUrl: './snap-list.css',
   host: {
     '(document:keydown)': 'moveWithKey($event)',
+    '(focusin)': 'rememberFocus($event)',
     '(scroll)': 'move()',
     '(scrollend)': 'comeToRest()',
     '(pointerdown)': 'arrived()',
@@ -63,6 +64,8 @@ export class SnapList {
   private kept: Element | undefined;
   /** Where the list glides to; the next key goes on from there. */
   private destination: number | undefined;
+  /** The entry that had the focus last. */
+  private focused: SnapItem | undefined;
   private held = false;
   private onTheWay = false;
   private rest: ReturnType<typeof setTimeout> | undefined;
@@ -79,6 +82,7 @@ export class SnapList {
       for (const { element } of this.items()) {
         observer.observe(element); // does nothing for one it already observes
       }
+      this.replaceLostFocus();
     });
     // Ahead of the observer above in every frame: what is shown is still the entry from before the change.
     const size = new ResizeObserver(() => {
@@ -124,14 +128,35 @@ export class SnapList {
     this.takeFocusAlong();
   }
 
+  protected rememberFocus({ target }: FocusEvent): void {
+    this.focused = this.items().find(
+      ({ element }) => target instanceof Node && element.contains(target),
+    );
+  }
+
   /** Enter would otherwise act on an entry nobody sees. A focus outside of the entries stays where it is. */
   private takeFocusAlong(): void {
     const { activeElement } = this.document;
     const { shownElement: shown } = this;
     const focused = this.items().find(({ element }) => element.contains(activeElement));
     if (focused !== undefined && focused.element !== shown && shown instanceof HTMLElement) {
-      shown.tabIndex = -1;
-      shown.focus({ preventScroll: true });
+      focusEntry(shown);
+    }
+  }
+
+  /** An entry that goes takes the focus with it, back to the beginning of the page; what takes its place gets it. */
+  private replaceLostFocus(): void {
+    const { focused, document } = this;
+    if (focused === undefined || this.items().includes(focused)) {
+      return;
+    }
+    this.focused = undefined;
+    const { top } = this.element.getBoundingClientRect();
+    const next = this.items().find(
+      ({ element }) => element.getBoundingClientRect().bottom > top + TOLERANCE,
+    );
+    if (next !== undefined && document.activeElement === document.body) {
+      focusEntry(next.element);
     }
   }
 
@@ -260,6 +285,11 @@ export class SnapList {
       (event.target instanceof Element && usesKey(event.target, down, this.element))
     );
   }
+}
+
+function focusEntry(entry: HTMLElement): void {
+  entry.tabIndex = -1;
+  entry.focus({ preventScroll: true });
 }
 
 function afterFrames(document: Document, count: number, callback: () => void): void {

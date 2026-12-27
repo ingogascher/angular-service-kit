@@ -1,6 +1,6 @@
 {
   "name": "angular-service-kit",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "description": "Anmeldung, Farbschema, App-Rahmen, Umschalter für die Darstellung und die Einstellungen des Gates für Angular-Apps",
   "license": "MIT",
   "repository": {
@@ -59,6 +59,7 @@
     "./templates": "./templates/src/public-api.ts",
     "./testing": "./testing/src/public-api.ts",
     "./styles.css": "./styles/styles.css",
+    "./base.css": "./styles/base.css",
     "./tsconfig.json": "./config/tsconfig.json",
     "./prettier.json": "./config/prettier.json",
     "./eslint": {

@@ -385,6 +385,29 @@ describe('SnapList', () => {
     expect(offsetOf(2)).toBe(0);
   });
 
+  it.each([
+    { focus: 'in the entry that goes', inEntry: true },
+    { focus: 'nowhere', inEntry: false },
+  ])('008 TC-006: an entry is replaced, the focus is $focus', async ({ inEntry }) => {
+    // given
+    const fixture = await openPage([LOW, LOW, LOW]);
+    await swipeTo(2 * list().clientHeight);
+    if (inEntry) {
+      entryNumber(3).querySelector('button')?.focus();
+    }
+    const others = named([LOW, LOW]);
+    const added = ['New', 'Next'].map((name) => ({ name, height: LOW }));
+
+    // when
+    fixture.componentInstance.entries.set([...others, ...added]);
+    await fixture.whenStable();
+
+    // then
+    await atRest();
+    expect(offsetOf(3)).toBe(0);
+    expect(document.activeElement).toBe(inEntry ? entryNumber(3) : document.body);
+  });
+
   it('007 TC-004: a key with the focus outside of the list, the focus stays', async () => {
     // given
     await openPage([LOW, LOW]);

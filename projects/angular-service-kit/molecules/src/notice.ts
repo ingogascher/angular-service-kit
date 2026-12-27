@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 
-type Tone = 'error' | 'hint';
+export type Tone = 'error' | 'hint';
 
 /** Screen readers interrupt for an error; a hint waits until they have finished. */
 const REGIONS: readonly { readonly role: string; readonly tone: Tone }[] = [

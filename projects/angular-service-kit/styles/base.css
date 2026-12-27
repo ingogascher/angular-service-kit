@@ -1,0 +1,15 @@
+/* The base of every page of an app with a font of its own: colours and type from the tokens of the theme. */
+
+/* The clearly visible focus frame of Material, off by default; the same as its Sass mixin strong-focus-indicators(). */
+html {
+  --mat-focus-indicator-display: block;
+  --mat-focus-indicator-border-color: var(--mat-sys-secondary);
+  --mat-focus-indicator-fallback-border-style: none;
+}
+
+body {
+  margin: 0;
+  background: var(--mat-sys-background);
+  color: var(--mat-sys-on-background);
+  font: var(--mat-sys-body-large);
+}

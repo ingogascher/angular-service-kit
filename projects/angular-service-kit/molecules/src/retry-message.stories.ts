@@ -13,3 +13,7 @@ export default meta;
 export const Default: StoryObj<RetryMessage> = {
   args: { labels: RETRY },
 };
+
+export const Hint: StoryObj<RetryMessage> = {
+  args: { labels: { ...RETRY, message: 'There is nothing new at the moment.' }, tone: 'hint' },
+};

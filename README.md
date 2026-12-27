@@ -12,7 +12,7 @@ Angular 22, Angular Material, TypeScript 6.0, Node ≥ 26 (nur zum Bauen und Pr�
 Das Paket liegt nicht auf npm. Jede Version hängt als Datei am GitHub-Release; npm installiert sie ohne Zugangsdaten:
 
 ```sh
-npm install --save-exact https://github.com/ingogascher/angular-service-kit/releases/download/v0.5.2/angular-service-kit-0.5.2.tgz
+npm install --save-exact https://github.com/ingogascher/angular-service-kit/releases/download/v0.6.0/angular-service-kit-0.6.0.tgz
 ```
 
 Dazu gehören als Peer-Pakete `@angular/core`, `@angular/common`, `@angular/cdk`, `@angular/forms`, `@angular/material`,
@@ -42,6 +42,30 @@ npx angular-service-kit theme            # schreibt src/theme.generated.css
 npx angular-service-kit theme --check    # für das Gate: rot, wenn Datei und Konfiguration nicht zusammenpassen
 ```
 
+Soll der helle Modus einen anderen Ton haben als der dunkle, nennt `background` beide. Material berechnet aus dem Ton die Fläche;
+für ein helles Creme passt etwa ein warmes Grau:
+
+```json
+{
+  "primary": "#336699",
+  "background": { "light": "#8a7f6e", "dark": "#202830" }
+}
+```
+
+Eine eigene Schrift statt Roboto nennt `font`; `headingWeight` gilt für Überschriften und Titel und darf fehlen. Fehlende
+Zeichen kommen aus der Systemschrift ohne Serifen. Die Dateien der Schrift bringt die App mit, etwa aus einem Paket von
+Fontsource, und bindet `base.css` statt `styles.css` ein, das ist dieselbe Grundlage ohne Roboto:
+
+```json
+{ "font": { "family": "Example Sans", "headingWeight": 600 } }
+```
+
+```css
+@import './theme.generated.css';
+@import '@fontsource/example-sans';
+@import 'angular-service-kit/base.css';
+```
+
 Andere Orte: `--config <datei>` und `--theme <datei>`; der Name `theme.generated.css` bleibt, nur diese Datei darf Farbwerte
 enthalten. Sie liegt im Repo der App und wird nie von Hand geändert. Nach einem Update von Angular Material kann sie neu zu
 erzeugen sein. In `src/styles.css`:
@@ -62,18 +86,18 @@ erzeugen sein. In `src/styles.css`:
 </kit-app-shell>
 ```
 
-| Import                                            | Was                                                                                                                                                                                                                                                                                                                                                                                    |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `angular-service-kit/theme`                       | `AppearanceStore`: `appearance()` ist `'light'` oder `'dark'`, wie die Seite gerade aussieht; `choice()` die Auswahl (`'light'`, `'dark'`, `'device'`); `choose(…)` wählt und merkt sich die Auswahl auf dem Gerät                                                                                                                                                                     |
-| `angular-service-kit/session`                     | Anmeldestatus, Schutz der Seiten, `sessionInterceptor`: _Anmeldung_                                                                                                                                                                                                                                                                                                                    |
-| `angular-service-kit/molecules`                   | `AppearanceSwitcher`, `<kit-appearance-switcher [labels]>`: Umschalter für die Darstellung; `RetryMessage`, `<kit-retry-message [labels] [busy] (retry)>`: Meldung mit „Erneut versuchen“; `Notice`, `<kit-notice [text] [tone]>`: Meldung, angekündigt für Vorleseprogramme; `BusyButton`, `<kit-busy-button [text] [busy] (pressed)>`: gesperrt mit Fortschritt, solange etwas läuft |
-| `angular-service-kit/molecules/password-field`    | `PasswordField`, `<kit-password-field [field] [label] [labels] [autocomplete] [hint]>`, alles außer `hint` Pflicht: Feld für ein Passwort mit Anzeigen und Verdecken, auf Wunsch mit Hinweis darunter                                                                                                                                                                                  |
-| `angular-service-kit/organisms`                   | `UserMenu`, `<kit-user-menu [labels]>`: Name, Inhalt der App, Abmelden; `SignOutButton`, `<kit-sign-out-button [labels]>`; `NavigationBar`, `<kit-navigation-bar [items] [labels]>`: Punkte mit nötiger Rolle, auf Wunsch in neuem Tab                                                                                                                                                 |
-| `angular-service-kit/organisms/login-form`        | `LoginForm`, `<kit-login-form [labels]>`                                                                                                                                                                                                                                                                                                                                               |
-| `angular-service-kit/organisms/snap-list`         | `SnapList`, `<kit-snap-list (shown) (moving)>`, mit `<kit-snap-item>` je Eintrag: _Einrastende Liste_                                                                                                                                                                                                                                                                                  |
-| `angular-service-kit/organisms/new-password-form` | `NewPasswordForm`, `<kit-new-password-form [labels]>`; mit `newPasswordHint` in den `labels` steht die Passwortregel schon vor dem Absenden am Feld                                                                                                                                                                                                                                    |
-| `angular-service-kit/templates`                   | `AppShell`, `<kit-app-shell>`: Kopfzeile mit den Plätzen `kitAppIcon`, `kitAppName`, `kitAppActions` und darunter `kitAppNavigation`, dann der übrige Inhalt; `StandalonePage`, `<kit-standalone-page>`: Seite ohne Kopfzeile mit dem Platz `kitPageIcon`                                                                                                                              |
-| `angular-service-kit/testing`                     | `setDevice('light' \| 'dark')` und `shownAppearance()` für Tests mit Vitest im Browser (Playwright, Chromium); braucht `vitest` als Peer-Paket                                                                                                                                                                                                                                         |
+| Import                                            | Was                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `angular-service-kit/theme`                       | `AppearanceStore`: `appearance()` ist `'light'` oder `'dark'`, wie die Seite gerade aussieht; `choice()` die Auswahl (`'light'`, `'dark'`, `'device'`); `choose(…)` wählt und merkt sich die Auswahl auf dem Gerät                                                                                                                                                                                                                     |
+| `angular-service-kit/session`                     | Anmeldestatus, Schutz der Seiten, `sessionInterceptor`: _Anmeldung_                                                                                                                                                                                                                                                                                                                                                                    |
+| `angular-service-kit/molecules`                   | `AppearanceSwitcher`, `<kit-appearance-switcher [labels]>`: Umschalter für die Darstellung; `RetryMessage`, `<kit-retry-message [labels] [busy] [tone] (retry)>`: Meldung mit „Erneut versuchen“, mit `tone="hint"` als neutraler Hinweis; `Notice`, `<kit-notice [text] [tone]>`: Meldung, angekündigt für Vorleseprogramme; `BusyButton`, `<kit-busy-button [text] [busy] (pressed)>`: gesperrt mit Fortschritt, solange etwas läuft |
+| `angular-service-kit/molecules/password-field`    | `PasswordField`, `<kit-password-field [field] [label] [labels] [autocomplete] [hint]>`, alles außer `hint` Pflicht: Feld für ein Passwort mit Anzeigen und Verdecken, auf Wunsch mit Hinweis darunter                                                                                                                                                                                                                                  |
+| `angular-service-kit/organisms`                   | `UserMenu`, `<kit-user-menu [labels]>`: Name, Inhalt der App, Abmelden; `SignOutButton`, `<kit-sign-out-button [labels]>`; `NavigationBar`, `<kit-navigation-bar [items] [labels]>`: Punkte mit nötiger Rolle, auf Wunsch in neuem Tab                                                                                                                                                                                                 |
+| `angular-service-kit/organisms/login-form`        | `LoginForm`, `<kit-login-form [labels]>`                                                                                                                                                                                                                                                                                                                                                                                               |
+| `angular-service-kit/organisms/snap-list`         | `SnapList`, `<kit-snap-list (shown) (moving)>`, mit `<kit-snap-item>` je Eintrag: _Einrastende Liste_                                                                                                                                                                                                                                                                                                                                  |
+| `angular-service-kit/organisms/new-password-form` | `NewPasswordForm`, `<kit-new-password-form [labels]>`; mit `newPasswordHint` in den `labels` steht die Passwortregel schon vor dem Absenden am Feld                                                                                                                                                                                                                                                                                    |
+| `angular-service-kit/templates`                   | `AppShell`, `<kit-app-shell>`: Kopfzeile mit den Plätzen `kitAppIcon`, `kitAppName`, `kitAppActions` und darunter `kitAppNavigation`, dann der übrige Inhalt; `StandalonePage`, `<kit-standalone-page>`: Seite ohne Kopfzeile mit dem Platz `kitPageIcon`                                                                                                                                                                              |
+| `angular-service-kit/testing`                     | `setDevice('light' \| 'dark')` und `shownAppearance()` für Tests mit Vitest im Browser (Playwright, Chromium); braucht `vitest` als Peer-Paket                                                                                                                                                                                                                                                                                         |
 
 Alle Texte kommen von der App, als Pflicht-Eingabe `labels`; die Typen (`LoginLabels`, …) nennen, welche.
 
@@ -100,7 +124,7 @@ Die gespeicherte Auswahl wirkt, sobald `AppearanceStore` benutzt wird, etwa durc
 - Ein Wisch führt höchstens einen Eintrag weiter. Pfeil hoch und runter wirken ohne vorherigen Klick, nicht aber in Eingabefeldern, Menüs und Dialogen.
 - `shown` nennt die Stelle des Eintrags in der Mitte, ab 0, beim Start und nach jedem Wechsel. Neue Einträge
   kommen am Ende dazu und lassen den gezeigten stehen; eine geänderte Reihenfolge davor meldet `shown` nicht.
-- Verlässt der Eintrag mit dem Fokus die Seite, geht der Fokus auf den gezeigten über.
+- Verlässt der Eintrag mit dem Fokus die Seite oder fällt er weg, geht der Fokus auf den gezeigten über.
 - `moving` meldet, ob die Liste unterwegs ist oder ein Finger auf ihr liegt. Einträge erst einfügen oder wegnehmen, wenn es `false` meldet: Während der
   Bewegung kann der Browser sonst auf einen früheren Eintrag zurückspringen.
 - Jeder Eintrag braucht etwas, das den Fokus bekommen kann, etwa einen Link; sonst ist die Liste nicht in jedem Browser mit der Tastatur erreichbar.

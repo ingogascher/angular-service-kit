@@ -1,19 +1,41 @@
-// The theme file of an app: every Material system token for light and dark, generated from the colours in its
-// configuration. The colours are calculated by Angular Material's own schematic `theme-color`, so they are the ones
+// The theme file of an app: every Material system token for light and dark, generated from the colours and the font in
+// its configuration. The colours are calculated by Angular Material's own schematic `theme-color`, so they are the ones
 // Material ships for this version. The schematic runs as a dry run: it reports the file instead of writing it.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { NodeWorkflow } from '@angular-devkit/schematics/tools';
-import { parseJsonObject } from './json.ts';
+import { isJsonObject, type JsonObject, parseJsonObject } from './json.ts';
 
-const REQUIRED_COLORS = ['primary', 'background'] as const;
 const OPTIONAL_COLORS = ['secondary', 'tertiary'] as const;
+const FIELDS: readonly string[] = ['primary', 'background', ...OPTIONAL_COLORS, 'font'];
 const HEX_COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
 
-type RequiredColor = (typeof REQUIRED_COLORS)[number];
+/** A name the style sheet can put into quotation marks. */
+const FONT_FAMILY = /^[\w -]+$/;
+const FALLBACK_FONTS = 'system-ui, sans-serif';
+const HEAVIEST = 1000;
+
+const COLOR_PAIR = /light-dark\((#\w+), (#\w+)\)/g;
+const FONT_TOKEN = /(--mat-sys-(?:brand|plain)-font-family: )[^;]+;/g;
+const HEADING_WEIGHT_TOKEN = /(--mat-sys-(?:display|headline|title)-\w+-weight: )[^;]+;/g;
+
 type OptionalColor = (typeof OPTIONAL_COLORS)[number];
 
-/** The colours of an app; a colour left out is derived from the primary colour. */
-type ThemeConfig = Readonly<Record<RequiredColor, string> & Partial<Record<OptionalColor, string>>>;
+/** The colours of an app for one appearance; a colour left out is derived from the primary colour. */
+type Colors = Readonly<
+  Record<'primary' | 'background', string> & Partial<Record<OptionalColor, string>>
+>;
+
+/** The font of an app instead of Roboto; without a weight the headings keep the one of Material. */
+interface Font {
+  readonly family: string;
+  readonly headingWeight: number | undefined;
+}
+
+interface ThemeConfig {
+  readonly light: Colors;
+  readonly dark: Colors;
+  readonly font: Font | undefined;
+}
 
 /** Where the configuration of an app lies and where its theme file belongs. */
 export interface ThemeFiles {
@@ -31,27 +53,68 @@ function parseColor(field: string, value: unknown, source: string): string {
   return value;
 }
 
-function parseThemeConfig(content: string, source: string): ThemeConfig {
-  const values = parseJsonObject(content, source);
-  const known: readonly string[] = [...REQUIRED_COLORS, ...OPTIONAL_COLORS];
+function refuseUnknown(values: JsonObject, known: readonly string[], source: string): void {
   const unknownField = Object.keys(values).find((field) => !known.includes(field));
   if (unknownField !== undefined) {
     throw new Error(`${source}: "${unknownField}" is unknown, expected ${known.join(', ')}`);
   }
+}
+
+/** One background for both appearances, or `{ "light": …, "dark": … }`. */
+function parseBackgrounds(value: unknown, source: string): Record<'light' | 'dark', string> {
+  if (!isJsonObject(value)) {
+    const background = parseColor('background', value, source);
+    return { light: background, dark: background };
+  }
+  refuseUnknown(value, ['light', 'dark'], source);
   return {
-    primary: parseColor('primary', values['primary'], source),
-    background: parseColor('background', values['background'], source),
-    ...Object.fromEntries(
-      OPTIONAL_COLORS.filter((field) => values[field] !== undefined).map((field) => [
-        field,
-        parseColor(field, values[field], source),
-      ]),
-    ),
+    light: parseColor('background.light', value['light'], source),
+    dark: parseColor('background.dark', value['dark'], source),
+  };
+}
+
+function parseFont(value: unknown, source: string): Font | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+  if (!isJsonObject(value)) {
+    throw new Error(`${source}: "font" is no object, expected { "family": … }`);
+  }
+  refuseUnknown(value, ['family', 'headingWeight'], source);
+  const { family, headingWeight } = value;
+  if (typeof family !== 'string' || !FONT_FAMILY.test(family)) {
+    throw new Error(`${source}: "font.family" is not the name of a font`);
+  }
+  if (headingWeight !== undefined && !isWeight(headingWeight)) {
+    throw new Error(`${source}: "font.headingWeight" is not a weight, expected a number like 600`);
+  }
+  return { family, headingWeight };
+}
+
+function isWeight(value: unknown): value is number {
+  return typeof value === 'number' && value >= 1 && value <= HEAVIEST;
+}
+
+function parseThemeConfig(content: string, source: string): ThemeConfig {
+  const values = parseJsonObject(content, source);
+  refuseUnknown(values, FIELDS, source);
+  const primary = parseColor('primary', values['primary'], source);
+  const backgrounds = parseBackgrounds(values['background'], source);
+  const optional = Object.fromEntries(
+    OPTIONAL_COLORS.filter((field) => values[field] !== undefined).map((field) => [
+      field,
+      parseColor(field, values[field], source),
+    ]),
+  );
+  return {
+    light: { ...optional, primary, background: backgrounds.light },
+    dark: { ...optional, primary, background: backgrounds.dark },
+    font: parseFont(values['font'], source),
   };
 }
 
 /** What Material generates for these colours; the folder of the kit is only the root the dry run looks at. */
-async function runThemeSchematic(config: ThemeConfig): Promise<string> {
+async function runThemeSchematic(colors: Colors): Promise<string> {
   const folder = import.meta.dirname;
   const workflow = new NodeWorkflow(folder, {
     dryRun: true,
@@ -68,10 +131,10 @@ async function runThemeSchematic(config: ThemeConfig): Promise<string> {
     collection: '@angular/material',
     schematic: 'theme-color',
     options: {
-      primaryColor: config.primary,
-      secondaryColor: config.secondary,
-      tertiaryColor: config.tertiary,
-      neutralColor: config.background,
+      primaryColor: colors.primary,
+      secondaryColor: colors.secondary,
+      tertiaryColor: colors.tertiary,
+      neutralColor: colors.background,
       includeHighContrast: true,
       isScss: false,
     },
@@ -83,8 +146,29 @@ async function runThemeSchematic(config: ThemeConfig): Promise<string> {
   return theme;
 }
 
-async function generateTheme(config: ThemeConfig): Promise<string> {
-  const theme = await runThemeSchematic(config);
+/** The light values of one theme with the dark ones of the other; both have the same lines. */
+function combine(light: string, dark: string): string {
+  const darkValues = [...dark.matchAll(COLOR_PAIR)].map(([, , value]) => value ?? '');
+  return light.replace(
+    COLOR_PAIR,
+    (_pair, value: string) => `light-dark(${value}, ${darkValues.shift() ?? ''})`,
+  );
+}
+
+function withFont(theme: string, { family, headingWeight }: Font): string {
+  const named = theme.replace(FONT_TOKEN, `$1"${family}", ${FALLBACK_FONTS};`);
+  return headingWeight === undefined
+    ? named
+    : named.replace(HEADING_WEIGHT_TOKEN, `$1${String(headingWeight)};`);
+}
+
+async function generateTheme({ light, dark, font }: ThemeConfig): Promise<string> {
+  const lightTheme = await runThemeSchematic(light);
+  const colors =
+    light.background === dark.background
+      ? lightTheme
+      : combine(lightTheme, await runThemeSchematic(dark));
+  const theme = font === undefined ? colors : withFont(colors, font);
   return [
     '/* Generated by `angular-service-kit theme` from the theme configuration of the app. Do not edit. */',
     theme.trimEnd(),

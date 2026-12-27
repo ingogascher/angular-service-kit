@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 — 2026-12-27
+
+- Farbschema: `background` darf für hell und dunkel verschieden sein, `{ "light": …, "dark": … }`.
+- Farbschema: `font` nennt eine eigene Schrift samt Stärke der Überschriften; dazu `angular-service-kit/base.css`, die Grundlage ohne Roboto.
+- `RetryMessage`: Eingabe `tone`; mit `hint` ist die Meldung ein neutraler Hinweis.
+- `SnapList`: Fällt der Eintrag mit dem Fokus weg, geht der Fokus auf den über, der an seine Stelle tritt. Bisher begann die Tastatur wieder oben auf der Seite.
+
 ## 0.5.2 — 2026-12-27
 
 - `SnapList`: Der Fokus geht mit zum gezeigten Eintrag. Bisher blieb er auf dem alten, und die Eingabetaste wirkte dort, wo sie niemand sieht.
