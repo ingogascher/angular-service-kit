@@ -14,7 +14,8 @@ const USAGE = `usage: angular-service-kit <command>
   outdated   direct dependencies behind their newest version; exceptions with a reason in outdated-exceptions.json
              (GATE_CI set: only a warning)
   budget --app dist/<app>/browser --limit <kilobytes>
-             the JavaScript a built app loads at its start, compressed; fails over the limit and without any script`;
+             the JavaScript a built app loads at its start, compressed; fails over the limit and without any script;
+             counts what index.html names, so the build must keep its modulepreload links (preloadInitial)`;
 
 /** Where a command writes to; `console` in the package. */
 export interface CommandOutput {
