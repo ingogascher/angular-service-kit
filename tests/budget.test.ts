@@ -17,13 +17,15 @@ afterEach(() => {
   rmSync(folder, { recursive: true });
 });
 
-/** A built app whose page loads these scripts, one of them in advance; random text cannot be compressed below its size. */
+/**
+ * A built app whose page loads these scripts: the first one by itself and named once more in advance, the others only in
+ * advance. Random text cannot be compressed below its size.
+ */
 function buildApp(scripts: Readonly<Record<string, number>>): void {
   const tags = Object.entries(scripts).map(([name, kilobytes], index) => {
     writeFileSync(join(folder, name), randomBytes(kilobytes * KILOBYTE));
-    return index === 0
-      ? `<script src="${name}" type="module"></script>`
-      : `<link rel="modulepreload" href="${name}">`;
+    const inAdvance = `<link rel="modulepreload" href="${name}">`;
+    return index === 0 ? `${inAdvance}<script src="${name}" type="module"></script>` : inAdvance;
   });
   writeFileSync(join(folder, 'lazy.js'), randomBytes(100 * KILOBYTE));
   writeFileSync(join(folder, 'index.html'), `<!doctype html><html>${tags.join('')}</html>`);
@@ -49,7 +51,7 @@ test.each([
   },
   { name: 'over the limit', scripts: { 'main.js': 20, 'chunk.js': 20 }, exitCode: 1, says: 'over' },
   { name: 'a page without scripts', scripts: {}, exitCode: 1, says: 'no script' },
-])('002 TC-036: budget of the initial JavaScript: $name', async ({ scripts, exitCode, says }) => {
+])('001 TC-028: budget of the initial JavaScript: $name', async ({ scripts, exitCode, says }) => {
   // given
   buildApp(scripts);
 
@@ -64,7 +66,7 @@ test.each([
 test.each([
   { name: 'missing', options: [] },
   { name: 'not a number', options: ['--limit', 'much'] },
-])('002 TC-036: budget of the initial JavaScript: the limit is $name', async ({ options }) => {
+])('001 TC-028: budget of the initial JavaScript: the limit is $name', async ({ options }) => {
   // given
   buildApp({ 'main.js': 10 });
 

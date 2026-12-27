@@ -6,12 +6,8 @@ import {
 } from '@storybook/angular-vite';
 import { AppearanceSwitcher } from 'angular-service-kit/molecules';
 import { NavigationBar, UserMenu } from 'angular-service-kit/organisms';
-import {
-  APPEARANCE_LABELS,
-  MENU_LABELS,
-  NAVIGATION,
-  storySession,
-} from '../../example/story-session';
+import { APPEARANCE, MENU, NAVIGATION } from '../../example/example-texts';
+import { storySession } from '../../example/story-session';
 import { AppShell } from './app-shell';
 
 const meta: Meta<AppShell> = {
@@ -25,7 +21,7 @@ export default meta;
 export const Default: StoryObj<AppShell> = {
   render: () => ({
     props: {
-      labels: APPEARANCE_LABELS,
+      labels: APPEARANCE,
     },
     template: `
       <kit-app-shell>
@@ -44,7 +40,7 @@ export const SignedIn: StoryObj<AppShell> = {
     moduleMetadata({ imports: [NavigationBar, UserMenu] }),
   ],
   render: () => ({
-    props: { appearance: APPEARANCE_LABELS, menu: MENU_LABELS, navigation: NAVIGATION },
+    props: { appearance: APPEARANCE, menu: MENU, navigation: NAVIGATION },
     template: `
       <kit-app-shell>
         <span kitAppIcon aria-hidden="true">◆</span>

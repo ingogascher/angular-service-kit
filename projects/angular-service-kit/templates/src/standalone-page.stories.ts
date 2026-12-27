@@ -6,12 +6,8 @@ import {
 } from '@storybook/angular-vite';
 import { RetryMessage } from 'angular-service-kit/molecules';
 import { LoginForm, NewPasswordForm, SignOutButton } from 'angular-service-kit/organisms';
-import {
-  LOGIN_LABELS,
-  MENU_LABELS,
-  NEW_PASSWORD_LABELS,
-  storySession,
-} from '../../example/story-session';
+import { LOGIN, MENU, NEW_PASSWORD } from '../../example/example-texts';
+import { storySession } from '../../example/story-session';
 import { StandalonePage } from './standalone-page';
 
 const meta: Meta<StandalonePage> = {
@@ -37,7 +33,7 @@ export const Default: StoryObj<StandalonePage> = {
 export const SigningIn: StoryObj<StandalonePage> = {
   decorators: [applicationConfig(storySession()), moduleMetadata({ imports: [LoginForm] })],
   render: () => ({
-    props: { labels: LOGIN_LABELS },
+    props: { labels: LOGIN },
     template: `
       <kit-standalone-page>
         <span kitPageIcon aria-hidden="true">◆</span>
@@ -53,7 +49,7 @@ export const ChangingThePassword: StoryObj<StandalonePage> = {
     moduleMetadata({ imports: [NewPasswordForm, SignOutButton] }),
   ],
   render: () => ({
-    props: { labels: NEW_PASSWORD_LABELS, signOut: MENU_LABELS },
+    props: { labels: NEW_PASSWORD, signOut: MENU },
     template: `
       <kit-standalone-page>
         <kit-new-password-form [labels]="labels" />

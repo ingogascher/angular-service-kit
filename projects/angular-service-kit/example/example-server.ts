@@ -75,6 +75,9 @@ export class ExampleServer {
       case 'POST /auth/login':
         this.signedIn = [CARLA, DARIO].find(({ name }) => JSON.stringify(body).includes(name));
         return this.identity();
+      case 'POST /auth/password':
+        this.signedIn &&= { ...this.signedIn, must_change_password: false };
+        return this.identity();
       case 'POST /auth/logout':
         this.signedIn = undefined;
         return { status: 204 };

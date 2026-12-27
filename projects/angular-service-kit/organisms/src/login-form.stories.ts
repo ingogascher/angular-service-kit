@@ -1,12 +1,13 @@
 import { applicationConfig, type Meta, type StoryObj } from '@storybook/angular-vite';
-import { LOGIN_LABELS, storySession } from '../../example/story-session';
+import { LOGIN } from '../../example/example-texts';
+import { storySession } from '../../example/story-session';
 import { LoginForm } from './login-form';
 
 const meta: Meta<LoginForm> = {
   title: 'Organisms/Login form',
   component: LoginForm,
   parameters: { layout: 'padded' },
-  args: { labels: LOGIN_LABELS },
+  args: { labels: LOGIN },
 };
 
 export default meta;

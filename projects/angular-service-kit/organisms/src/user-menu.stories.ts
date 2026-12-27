@@ -5,7 +5,8 @@ import {
   type StoryObj,
 } from '@storybook/angular-vite';
 import { AppearanceSwitcher } from 'angular-service-kit/molecules';
-import { APPEARANCE_LABELS, MENU_LABELS, storySession } from '../../example/story-session';
+import { APPEARANCE, MENU } from '../../example/example-texts';
+import { storySession } from '../../example/story-session';
 import { UserMenu } from './user-menu';
 
 const meta: Meta<UserMenu> = {
@@ -17,7 +18,7 @@ const meta: Meta<UserMenu> = {
     moduleMetadata({ imports: [AppearanceSwitcher] }),
   ],
   render: () => ({
-    props: { labels: MENU_LABELS, appearance: APPEARANCE_LABELS },
+    props: { labels: MENU, appearance: APPEARANCE },
     template: `
       <kit-user-menu [labels]="labels">
         <kit-appearance-switcher [labels]="appearance" />

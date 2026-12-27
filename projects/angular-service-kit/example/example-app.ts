@@ -4,6 +4,7 @@ import {
   Component,
   type EnvironmentProviders,
   inject,
+  InjectionToken,
   type Provider,
   Service,
   signal,
@@ -12,9 +13,9 @@ import { provideRouter, RouterOutlet, type Routes } from '@angular/router';
 import { RetryMessage } from 'angular-service-kit/molecules';
 import {
   LoginForm,
-  type LoginLabels,
+  NavigationBar,
+  type NavigationItem,
   NewPasswordForm,
-  type NewPasswordLabels,
   SignOutButton,
   UserMenu,
 } from 'angular-service-kit/organisms';
@@ -27,44 +28,13 @@ import {
 } from 'angular-service-kit/session';
 import { AppShell } from 'angular-service-kit/templates';
 import type { ExampleServer } from './example-server';
+import { LOGIN, MENU, NAVIGATION, NEW_PASSWORD, RETRY } from './example-texts';
 
-export const LOGIN: LoginLabels = {
-  name: 'Name',
-  password: 'Password',
-  showPassword: 'Show',
-  hidePassword: 'Hide',
-  signIn: 'Sign in',
-  nameMissing: 'The name is missing',
-  passwordMissing: 'The password is missing',
-  rejected: 'Name or password is wrong',
-  wait: (seconds) => `Try again in ${String(seconds)} seconds`,
-  failed: 'Signing in does not work',
-  ended: 'Please sign in again',
-};
-export const NEW_PASSWORD: NewPasswordLabels = {
-  currentPassword: 'Current password',
-  newPassword: 'New password',
-  showPassword: 'Show',
-  hidePassword: 'Hide',
-  change: 'Change',
-  currentPasswordMissing: 'The current password is missing',
-  newPasswordMissing: 'The new password is missing',
-  rejected: 'The current password is wrong',
-  rules: {
-    too_short: 'Too short',
-    too_long: 'Too long',
-    equals_name: 'Equals the name',
-    equals_current: 'Equals the current password',
-  },
-  wait: (seconds) => `Try again in ${String(seconds)} seconds`,
-  failed: 'Changing does not work',
-};
-export const MENU = {
-  menu: 'User menu',
-  signOut: 'Sign out',
-  signOutFailed: 'Signing out does not work',
-};
-export const RETRY = { message: 'The server does not answer', retry: 'Try again' };
+/** Belongs to somebody else, who knows nothing about the session. */
+export const FOREIGN_NOTES = 'https://service.example/notes';
+
+/** The points of the navigation, different from test to test. */
+const ITEMS = new InjectionToken<readonly NavigationItem[]>('ITEMS');
 
 /** What a person has loaded; it lives as long as the page, like the state of any app. */
 @Service()
@@ -72,8 +42,8 @@ class Notes {
   private readonly http = inject(HttpClient);
   readonly text = signal('');
 
-  load(): void {
-    this.http.get<{ notes: string }>('/notes').subscribe({
+  load(address: string): void {
+    this.http.get<{ notes: string }>(address).subscribe({
       next: ({ notes }) => {
         this.text.set(notes);
       },
@@ -96,11 +66,13 @@ class StartPage {
   selector: 'kit-example-second-page',
   template: `
     <h1>Second page</h1>
-    <button type="button" (click)="notes.load()">Load notes</button>
+    <button type="button" (click)="notes.load('/notes')">Load notes</button>
+    <button type="button" (click)="notes.load(foreignNotes)">Load foreign notes</button>
     <p>{{ notes.text() }}</p>
   `,
 })
 class SecondPage {
+  protected readonly foreignNotes = FOREIGN_NOTES;
   protected readonly notes = inject(Notes);
 }
 
@@ -128,16 +100,19 @@ class NewPasswordPage {
 
 @Component({
   selector: 'kit-example-frame',
-  imports: [AppShell, RouterOutlet, UserMenu],
+  imports: [AppShell, NavigationBar, RouterOutlet, UserMenu],
   template: `
     <kit-app-shell>
       <kit-user-menu kitAppActions [labels]="labels" />
+      <kit-navigation-bar kitAppNavigation [items]="items" [labels]="navigationLabels" />
       <router-outlet />
     </kit-app-shell>
   `,
 })
 class Frame {
   protected readonly labels = MENU;
+  protected readonly items = inject(ITEMS);
+  protected readonly navigationLabels = NAVIGATION.labels;
 }
 
 const ROUTES: Routes = [
@@ -161,7 +136,7 @@ const ROUTES: Routes = [
     @if (session.unreachable()) {
       <kit-retry-message [labels]="labels" [busy]="session.checking()" (retry)="session.check()" />
     }
-    <router-outlet />
+    <div [hidden]="session.unreachable()"><router-outlet /></div>
   `,
 })
 export class ExampleApp {
@@ -169,8 +144,12 @@ export class ExampleApp {
   protected readonly labels = RETRY;
 }
 
-export function exampleProviders(server: ExampleServer): (Provider | EnvironmentProviders)[] {
+export function exampleProviders(
+  server: ExampleServer,
+  items: readonly NavigationItem[],
+): (Provider | EnvironmentProviders)[] {
   return [
+    { provide: ITEMS, useValue: items },
     provideRouter(ROUTES),
     provideHttpClient(withInterceptors([sessionInterceptor, server.interceptor])),
   ];

@@ -1,5 +1,6 @@
 import { applicationConfig, type Meta, type StoryObj } from '@storybook/angular-vite';
-import { MENU_LABELS, storySession } from '../../example/story-session';
+import { MENU } from '../../example/example-texts';
+import { storySession } from '../../example/story-session';
 import { SignOutButton } from './sign-out-button';
 
 const meta: Meta<SignOutButton> = {
@@ -12,5 +13,5 @@ const meta: Meta<SignOutButton> = {
 export default meta;
 
 export const Default: StoryObj<SignOutButton> = {
-  args: { labels: MENU_LABELS },
+  args: { labels: MENU },
 };

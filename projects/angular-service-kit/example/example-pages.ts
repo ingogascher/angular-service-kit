@@ -6,18 +6,24 @@ import { Router } from '@angular/router';
 import { OPEN_ANEW } from 'angular-service-kit/session';
 import { expect } from 'vitest';
 import { page } from 'vitest/browser';
-import { ExampleApp, exampleProviders, LOGIN, MENU, NEW_PASSWORD, RETRY } from './example-app';
+import type { NavigationItem } from 'angular-service-kit/organisms';
+import { ExampleApp, exampleProviders } from './example-app';
 import type { ExampleServer } from './example-server';
+import { LOGIN, MENU, NEW_PASSWORD, RETRY } from './example-texts';
 
 export const button = (name: string) => page.getByRole('button', { name, exact: true });
 
 export const startPage = page.getByRole('heading', { name: 'Start page' });
 export const secondPage = page.getByRole('heading', { name: 'Second page' });
 export const loadNotes = button('Load notes');
+export const loadForeignNotes = button('Load foreign notes');
+export const noNotes = page.getByText('no notes');
+export const navigation = page.getByRole('navigation');
 export const retry = button(RETRY.retry);
 export const menu = button(MENU.menu);
 export const signOut = button(MENU.signOut);
-export const alert = page.getByRole('alert');
+/** The place for a message is always there, also without one. */
+export const alert = page.getByRole('alert').filter({ hasText: /./ });
 
 export const login = {
   name: page.getByRole('textbox', { name: LOGIN.name }),
@@ -33,16 +39,20 @@ export const newPassword = {
 };
 
 /** Opens an address of the example app as in a new tab: only what the server knows is left from before. */
-export function openApp(server: ExampleServer, address = '/'): void {
+export function openApp(
+  server: ExampleServer,
+  address = '/',
+  items: readonly NavigationItem[] = [],
+): void {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     providers: [
-      ...exampleProviders(server),
+      ...exampleProviders(server, items),
       {
         provide: OPEN_ANEW,
         useValue: (next: string) => {
           setTimeout(() => {
-            openApp(server, next);
+            openApp(server, next, items);
           });
         },
       },
@@ -73,4 +83,9 @@ export async function signInAs(name: string): Promise<void> {
 /** Leaves the app and comes back to it, as with another tab or a locked phone. */
 export function returnToApp(): void {
   document.dispatchEvent(new Event('visibilitychange'));
+}
+
+/** Comes back to the app from another window; both were visible all the time. */
+export function returnToWindow(): void {
+  window.dispatchEvent(new Event('focus'));
 }

@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PasswordRule } from 'angular-service-kit/session';
-import { NEW_PASSWORD } from './example-app';
 import {
   alert,
   loadNotes,
@@ -8,6 +7,8 @@ import {
   newPassword,
   openApp,
   openSecondPage,
+  retry,
+  returnToApp,
   secondPage,
   settled,
   signOut,
@@ -22,6 +23,7 @@ import {
   TOO_MANY_ATTEMPTS,
   UNAVAILABLE,
 } from './example-server';
+import { NEW_PASSWORD, RETRY } from './example-texts';
 
 const CHANGE = 'POST /auth/password';
 const NOTES = 'GET /notes';
@@ -59,6 +61,18 @@ describe('New password', () => {
   it('002 TC-030: with a password of her own the page is shown', async () => {
     // given
     server.signedIn = CARLA;
+
+    // when
+    openApp(server, '/second');
+
+    // then
+    await expect.element(secondPage).toBeVisible();
+    await expect.element(newPassword.submit).not.toBeInTheDocument();
+  });
+
+  it('002 TC-030: the server reports the lock at opening, after renewing it is no longer needed', async () => {
+    // given
+    server.answers.set(RENEW, { status: 200, body: CARLA });
 
     // when
     openApp(server, '/second');
@@ -122,9 +136,9 @@ describe('New password', () => {
 
   it('002 TC-031: the changed password renews the session and leads to the start page', async () => {
     // given
-    server.answers.set(CHANGE, { status: 200, body: CARLA });
-    server.answers.set(RENEW, { status: 200, body: CARLA });
     openApp(server);
+    await expect.element(newPassword.submit).toBeVisible();
+    server.requests.splice(0);
 
     // when
     await changePassword();
@@ -199,5 +213,53 @@ describe('New password', () => {
     // then
     await expect.element(login.submit).toBeVisible();
     await expect.element(login.hint).toBeVisible();
+  });
+
+  /** The password is changed, but the server does not renew the session. */
+  async function changeWithoutRenewing(): Promise<void> {
+    openApp(server);
+    await expect.element(newPassword.submit).toBeVisible();
+    server.answers.set(RENEW, UNAVAILABLE);
+    await changePassword();
+  }
+
+  it('002 TC-031: changed, but renewing is disturbed', async () => {
+    // given: the page for a new password
+
+    // when
+    await changeWithoutRenewing();
+
+    // then
+    await expect.element(alert).toHaveTextContent(RETRY.message);
+    await expect.element(retry).toBeVisible();
+    await expect.element(newPassword.submit).not.toBeInTheDocument();
+    await expect.element(login.submit).not.toBeInTheDocument();
+  });
+
+  it('002 TC-031: changed, but renewing was disturbed: trying again leads to the start page', async () => {
+    // given
+    await changeWithoutRenewing();
+    await expect.element(retry).toBeVisible();
+    server.answers.delete(RENEW);
+
+    // when
+    await retry.click();
+
+    // then
+    await expect.element(startPage).toBeVisible();
+    await expect.element(retry).not.toBeInTheDocument();
+  });
+
+  it('002 TC-038: the password was changed in another window', async () => {
+    // given
+    openApp(server);
+    await expect.element(newPassword.submit).toBeVisible();
+    server.signedIn = CARLA;
+
+    // when
+    returnToApp();
+
+    // then
+    await expect.element(startPage).toBeVisible();
   });
 });

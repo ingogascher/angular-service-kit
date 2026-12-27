@@ -2,23 +2,34 @@ import { TestBed } from '@angular/core/testing';
 import { PlatformLocation } from '@angular/common';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
-import { MENU, RETRY } from './example-app';
 import {
   alert,
+  loadForeignNotes,
   loadNotes,
   login,
   menu,
+  noNotes,
   openApp,
   openSecondPage,
   retry,
   returnToApp,
+  returnToWindow,
   secondPage,
   settled,
   signInAs,
   signOut,
   startPage,
 } from './example-pages';
-import { CARLA, DARIO, ExampleServer, NO_CONNECTION, UNAVAILABLE } from './example-server';
+import { FOREIGN_NOTES } from './example-app';
+import {
+  CARLA,
+  DARIO,
+  ExampleServer,
+  NO_CONNECTION,
+  SESSION_OVER,
+  UNAVAILABLE,
+} from './example-server';
+import { MENU, RETRY } from './example-texts';
 
 const WHO = 'GET /auth/me';
 
@@ -109,6 +120,50 @@ describe('Session', () => {
     await expect.element(login.hint).toBeVisible();
   });
 
+  it.each([
+    {
+      name: 'from a foreign service',
+      prepare: async () => {
+        server.answers.set(`GET ${FOREIGN_NOTES}`, SESSION_OVER);
+        await openSecondPage(server);
+        return () => loadForeignNotes.click();
+      },
+    },
+    {
+      name: 'to a request from before signing in again',
+      prepare: async () => {
+        let refuse: () => void = () => undefined;
+        const refused = new Promise<void>((resolve) => {
+          refuse = resolve;
+        });
+        await openSecondPage(server);
+        server.answers.set('GET /notes', { ...SESSION_OVER, after: refused });
+        await loadNotes.click();
+        server.signedIn = undefined;
+        returnToApp();
+        await expect.element(login.hint).toBeVisible();
+        await signInAs(CARLA.name);
+        await expect.element(secondPage).toBeVisible();
+        return () => {
+          refuse();
+          return Promise.resolve();
+        };
+      },
+    },
+  ])('002 TC-011: a refusal $name changes nothing', async ({ prepare }) => {
+    // given
+    const receiveRefusal = await prepare();
+
+    // when
+    await receiveRefusal();
+
+    // then
+    await expect.element(noNotes).toBeVisible();
+    await settled();
+    await expect.element(secondPage).toBeVisible();
+    await expect.element(login.submit).not.toBeInTheDocument();
+  });
+
   /** Carla has loaded her notes on the second page, then her session ended and the login is shown. */
   async function endSessionOnSecondPage(): Promise<void> {
     await openSecondPage(server);
@@ -169,5 +224,49 @@ describe('Session', () => {
     for (const [view, element] of Object.entries(views)) {
       await expect.poll(() => element.query() !== null).toBe(view === expected);
     }
+  });
+
+  it('002 TC-038: signing in in another window opens the start page in this one', async () => {
+    // given
+    server.signedIn = undefined;
+    openApp(server, '/login');
+    await expect.element(login.submit).toBeVisible();
+    server.signedIn = CARLA;
+
+    // when
+    returnToApp();
+
+    // then
+    await expect.element(startPage).toBeVisible();
+  });
+
+  it('002 TC-038: nobody has signed in in another window, the hint remains', async () => {
+    // given
+    await endSessionOnSecondPage();
+    const before = questions();
+
+    // when
+    returnToApp();
+
+    // then
+    await expect.poll(questions).toBe(before + 1);
+    await settled();
+    await expect.element(login.hint).toBeVisible();
+    await expect.element(login.submit).toBeVisible();
+  });
+
+  it('002 TC-038: another person has signed in in a second visible window', async () => {
+    // given
+    await openSecondPage(server);
+    await loadNotes.click();
+    await expect.element(page.getByText(`notes of ${CARLA.name}`)).toBeVisible();
+    server.signedIn = DARIO;
+
+    // when
+    returnToWindow();
+
+    // then
+    await expect.element(startPage).toBeVisible();
+    expect(document.body.textContent).not.toContain(CARLA.name);
   });
 });

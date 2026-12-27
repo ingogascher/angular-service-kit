@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { RETRY } from '../../example/example-texts';
 import { RetryMessage } from './retry-message';
 
 const meta: Meta<RetryMessage> = {
@@ -10,5 +11,5 @@ const meta: Meta<RetryMessage> = {
 export default meta;
 
 export const Default: StoryObj<RetryMessage> = {
-  args: { labels: { message: 'The server does not answer.', retry: 'Try again' } },
+  args: { labels: RETRY },
 };

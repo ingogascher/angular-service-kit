@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { LOGIN } from './example-app';
 import {
   alert,
   button,
@@ -19,6 +18,7 @@ import {
   TOO_MANY_ATTEMPTS,
   UNAVAILABLE,
 } from './example-server';
+import { LOGIN } from './example-texts';
 
 const LOGIN_REQUEST = 'POST /auth/login';
 
@@ -86,6 +86,7 @@ describe('Login', () => {
   it.each([
     { name: 'wrong or locked', answer: { status: 401 }, message: LOGIN.rejected },
     { name: 'too many attempts', answer: TOO_MANY_ATTEMPTS, message: LOGIN.wait(90) },
+    { name: 'too many attempts, no waiting time', answer: { status: 429 }, message: LOGIN.failed },
     { name: 'foreign origin', answer: { status: 403 }, message: LOGIN.failed },
     { name: 'unavailable', answer: UNAVAILABLE, message: LOGIN.failed },
     { name: 'no connection', answer: NO_CONNECTION, message: LOGIN.failed },

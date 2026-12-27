@@ -1,5 +1,6 @@
 import { applicationConfig, type Meta, type StoryObj } from '@storybook/angular-vite';
-import { NAVIGATION, storySession } from '../../example/story-session';
+import { NAVIGATION } from '../../example/example-texts';
+import { storySession } from '../../example/story-session';
 import { NavigationBar } from './navigation-bar';
 
 const meta: Meta<NavigationBar> = {
