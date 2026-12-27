@@ -4,7 +4,7 @@
 
 Anmeldung über die Wege des Gateways aus `go-service-kit` (ab 0.14.0):
 
-- `angular-service-kit/session`: `SessionStore` — wer angemeldet ist; prüft beim Öffnen und beim Zurückkehren. Dazu Schutz der Seiten
+- `angular-service-kit/session`: `SessionStore` — wer angemeldet ist; prüft beim Öffnen und beim Zurückkehren, folgt auch Änderungen in einem anderen Fenster. Dazu Schutz der Seiten
   (`signedInGuard`, `loginGuard`, `newPasswordGuard`), `sessionInterceptor` und Rückkehr auf die gewollte Seite nach neuer Anmeldung.
 - `angular-service-kit/organisms`: `LoginForm`, `NewPasswordForm`, `UserMenu`, `SignOutButton`, `NavigationBar`.
 - `angular-service-kit/molecules`: `RetryMessage`, `PasswordField`, `BusyButton`, `Notice`.
