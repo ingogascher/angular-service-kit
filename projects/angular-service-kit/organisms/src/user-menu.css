@@ -2,7 +2,7 @@
   display: grid;
   gap: 1rem;
   box-sizing: border-box;
-  max-inline-size: 20rem;
+  max-inline-size: min(20rem, calc(100vw - 32px));
   padding: 1rem;
   border-radius: var(--mat-sys-corner-medium);
   background: var(--mat-sys-surface-container);
