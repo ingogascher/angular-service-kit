@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 — 2026-12-27
+
+- `SessionStore`: Lässt sich die Seite, zu der An- oder Abmelden führt, nach einem Update der App nicht mehr nachladen, lädt sich die App
+  dort neu. Bisher blieb die alte Seite stehen.
+
 ## 0.3.0 — 2026-12-27
 
 **Bruch:** Die Formulare und das Passwortfeld haben eigene Einstiegspunkte, damit eine App sie erst mit ihrer Seite lädt:

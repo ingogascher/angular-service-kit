@@ -1,6 +1,6 @@
 import { Location } from '@angular/common';
 import { computed, DestroyRef, DOCUMENT, inject, Service, signal } from '@angular/core';
-import { isActive, Router } from '@angular/router';
+import { isActive, type NavigationBehaviorOptions, Router } from '@angular/router';
 import { OtherWindows } from './other-windows';
 import { isSamePerson, type Person } from './person';
 import { type PasswordFailure, SessionApi, type SignedIn, type SignInFailure } from './session-api';
@@ -115,7 +115,7 @@ export class SessionStore {
     }
     const { person } = answer;
     if (this.accept(person)) {
-      await this.router.navigateByUrl(this.wantedAddress(person), { replaceUrl: true });
+      await this.show(this.wantedAddress(person), { replaceUrl: true });
     }
     return undefined;
   }
@@ -145,7 +145,7 @@ export class SessionStore {
     const renewed = await this.api.renew();
     if (renewed.kind === 'signed-in') {
       if (this.accept(renewed.person)) {
-        await this.router.navigateByUrl(this.paths.start, { replaceUrl: true });
+        await this.show(this.paths.start, { replaceUrl: true });
       }
     } else if (renewed.kind === 'rejected') {
       await this.end();
@@ -162,7 +162,7 @@ export class SessionStore {
       ...(this.lastPersonId !== undefined && { personId: this.lastPersonId }),
     };
     this.leave({ ended: true });
-    await this.router.navigateByUrl(this.paths.login, { replaceUrl: true, state: wantedPage });
+    await this.show(this.paths.login, { replaceUrl: true, state: wantedPage });
   }
 
   /** The server refuses data until the password is changed. The token may only be older than the change, so it is renewed. */
@@ -203,11 +203,11 @@ export class SessionStore {
     if (wasSignedOut) {
       // Any other page is open to everybody and may hold what somebody is typing.
       if (this.showsLogin()) {
-        await this.router.navigateByUrl(this.wantedAddress(person), { replaceUrl: true });
+        await this.show(this.wantedAddress(person), { replaceUrl: true });
       }
     } else if (before !== undefined && before.mustChangePassword !== person.mustChangePassword) {
       const { newPassword, start } = this.paths;
-      await this.router.navigateByUrl(person.mustChangePassword ? newPassword : start, {
+      await this.show(person.mustChangePassword ? newPassword : start, {
         replaceUrl: true,
       });
     }
@@ -242,10 +242,19 @@ export class SessionStore {
    */
   private async leaveOnPurpose(): Promise<void> {
     this.leave({ ended: false });
-    await this.router.navigateByUrl(this.paths.login, {
+    await this.show(this.paths.login, {
       replaceUrl: true,
       onSameUrlNavigation: 'reload',
     });
+  }
+
+  /** Goes to a page. If its code cannot be loaded, as after an update of the app, the app is loaded anew there. */
+  private async show(address: string, extras: NavigationBehaviorOptions): Promise<void> {
+    try {
+      await this.router.navigateByUrl(address, extras);
+    } catch {
+      this.openAnew(this.location.prepareExternalUrl(address));
+    }
   }
 
   private leave({ ended }: { readonly ended: boolean }): void {
