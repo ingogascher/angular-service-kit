@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — 2026-12-27
+
+- `angular-service-kit/organisms/snap-list`: `SnapList` und `SnapItem` — Einträge, die je die Seite unter der Kopfzeile füllen und einrasten, mit
+  Wischen, Mausrad und Pfeiltasten. Ein Eintrag darf höher sein; „Bewegung reduzieren“ am Gerät wird beachtet.
+- `AppShell`: Die Seite ist Bezugsrahmen für Inhalte, die sie ganz füllen (`position: relative`).
+
 ## 0.3.1 — 2026-12-27
 
 - `SessionStore`: Lässt sich die Seite, zu der An- oder Abmelden führt, nach einem Update der App nicht mehr nachladen, lädt sich die App

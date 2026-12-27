@@ -6,6 +6,7 @@ import {
 } from '@storybook/angular-vite';
 import { AppearanceSwitcher } from 'angular-service-kit/molecules';
 import { NavigationBar, UserMenu } from 'angular-service-kit/organisms';
+import { SnapItem, SnapList } from 'angular-service-kit/organisms/snap-list';
 import { APPEARANCE, MENU, NAVIGATION } from '../../example/example-texts';
 import { storySession } from '../../example/story-session';
 import { AppShell } from './app-shell';
@@ -54,6 +55,22 @@ export const SignedIn: StoryObj<AppShell> = {
           [labels]="navigation.labels"
         />
         <p>The page</p>
+      </kit-app-shell>
+    `,
+  }),
+};
+
+/** The page is filled from edge to edge below the header. */
+export const FilledPage: StoryObj<AppShell> = {
+  decorators: [moduleMetadata({ imports: [SnapItem, SnapList] })],
+  render: () => ({
+    template: `
+      <kit-app-shell>
+        <span kitAppName>Name of the app</span>
+        <kit-snap-list>
+          <kit-snap-item><h2>First</h2><a href="#first">A link</a></kit-snap-item>
+          <kit-snap-item><h2>Second</h2><a href="#second">A link</a></kit-snap-item>
+        </kit-snap-list>
       </kit-app-shell>
     `,
   }),

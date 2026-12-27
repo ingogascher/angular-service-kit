@@ -22,6 +22,8 @@ mat-toolbar {
   margin-inline-start: auto;
 }
 
+/* What fills the page, like a snap list, lies in it from edge to edge. */
 main {
+  position: relative;
   flex: 1;
 }

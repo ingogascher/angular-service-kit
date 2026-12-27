@@ -1,3 +1,8 @@
+/* Fills the page of the app shell; a taller page would let the document scroll as well. */
 :host {
-  display: block;
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-snap-type: y mandatory;
 }

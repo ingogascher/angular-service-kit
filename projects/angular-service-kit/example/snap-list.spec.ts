@@ -119,6 +119,8 @@ describe('SnapList', () => {
   beforeEach(async () => {
     await page.viewport(PHONE.width, PHONE.height);
     await setMotion('reduce');
+    // The page of the test lies in a frame: keys reach it as they reach an open tab.
+    window.focus();
   });
 
   it.each([

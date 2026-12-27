@@ -12,7 +12,7 @@ Angular 22, Angular Material, TypeScript 6.0, Node ≥ 26 (nur zum Bauen und Pr�
 Das Paket liegt nicht auf npm. Jede Version hängt als Datei am GitHub-Release; npm installiert sie ohne Zugangsdaten:
 
 ```sh
-npm install --save-exact https://github.com/ingogascher/angular-service-kit/releases/download/v0.3.1/angular-service-kit-0.3.1.tgz
+npm install --save-exact https://github.com/ingogascher/angular-service-kit/releases/download/v0.4.0/angular-service-kit-0.4.0.tgz
 ```
 
 Dazu gehören als Peer-Pakete `@angular/core`, `@angular/common`, `@angular/cdk`, `@angular/forms`, `@angular/material`,
@@ -70,6 +70,7 @@ erzeugen sein. In `src/styles.css`:
 | `angular-service-kit/molecules/password-field`    | `PasswordField`, `<kit-password-field [field] [label] [labels] [autocomplete] [hint]>`, alles außer `hint` Pflicht: Feld für ein Passwort mit Anzeigen und Verdecken, auf Wunsch mit Hinweis darunter                                                                                                                                                                                  |
 | `angular-service-kit/organisms`                   | `UserMenu`, `<kit-user-menu [labels]>`: Name, Inhalt der App, Abmelden; `SignOutButton`, `<kit-sign-out-button [labels]>`; `NavigationBar`, `<kit-navigation-bar [items] [labels]>`: Punkte mit nötiger Rolle, auf Wunsch in neuem Tab                                                                                                                                                 |
 | `angular-service-kit/organisms/login-form`        | `LoginForm`, `<kit-login-form [labels]>`                                                                                                                                                                                                                                                                                                                                               |
+| `angular-service-kit/organisms/snap-list`         | `SnapList`, `<kit-snap-list (shown)>`, mit `<kit-snap-item>` je Eintrag: _Einrastende Liste_                                                                                                                                                                                                                                                                                           |
 | `angular-service-kit/organisms/new-password-form` | `NewPasswordForm`, `<kit-new-password-form [labels]>`; mit `newPasswordHint` in den `labels` steht die Passwortregel schon vor dem Absenden am Feld                                                                                                                                                                                                                                    |
 | `angular-service-kit/templates`                   | `AppShell`, `<kit-app-shell>`: Kopfzeile mit den Plätzen `kitAppIcon`, `kitAppName`, `kitAppActions` und darunter `kitAppNavigation`, dann der übrige Inhalt; `StandalonePage`, `<kit-standalone-page>`: Seite ohne Kopfzeile mit dem Platz `kitPageIcon`                                                                                                                              |
 | `angular-service-kit/testing`                     | `setDevice('light' \| 'dark')` und `shownAppearance()` für Tests mit Vitest im Browser (Playwright, Chromium); braucht `vitest` als Peer-Paket                                                                                                                                                                                                                                         |
@@ -80,6 +81,25 @@ Passwortfeld und Formulare haben eigene Einstiegspunkte, weil sie Angular Forms 
 (`loadComponent`), zählen sie nicht zum JavaScript beim Start.
 
 Die gespeicherte Auswahl wirkt, sobald `AppearanceStore` benutzt wird, etwa durch den Umschalter.
+
+### Einrastende Liste
+
+```html
+<kit-app-shell>
+  <span kitAppName>Name der App</span>
+  <kit-snap-list (shown)="loadMoreAfter($event)">
+    @for (entry of entries(); track entry.id) {
+    <kit-snap-item><!-- beliebiger Inhalt --></kit-snap-item>
+    }
+  </kit-snap-list>
+</kit-app-shell>
+```
+
+- Jeder Eintrag füllt die Seite unter der Kopfzeile. Ist sein Inhalt höher, ist er es auch; dann geht es erst durch seinen Rest.
+- Ein Wisch führt höchstens einen Eintrag weiter. Pfeil hoch und runter wirken ohne vorherigen Klick, nicht aber in Eingabefeldern, Menüs und Dialogen.
+- `shown` nennt die Stelle des Eintrags in der Mitte, ab 0, beim Start und nach jedem Wechsel. Neue Einträge am Ende lassen den gezeigten stehen.
+- Jeder Eintrag braucht etwas, das den Fokus bekommen kann, etwa einen Link; sonst ist die Liste nicht in jedem Browser mit der Tastatur erreichbar.
+- Die Liste füllt das nächste Element mit `position: relative`; im App-Rahmen ist das die Seite.
 
 ### Anmeldung
 

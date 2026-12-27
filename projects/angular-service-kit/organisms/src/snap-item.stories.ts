@@ -1,12 +1,21 @@
-import { type Meta, moduleMetadata, type StoryObj } from '@storybook/angular-vite';
-import { AppShell } from 'angular-service-kit/templates';
+import {
+  componentWrapperDecorator,
+  type Meta,
+  moduleMetadata,
+  type StoryObj,
+} from '@storybook/angular-vite';
 import { SnapItem } from './snap-item';
 import { SnapList } from './snap-list';
 
 const meta: Meta<SnapItem> = {
   title: 'Organisms/Snap item',
   component: SnapItem,
-  decorators: [moduleMetadata({ imports: [AppShell, SnapList] })],
+  decorators: [
+    moduleMetadata({ imports: [SnapList] }),
+    componentWrapperDecorator(
+      (story) => `<div style="position: relative; block-size: 100dvh">${story}</div>`,
+    ),
+  ],
 };
 
 export default meta;
@@ -15,8 +24,6 @@ export default meta;
 export const HigherThanThePage: StoryObj<SnapItem> = {
   render: () => ({
     template: `
-      <kit-app-shell>
-        <span kitAppName>Name of the app</span>
         <kit-snap-list>
           <kit-snap-item>
             <h2>A long one</h2>
@@ -25,7 +32,6 @@ export const HigherThanThePage: StoryObj<SnapItem> = {
           </kit-snap-item>
           <kit-snap-item><h2>The next one</h2></kit-snap-item>
         </kit-snap-list>
-      </kit-app-shell>
     `,
   }),
 };
