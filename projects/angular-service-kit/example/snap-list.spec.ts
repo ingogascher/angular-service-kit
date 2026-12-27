@@ -103,6 +103,14 @@ async function atRest(): Promise<void> {
   }
 }
 
+/** As after a click on plain text: keys arrive at the page itself. */
+async function userLosesFocus(): Promise<void> {
+  if (document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur();
+  }
+  await expect.poll(() => document.activeElement).toBe(document.body);
+}
+
 /** A key of the device, wherever the focus is. */
 async function press(key: string): Promise<void> {
   await cdp().send('Input.dispatchKeyEvent', { type: 'keyDown', key, code: key });
@@ -203,6 +211,15 @@ describe('SnapList', () => {
         await expect.element(page.getByRole('alertdialog')).toBeVisible();
       },
     },
+    {
+      open: 'dialog that lost the focus',
+      opening: async () => {
+        TestBed.inject(MatDialog).open(ExampleDialog);
+        const close = page.getByRole('button', { name: 'Close' });
+        await expect.element(close).toHaveFocus();
+        await userLosesFocus();
+      },
+    },
   ])('007 TC-004: first with an open $open, ArrowDown shows the first', async ({ opening }) => {
     // given
     await openPage([LOW, TALL, LOW]);
@@ -214,6 +231,53 @@ describe('SnapList', () => {
     // then
     await atRest();
     expect(list().scrollTop).toBe(0);
+  });
+
+  it('007 TC-004: focus in a box that scrolls itself, ArrowDown scrolls the box', async () => {
+    // given
+    await openPage([LOW, LOW]);
+    const box = document.createElement('div');
+    box.tabIndex = 0;
+    box.style.cssText = 'overflow: auto; block-size: 6rem';
+    box.append(document.createElement('div'));
+    box.querySelector('div')?.style.setProperty('block-size', '40rem');
+    entryNumber(1).append(box);
+    box.focus();
+
+    // when
+    await press('ArrowDown');
+
+    // then
+    await vi.waitFor(() => {
+      expect(box.scrollTop).toBeGreaterThan(0);
+    });
+    expect(list().scrollTop).toBe(0);
+  });
+
+  it('007 TC-003: content with a margin of its own begins below the edge', async () => {
+    // given
+    await openPage([LOW, LOW]);
+
+    // when
+    entryNumber(1).querySelector('div')?.style.setProperty('margin-block-start', '20px');
+
+    // then
+    await atRest();
+    expect(offsetOf(1)).toBe(0);
+    expect(list().scrollTop).toBe(0);
+  });
+
+  it('007 TC-005: a swipe broken off halfway, the first entry is the one shown', async () => {
+    // given: held on the border of two entries, where a finger holds back the snapping
+    const { componentInstance } = await openPage([LOW, LOW]);
+    list().style.scrollSnapType = 'none';
+    await swipeTo(list().clientHeight / 2);
+
+    // when
+    await swipeTo(0);
+
+    // then
+    expect(componentInstance.shown()).toBe(0);
   });
 
   it.each([
