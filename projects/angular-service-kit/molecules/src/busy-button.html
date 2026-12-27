@@ -1,11 +1,12 @@
 <!-- Material hides the text while it shows the progress; the label keeps the name of the button.
-     The progress itself takes no focus, it is part of the button. -->
+     The progress itself takes no focus, it is part of the button. The button is only said to be disabled and refuses
+     the press itself: on the grey of a disabled button the progress could hardly be seen. -->
 <button
   [matButton]="appearance()"
   [attr.type]="type()"
   [attr.aria-label]="text()"
-  [disabled]="busy()"
-  disabledInteractive
+  [aria-disabled]="busy() || undefined"
+  [disableRipple]="busy()"
   [showProgress]="busy()"
   (click)="press()"
 >
