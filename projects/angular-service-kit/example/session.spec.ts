@@ -7,6 +7,7 @@ import {
   loadForeignNotes,
   loadNotes,
   login,
+  loseCodeOfLogin,
   menu,
   noNotes,
   openApp,
@@ -226,6 +227,34 @@ describe('Session', () => {
     for (const [view, element] of Object.entries(views)) {
       await expect.poll(() => element.query() !== null).toBe(view === expected);
     }
+  });
+
+  it.each([
+    {
+      name: 'signing out',
+      act: async () => {
+        await menu.click();
+        await signOut.click();
+      },
+    },
+    {
+      name: 'the end of the session',
+      act: async () => {
+        server.signedIn = undefined;
+        await loadNotes.click();
+      },
+    },
+  ])('002 TC-044: $name, the code of the login can no longer be loaded', async ({ act }) => {
+    // given
+    await openSecondPage(server);
+    loseCodeOfLogin();
+
+    // when
+    await act();
+
+    // then
+    await expect.element(login.submit).toBeVisible();
+    await expect.element(secondPage).not.toBeInTheDocument();
   });
 
   it('002 TC-038: signing in in another window opens the start page in this one', async () => {

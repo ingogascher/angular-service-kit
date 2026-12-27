@@ -73,6 +73,18 @@ export async function openSecondPage(server: ExampleServer): Promise<void> {
   await expect.element(secondPage).toBeVisible();
 }
 
+/** The server no longer has the code of the login page, as after an update of the app; a page loaded anew gets the new one. */
+export function loseCodeOfLogin(): void {
+  const router = TestBed.inject(Router);
+  router.resetConfig(
+    router.config.map(({ component, ...route }) =>
+      route.path === 'login'
+        ? { ...route, loadComponent: () => Promise.reject(new Error('the code is gone')) }
+        : { ...route, ...(component !== undefined && { component }) },
+    ),
+  );
+}
+
 /** Waits until every answer has arrived and the page shows what followed from it. */
 export async function settled(): Promise<void> {
   await TestBed.inject(ApplicationRef).whenStable();
