@@ -113,8 +113,11 @@ async function userLosesFocus(): Promise<void> {
 
 /** A key of the device, wherever the focus is. */
 async function press(key: string): Promise<void> {
-  await cdp().send('Input.dispatchKeyEvent', { type: 'keyDown', key, code: key });
-  await cdp().send('Input.dispatchKeyEvent', { type: 'keyUp', key, code: key });
+  // Without the code of the key the browser does nothing with it on its own.
+  const windowsVirtualKeyCode = key === 'ArrowDown' ? 40 : 38;
+  for (const type of ['rawKeyDown', 'keyUp'] as const) {
+    await cdp().send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode });
+  }
 }
 
 async function setMotion(value: 'reduce' | 'no-preference'): Promise<void> {

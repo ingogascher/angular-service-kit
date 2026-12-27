@@ -1,6 +1,7 @@
-/* `always`: a strong swipe does not skip an entry. The browser lets an entry higher than the list scroll freely. */
+/* `always`: a strong swipe does not skip an entry. The browser lets an entry higher than the list scroll freely. The margins of
+   its content stay inside. */
 :host {
-  display: block;
+  display: flow-root;
   box-sizing: border-box;
   min-block-size: 100%;
   scroll-snap-align: start;
