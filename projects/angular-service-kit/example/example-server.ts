@@ -73,7 +73,9 @@ export class ExampleServer {
   private usualAnswer(route: string, { body }: HttpRequest<unknown>): ExampleAnswer {
     switch (route) {
       case 'POST /auth/login':
-        this.signedIn = [CARLA, DARIO].find(({ name }) => JSON.stringify(body).includes(name));
+        this.signedIn = [CARLA, DARIO].find(({ name }) =>
+          JSON.stringify(body).includes(`"name":"${name}"`),
+        );
         return this.identity();
       case 'POST /auth/password':
         this.signedIn &&= { ...this.signedIn, must_change_password: false };

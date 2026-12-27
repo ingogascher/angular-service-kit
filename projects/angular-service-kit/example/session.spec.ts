@@ -10,6 +10,7 @@ import {
   menu,
   noNotes,
   openApp,
+  openPage,
   openSecondPage,
   retry,
   returnToApp,
@@ -18,6 +19,7 @@ import {
   settled,
   signInAs,
   signOut,
+  signOutInAnotherWindow,
   startPage,
 } from './example-pages';
 import { FOREIGN_NOTES } from './example-app';
@@ -253,6 +255,40 @@ describe('Session', () => {
     await settled();
     await expect.element(login.hint).toBeVisible();
     await expect.element(login.submit).toBeVisible();
+  });
+
+  it('002 TC-038: the person has signed out in another window, no hint appears', async () => {
+    // given
+    await openSecondPage(server);
+    await signOutInAnotherWindow(server);
+
+    // when
+    returnToApp();
+
+    // then
+    await expect.element(login.submit).toBeVisible();
+    await settled();
+    await expect.element(login.hint).not.toBeInTheDocument();
+    await expect.element(login.submit).toBeVisible();
+  });
+
+  it('002 TC-038: a page for everybody stays when somebody signs in in another window', async () => {
+    // given
+    server.signedIn = undefined;
+    openApp(server, '/open');
+    await expect.element(openPage).toBeVisible();
+    await expect.poll(questions).toBe(1);
+    await settled();
+    server.signedIn = CARLA;
+
+    // when
+    returnToApp();
+
+    // then
+    await expect.poll(questions).toBe(2);
+    await settled();
+    await expect.element(openPage).toBeVisible();
+    await expect.element(startPage).not.toBeInTheDocument();
   });
 
   it('002 TC-038: another person has signed in in a second visible window', async () => {

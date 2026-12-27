@@ -56,14 +56,25 @@ describe('Login', () => {
   });
 
   it.each([
-    { reached: 'the second page was opened', address: '/second', expected: secondPage },
-    { reached: 'the login was opened', address: '/login', expected: startPage },
-  ])('002 TC-004: signing in after $reached', async ({ address, expected }) => {
+    {
+      reached: 'the second page was opened',
+      address: '/second',
+      name: CARLA.name,
+      expected: secondPage,
+    },
+    { reached: 'the login was opened', address: '/login', name: CARLA.name, expected: startPage },
+    {
+      reached: 'entering spaces around the name',
+      address: '/login',
+      name: `  ${CARLA.name} `,
+      expected: startPage,
+    },
+  ])('002 TC-004: signing in after $reached', async ({ address, name, expected }) => {
     // given
     openApp(server, address);
 
     // when
-    await signInAs(CARLA.name);
+    await signInAs(name);
 
     // then
     await expect.element(expected).toBeVisible();
@@ -104,17 +115,32 @@ describe('Login', () => {
   });
 
   it.each([
-    { empty: 'name', filled: login.password, field: login.name, message: LOGIN.nameMissing },
     {
-      empty: 'password',
-      filled: login.name,
+      empty: 'the name is empty',
+      name: '',
+      password: 'a long password',
+      field: login.name,
+      message: LOGIN.nameMissing,
+    },
+    {
+      empty: 'the password is empty',
+      name: CARLA.name,
+      password: '',
       field: login.password,
       message: LOGIN.passwordMissing,
     },
-  ])('002 TC-006: the $empty is empty', async ({ filled, field, message }) => {
+    {
+      empty: 'the name is nothing but spaces',
+      name: '   ',
+      password: 'a long password',
+      field: login.name,
+      message: LOGIN.nameMissing,
+    },
+  ])('002 TC-006: $empty', async ({ name, password, field, message }) => {
     // given
     openApp(server, '/login');
-    await filled.fill('carla');
+    await login.name.fill(name);
+    await login.password.fill(password);
 
     // when
     await login.submit.click();

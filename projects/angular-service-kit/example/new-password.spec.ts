@@ -82,6 +82,18 @@ describe('New password', () => {
     await expect.element(newPassword.submit).not.toBeInTheDocument();
   });
 
+  it('002 TC-042: the rule for the new password is known before sending', async () => {
+    // given: the app names a hint for the field
+
+    // when
+    openApp(server);
+
+    // then
+    await expect
+      .element(newPassword.next)
+      .toHaveAccessibleDescription(NEW_PASSWORD.newPasswordHint);
+  });
+
   it.each([
     { name: 'no longer needed', renewed: CARLA, expected: secondPage, hidden: newPassword.submit },
     {

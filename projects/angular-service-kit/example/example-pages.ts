@@ -1,9 +1,11 @@
 // What the tests see and do in the example app.
-import { Location } from '@angular/common';
+import { Location, LocationStrategy } from '@angular/common';
+import { MockLocationStrategy } from '@angular/common/testing';
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { createApplication } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { OPEN_ANEW } from 'angular-service-kit/session';
+import { OPEN_ANEW, SessionStore } from 'angular-service-kit/session';
 import { expect } from 'vitest';
 import { page } from 'vitest/browser';
 import type { NavigationItem } from 'angular-service-kit/organisms';
@@ -15,6 +17,8 @@ export const button = (name: string) => page.getByRole('button', { name, exact: 
 
 export const startPage = page.getByRole('heading', { name: 'Start page' });
 export const secondPage = page.getByRole('heading', { name: 'Second page' });
+/** Needs nobody who is signed in. */
+export const openPage = page.getByRole('heading', { name: 'Open page' });
 export const loadNotes = button('Load notes');
 export const loadForeignNotes = button('Load foreign notes');
 export const noNotes = page.getByText('no notes');
@@ -78,6 +82,20 @@ export async function signInAs(name: string): Promise<void> {
   await login.name.fill(name);
   await login.password.fill('a long password');
   await login.submit.click();
+}
+
+/** Signs out in a second window of the same app, which has an address of its own. */
+export async function signOutInAnotherWindow(server: ExampleServer): Promise<void> {
+  const window = await createApplication({
+    providers: [
+      ...exampleProviders(server, []),
+      { provide: LocationStrategy, useClass: MockLocationStrategy },
+    ],
+  });
+  const session = window.injector.get(SessionStore);
+  await session.known;
+  await session.signOut();
+  window.destroy();
 }
 
 /** Leaves the app and comes back to it, as with another tab or a locked phone. */

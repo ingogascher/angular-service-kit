@@ -15,6 +15,8 @@ export interface NewPasswordLabels extends PasswordFieldLabels, FailureLabels {
   readonly change: string;
   readonly currentPasswordMissing: string;
   readonly newPasswordMissing: string;
+  /** What the new password has to be like, shown before the first attempt. */
+  readonly newPasswordHint?: string;
   /** Why the new password is not accepted. */
   readonly rules: Readonly<Record<PasswordRule, string>>;
 }

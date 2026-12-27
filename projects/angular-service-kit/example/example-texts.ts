@@ -24,6 +24,7 @@ export const NEW_PASSWORD: NewPasswordLabels = {
   change: 'Change password',
   currentPasswordMissing: 'Please enter your current password.',
   newPasswordMissing: 'Please enter a new password.',
+  newPasswordHint: 'At least 12 characters.',
   rejected: 'The current password is wrong.',
   rules: {
     too_short: 'The new password needs at least 12 characters.',

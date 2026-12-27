@@ -77,6 +77,12 @@ class SecondPage {
 }
 
 @Component({
+  selector: 'kit-example-open-page',
+  template: '<h1>Open page</h1>',
+})
+class OpenPage {}
+
+@Component({
   selector: 'kit-example-login-page',
   imports: [LoginForm],
   template: '<kit-login-form [labels]="labels" />',
@@ -116,6 +122,7 @@ class Frame {
 }
 
 const ROUTES: Routes = [
+  { path: 'open', component: OpenPage },
   { path: 'login', component: LoginPage, canActivate: [loginGuard] },
   { path: 'new-password', component: NewPasswordPage, canActivate: [newPasswordGuard] },
   {
