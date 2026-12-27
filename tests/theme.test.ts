@@ -211,17 +211,24 @@ test.each([
   expect(readFileSync(themeFile(), 'utf8')).toBe(present);
 });
 
-const HEADINGS = ['headline-small', 'title-large', 'title-medium'] as const;
-const TEXTS = ['body-large', 'label-large'] as const;
+const stylesOf = (kinds: readonly string[]) =>
+  kinds.flatMap((kind) => ['large', 'medium', 'small'].map((size) => `${kind}-${size}`));
+const HEADINGS = stylesOf(['display', 'headline', 'title']);
+const TEXTS = stylesOf(['body', 'label']);
 
 test.each([
   {
     name: 'a font of the app',
     font: { family: 'Example Sans', headingWeight: 600 },
     family: '"Example Sans", system-ui, sans-serif',
-    headings: ['600', '600', '600'],
+    headings: HEADINGS.map(() => '600'),
   },
-  { name: 'no font', font: undefined, family: 'Roboto', headings: ['400', '400', '500'] },
+  {
+    name: 'no font',
+    font: undefined,
+    family: 'Roboto',
+    headings: ['400', '400', '400', '400', '400', '400', '400', '500', '500'],
+  },
 ])('008 TC-002: $name', async ({ font, family, headings }) => {
   // given
   configure({ ...COLORS, font });
@@ -233,5 +240,12 @@ test.each([
   const all = [...HEADINGS, ...TEXTS];
   expect(all.map((style) => token(`${style}-font`))).toEqual(all.map(() => family));
   expect(HEADINGS.map((style) => token(`${style}-weight`))).toEqual(headings);
-  expect(TEXTS.map((style) => token(`${style}-weight`))).toEqual(['400', '500']);
+  expect(TEXTS.map((style) => token(`${style}-weight`))).toEqual([
+    '400',
+    '400',
+    '400',
+    '500',
+    '500',
+    '500',
+  ]);
 });
