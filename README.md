@@ -12,7 +12,7 @@ Angular 22, Angular Material, TypeScript 6.0, Node ≥ 26 (nur zum Bauen und Pr�
 Das Paket liegt nicht auf npm. Jede Version hängt als Datei am GitHub-Release; npm installiert sie ohne Zugangsdaten:
 
 ```sh
-npm install --save-exact https://github.com/ingogascher/angular-service-kit/releases/download/v0.2.0/angular-service-kit-0.2.0.tgz
+npm install --save-exact https://github.com/ingogascher/angular-service-kit/releases/download/v0.3.0/angular-service-kit-0.3.0.tgz
 ```
 
 Dazu gehören als Peer-Pakete `@angular/core`, `@angular/common`, `@angular/cdk`, `@angular/forms`, `@angular/material`,
@@ -62,16 +62,22 @@ erzeugen sein. In `src/styles.css`:
 </kit-app-shell>
 ```
 
-| Import                          | Was                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `angular-service-kit/theme`     | `AppearanceStore`: `appearance()` ist `'light'` oder `'dark'`, wie die Seite gerade aussieht; `choice()` die Auswahl (`'light'`, `'dark'`, `'device'`); `choose(…)` wählt und merkt sich die Auswahl auf dem Gerät                                                                                                                                                                                                                                                                                                                           |
-| `angular-service-kit/session`   | Anmeldestatus, Schutz der Seiten, `sessionInterceptor`: _Anmeldung_                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `angular-service-kit/molecules` | `AppearanceSwitcher`, `<kit-appearance-switcher [labels]>`: Umschalter für die Darstellung; `RetryMessage`, `<kit-retry-message [labels] [busy] (retry)>`: Meldung mit „Erneut versuchen“; `Notice`, `<kit-notice [text] [tone]>`: Meldung, angekündigt für Vorleseprogramme; `BusyButton`, `<kit-busy-button [text] [busy] (pressed)>`: gesperrt mit Fortschritt, solange etwas läuft; `PasswordField`, `<kit-password-field [field] [label] [labels] [autocomplete]>`, alle vier Pflicht: Feld für ein Passwort mit Anzeigen und Verdecken |
-| `angular-service-kit/organisms` | `LoginForm`, `<kit-login-form [labels]>`; `NewPasswordForm`, `<kit-new-password-form [labels]>`; `UserMenu`, `<kit-user-menu [labels]>`: Name, Inhalt der App, Abmelden; `SignOutButton`, `<kit-sign-out-button [labels]>`; `NavigationBar`, `<kit-navigation-bar [items] [labels]>`: Punkte mit nötiger Rolle, auf Wunsch in neuem Tab                                                                                                                                                                                                      |
-| `angular-service-kit/templates` | `AppShell`, `<kit-app-shell>`: Kopfzeile mit den Plätzen `kitAppIcon`, `kitAppName`, `kitAppActions` und darunter `kitAppNavigation`, dann der übrige Inhalt; `StandalonePage`, `<kit-standalone-page>`: Seite ohne Kopfzeile mit dem Platz `kitPageIcon`                                                                                                                                                                                                                                                                                    |
-| `angular-service-kit/testing`   | `setDevice('light' \| 'dark')` und `shownAppearance()` für Tests mit Vitest im Browser (Playwright, Chromium); braucht `vitest` als Peer-Paket                                                                                                                                                                                                                                                                                                                                                                                               |
+| Import                                            | Was                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `angular-service-kit/theme`                       | `AppearanceStore`: `appearance()` ist `'light'` oder `'dark'`, wie die Seite gerade aussieht; `choice()` die Auswahl (`'light'`, `'dark'`, `'device'`); `choose(…)` wählt und merkt sich die Auswahl auf dem Gerät                                                                                                                                                                     |
+| `angular-service-kit/session`                     | Anmeldestatus, Schutz der Seiten, `sessionInterceptor`: _Anmeldung_                                                                                                                                                                                                                                                                                                                    |
+| `angular-service-kit/molecules`                   | `AppearanceSwitcher`, `<kit-appearance-switcher [labels]>`: Umschalter für die Darstellung; `RetryMessage`, `<kit-retry-message [labels] [busy] (retry)>`: Meldung mit „Erneut versuchen“; `Notice`, `<kit-notice [text] [tone]>`: Meldung, angekündigt für Vorleseprogramme; `BusyButton`, `<kit-busy-button [text] [busy] (pressed)>`: gesperrt mit Fortschritt, solange etwas läuft |
+| `angular-service-kit/molecules/password-field`    | `PasswordField`, `<kit-password-field [field] [label] [labels] [autocomplete] [hint]>`, alles außer `hint` Pflicht: Feld für ein Passwort mit Anzeigen und Verdecken, auf Wunsch mit Hinweis darunter                                                                                                                                                                                  |
+| `angular-service-kit/organisms`                   | `UserMenu`, `<kit-user-menu [labels]>`: Name, Inhalt der App, Abmelden; `SignOutButton`, `<kit-sign-out-button [labels]>`; `NavigationBar`, `<kit-navigation-bar [items] [labels]>`: Punkte mit nötiger Rolle, auf Wunsch in neuem Tab                                                                                                                                                 |
+| `angular-service-kit/organisms/login-form`        | `LoginForm`, `<kit-login-form [labels]>`                                                                                                                                                                                                                                                                                                                                               |
+| `angular-service-kit/organisms/new-password-form` | `NewPasswordForm`, `<kit-new-password-form [labels]>`; mit `newPasswordHint` in den `labels` steht die Passwortregel schon vor dem Absenden am Feld                                                                                                                                                                                                                                    |
+| `angular-service-kit/templates`                   | `AppShell`, `<kit-app-shell>`: Kopfzeile mit den Plätzen `kitAppIcon`, `kitAppName`, `kitAppActions` und darunter `kitAppNavigation`, dann der übrige Inhalt; `StandalonePage`, `<kit-standalone-page>`: Seite ohne Kopfzeile mit dem Platz `kitPageIcon`                                                                                                                              |
+| `angular-service-kit/testing`                     | `setDevice('light' \| 'dark')` und `shownAppearance()` für Tests mit Vitest im Browser (Playwright, Chromium); braucht `vitest` als Peer-Paket                                                                                                                                                                                                                                         |
 
 Alle Texte kommen von der App, als Pflicht-Eingabe `labels`; die Typen (`LoginLabels`, …) nennen, welche.
+
+Passwortfeld und Formulare haben eigene Einstiegspunkte, weil sie Angular Forms mitbringen. Lädt die App ihre Seiten erst bei Bedarf
+(`loadComponent`), zählen sie nicht zum JavaScript beim Start.
 
 Die gespeicherte Auswahl wirkt, sobald `AppearanceStore` benutzt wird, etwa durch den Umschalter.
 
@@ -93,8 +99,16 @@ export const appConfig: ApplicationConfig = {
 
 // app.routes.ts
 export const routes: Routes = [
-  { path: 'anmelden', component: LoginPage, canActivate: [loginGuard] },
-  { path: 'new-password', component: NewPasswordPage, canActivate: [newPasswordGuard] },
+  {
+    path: 'anmelden',
+    canActivate: [loginGuard],
+    loadComponent: async () => (await import('./login-page')).LoginPage,
+  },
+  {
+    path: 'new-password',
+    canActivate: [newPasswordGuard],
+    loadComponent: async () => (await import('./new-password-page')).NewPasswordPage,
+  },
   {
     path: '',
     component: Frame, // <kit-app-shell> mit Benutzermenü, Navigation und <router-outlet />
@@ -137,8 +151,10 @@ readonly items: NavigationItem[] = [
 - Solange beim Öffnen nicht feststeht, ob jemand angemeldet ist, warten die Guards; `session.unreachable()` sagt, dass der Server nicht
   antwortet. Erst danach öffnet die Seite oder der Login. Dasselbe gilt, wenn das Passwort geändert ist und die Anmeldung sich
   danach nicht erneuern lässt; darum verbirgt die App so lange die offene Seite.
-- Beim Zurückkehren in das Fenster fragt das Kit nach, auch auf dem Login: Es folgt einer Anmeldung, einem Abmelden und einem neuen
-  Passwort in einem anderen Fenster.
+- Beim Zurückkehren in das Fenster fragt das Kit nach, auch auf dem Login: Es folgt einer Anmeldung und einem neuen Passwort in
+  einem anderen Fenster. Eine Anmeldung dort führt nur vom Login aus weiter; eine Seite ohne Anmeldepflicht bleibt stehen.
+- Ein Abmelden gilt sofort in allen Fenstern der App: Sie zeigen den Login ohne Hinweis. Die Fenster sagen es einander über einen
+  `BroadcastChannel`, ohne Angaben zur Person; kann der Browser das nicht, folgt das andere Fenster beim Zurückkehren, dann mit Hinweis.
 - Zu viele Versuche (429) zeigen die Wartezeit aus `Retry-After` in Sekunden; ohne brauchbaren Wert gilt die Antwort als Störung.
 - `sessionInterceptor` achtet auf Anfragen an die eigene Adresse: 401 führt zum Login mit Hinweis und danach zurück auf dieselbe Seite;
   403 mit dem Code `password_change_required` erneuert die Anmeldung und führt nur bei weiter nötiger Änderung zu „Neues Passwort“.

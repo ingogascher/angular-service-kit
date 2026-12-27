@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.3.0 — 2026-12-27
+
+**Bruch:** Die Formulare und das Passwortfeld haben eigene Einstiegspunkte, damit eine App sie erst mit ihrer Seite lädt:
+
+| bisher                                                                     | jetzt                                             |
+| -------------------------------------------------------------------------- | ------------------------------------------------- |
+| `LoginForm`, `LoginLabels` aus `angular-service-kit/organisms`             | `angular-service-kit/organisms/login-form`        |
+| `NewPasswordForm`, `NewPasswordLabels` aus `…/organisms`                   | `angular-service-kit/organisms/new-password-form` |
+| `PasswordField`, `PasswordFieldLabels` aus `angular-service-kit/molecules` | `angular-service-kit/molecules/password-field`    |
+| `FailureLabels` aus `angular-service-kit/organisms`                        | entfällt, enthalten in den Labels der Formulare   |
+
+- `PasswordField` hat die Eingabe `hint`, `NewPasswordLabels` das Feld `newPasswordHint` (beide optional): Hinweis unter dem Feld, etwa zur
+  Passwortregel.
+- `LoginForm`: Leerzeichen vor und hinter dem Namen zählen nicht; ein Name nur aus Leerzeichen gilt als leer.
+- `SessionStore`: Wer sich abmeldet, ist in allen Fenstern sofort beim Login, ohne Hinweis. Eine Anmeldung in einem anderen Fenster führt nur vom
+  Login aus weiter, jede andere Seite bleibt stehen.
+- `LoginForm` und `NewPasswordForm`: Beim nächsten Versuch behält die Meldung ihren Platz, der Knopf springt nicht.
+- `BusyButton`: Der Fortschritt hebt sich deutlich vom Knopf ab; der gesperrte Knopf behält seine Farbe.
+- `UserMenu`: bleibt auch bei 320 px Breite und bei großer Schrift ganz im Bild.
+
 ## 0.2.0 — 2026-12-27
 
 Anmeldung über die Wege des Gateways aus `go-service-kit` (ab 0.14.0):
