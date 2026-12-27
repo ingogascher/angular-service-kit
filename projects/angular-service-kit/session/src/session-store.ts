@@ -1,6 +1,7 @@
 import { Location } from '@angular/common';
 import { computed, DestroyRef, DOCUMENT, inject, Service, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { isActive, Router } from '@angular/router';
+import { OtherWindows } from './other-windows';
 import { isSamePerson, type Person } from './person';
 import { type PasswordFailure, SessionApi, type SignedIn, type SignInFailure } from './session-api';
 import { OPEN_ANEW, SESSION_PATHS } from './session-paths';
@@ -47,6 +48,7 @@ export class SessionStore {
   private readonly location = inject(Location);
   private readonly paths = inject(SESSION_PATHS);
   private readonly openAnew = inject(OPEN_ANEW);
+  private readonly otherWindows = inject(OtherWindows);
 
   private readonly state = signal<SessionState>({ status: 'unknown' });
   private readonly asking = signal(false);
@@ -101,6 +103,7 @@ export class SessionStore {
 
   constructor() {
     this.checkOnReturn();
+    this.followSignOut();
     void this.check();
   }
 
@@ -121,8 +124,8 @@ export class SessionStore {
   async signOut(): Promise<boolean> {
     const done = await this.api.signOut();
     if (done) {
-      this.leave({ ended: false });
-      await this.router.navigateByUrl(this.paths.login, { replaceUrl: true });
+      this.otherWindows.tellSignedOut();
+      await this.leaveOnPurpose();
     }
     return done;
   }
@@ -198,7 +201,10 @@ export class SessionStore {
       return;
     }
     if (wasSignedOut) {
-      await this.router.navigateByUrl(this.wantedAddress(person), { replaceUrl: true });
+      // Any other page is open to everybody and may hold what somebody is typing.
+      if (this.showsLogin()) {
+        await this.router.navigateByUrl(this.wantedAddress(person), { replaceUrl: true });
+      }
     } else if (before !== undefined && before.mustChangePassword !== person.mustChangePassword) {
       const { newPassword, start } = this.paths;
       await this.router.navigateByUrl(person.mustChangePassword ? newPassword : start, {
@@ -230,10 +236,20 @@ export class SessionStore {
     return true;
   }
 
+  /** Somebody signed out here or in another window: the login appears without a hint. */
+  private async leaveOnPurpose(): Promise<void> {
+    this.leave({ ended: false });
+    await this.router.navigateByUrl(this.paths.login, { replaceUrl: true });
+  }
+
   private leave({ ended }: { readonly ended: boolean }): void {
     this.currentVisit += 1;
     this.state.set({ status: 'signed-out', ended });
     this.reportKnown();
+  }
+
+  private showsLogin(): boolean {
+    return isActive(this.paths.login, this.router, { paths: 'exact', queryParams: 'ignored' })();
   }
 
   /** The page this person wanted before the login; the page of somebody else is none of their business. */
@@ -242,6 +258,18 @@ export class SessionStore {
     return isWantedPage(wanted) && (wanted.personId ?? person.id) === person.id
       ? wanted.address
       : this.paths.start;
+  }
+
+  /**
+   * Nobody has to return to this window first: nothing of the person stays visible. If the server was faster to say
+   * that the session is over, the hint goes away again.
+   */
+  private followSignOut(): void {
+    this.otherWindows.onSignedOut(() => {
+      if (this.person() !== undefined || this.ended()) {
+        void this.leaveOnPurpose();
+      }
+    });
   }
 
   /** In another window somebody may have signed in or out; with two visible ones only the focus tells of a return. */
