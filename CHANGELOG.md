@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1 — 2026-12-27
+
+- `SnapList`: Wird das Gerät mitten im Wisch gedreht oder ändert sich die Höhe, bleibt der gezeigte Eintrag. Bisher landete die Liste viele Einträge weiter.
+
 ## 0.5.0 — 2026-12-27
 
 - `SnapList`: `moving` meldet, ob die Liste unterwegs ist oder ein Finger auf ihr liegt. Einträge erst einfügen oder wegnehmen, wenn es `false` meldet: Während der

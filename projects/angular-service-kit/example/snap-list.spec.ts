@@ -339,6 +339,25 @@ describe('SnapList', () => {
     expect(fixture.componentInstance.shown()).toBe(2);
   });
 
+  it('007 TC-005: the phone is turned while the list glides, the entry shown stays', async () => {
+    // given
+    await setMotion('no-preference');
+    const { componentInstance } = await openPage(Array.from({ length: 30 }, () => LOW));
+    await swipeTo(19 * list().clientHeight);
+    await press('ArrowDown');
+    await vi.waitFor(() => {
+      expect(componentInstance.shown()).toBe(20);
+    });
+
+    // when
+    await page.viewport(PHONE.height, PHONE.width);
+
+    // then
+    await atRest();
+    expect(offsetOf(21)).toBe(0);
+    expect(componentInstance.shown()).toBe(20);
+  });
+
   it.each([
     { motion: 'reduce', between: false },
     { motion: 'no-preference', between: true },

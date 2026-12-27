@@ -59,6 +59,8 @@ export class SnapList {
   /** The entries on the line in the middle: two on the border between them. */
   private readonly inTheMiddle = new Set<Element>();
   private shownElement: Element | undefined;
+  /** The entry to show again after a change of the size. */
+  private kept: Element | undefined;
   /** Where the list glides to; the next key goes on from there. */
   private destination: number | undefined;
   private held = false;
@@ -78,8 +80,14 @@ export class SnapList {
         observer.observe(element); // does nothing for one it already observes
       }
     });
+    // Ahead of the observer above in every frame: what is shown is still the entry from before the change.
+    const size = new ResizeObserver(() => {
+      this.stayAtShown();
+    });
+    size.observe(this.element);
     inject(DestroyRef).onDestroy(() => {
       clearTimeout(this.rest);
+      size.disconnect();
       observer.disconnect();
     });
   }
@@ -117,6 +125,41 @@ export class SnapList {
 
   protected arrived(): void {
     this.destination = undefined;
+  }
+
+  /** After a change of the size, such as a turned phone, every entry lies elsewhere. */
+  private stayAtShown(): void {
+    const shown = this.shownElement;
+    if (shown === undefined || this.kept !== undefined || (!this.onTheWay && this.fills(shown))) {
+      return;
+    }
+    this.kept = shown;
+    this.interrupt(() => {
+      this.kept = undefined;
+      this.arrived();
+      const { top } = this.element.getBoundingClientRect();
+      const distance = shown.getBoundingClientRect().top - top;
+      // Not `scrollBy`: it would stop at the next entry.
+      this.element.scrollTo({ top: this.element.scrollTop + distance, behavior: 'instant' });
+    });
+  }
+
+  private fills(entry: Element): boolean {
+    const page = this.element.getBoundingClientRect();
+    const { top, bottom } = entry.getBoundingClientRect();
+    return top <= page.top + TOLERANCE && bottom >= page.bottom - TOLERANCE;
+  }
+
+  /**
+   * The browser carries a movement on to the place it chose before the change, even past a new position. It gives it up only
+   * when the list does not scroll at all for a moment.
+   */
+  private interrupt(continueWith: () => void): void {
+    this.element.style.overflow = 'clip';
+    afterFrames(this.document, 2, () => {
+      this.element.style.overflow = '';
+      continueWith();
+    });
   }
 
   private setMoving(moving: boolean): void {
@@ -179,7 +222,7 @@ export class SnapList {
       }
     }
     const element = [...this.inTheMiddle].at(-1);
-    if (element === undefined || element === this.shownElement) {
+    if (element === undefined || element === this.shownElement || this.kept !== undefined) {
       return;
     }
     this.shownElement = element;
@@ -202,6 +245,16 @@ export class SnapList {
       (event.target instanceof Element && usesKey(event.target, down, this.element))
     );
   }
+}
+
+function afterFrames(document: Document, count: number, callback: () => void): void {
+  document.defaultView?.requestAnimationFrame(() => {
+    if (count > 1) {
+      afterFrames(document, count - 1, callback);
+    } else {
+      callback();
+    }
+  });
 }
 
 function isCombined(event: KeyboardEvent): boolean {
