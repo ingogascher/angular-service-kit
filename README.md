@@ -1,7 +1,7 @@
 # angular-service-kit
 
 Angular-Bibliothek mit den allgemeinen Bausteinen für Angular-Apps — das Gegenstück zu `go-service-kit`,
-`node-service-kit`, `php-service-kit` und `python-service-kit` für die Oberfläche: Farbschema aus einer Konfiguration,
+`node-service-kit`, `php-service-kit` und `python-service-kit` für die Oberfläche: Anmeldung, Farbschema aus einer Konfiguration,
 App-Rahmen, Umschalter für die Darstellung und die Einstellungen eines strengen Quality Gates. Das Kit enthält keinen Namen,
 keine Farbe und keinen Text einer App. Lizenz: MIT (`LICENSE`).
 
@@ -12,11 +12,11 @@ Angular 22, Angular Material, TypeScript 6.0, Node ≥ 26 (nur zum Bauen und Pr�
 Das Paket liegt nicht auf npm. Jede Version hängt als Datei am GitHub-Release; npm installiert sie ohne Zugangsdaten:
 
 ```sh
-npm install --save-exact https://github.com/ingogascher/angular-service-kit/releases/download/v0.1.1/angular-service-kit-0.1.1.tgz
+npm install --save-exact https://github.com/ingogascher/angular-service-kit/releases/download/v0.2.0/angular-service-kit-0.2.0.tgz
 ```
 
-Dazu gehören als Peer-Pakete `@angular/core`, `@angular/common`, `@angular/cdk`, `@angular/material` (ab 22.3.4) und
-`typescript` (6.0) sowie die Werkzeuge des Gates; die App trägt sie selbst ein, damit ihre Versionen fest sind:
+Dazu gehören als Peer-Pakete `@angular/core`, `@angular/common`, `@angular/cdk`, `@angular/forms`, `@angular/material`,
+`@angular/router` (ab 22.3.4), `rxjs` und `typescript` (6.0) sowie die Werkzeuge des Gates; die App trägt sie selbst ein, damit ihre Versionen fest sind:
 
 ```sh
 npm install --save-dev --save-exact eslint@10 stylelint@18 dependency-cruiser@18 jscpd@5 knip@6 prettier@3
@@ -62,13 +62,85 @@ erzeugen sein. In `src/styles.css`:
 </kit-app-shell>
 ```
 
-| Import                          | Was                                                                                                                                                                                                                |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `angular-service-kit/theme`     | `AppearanceStore`: `appearance()` ist `'light'` oder `'dark'`, wie die Seite gerade aussieht; `choice()` die Auswahl (`'light'`, `'dark'`, `'device'`); `choose(…)` wählt und merkt sich die Auswahl auf dem Gerät |
-| `angular-service-kit/molecules` | `AppearanceSwitcher`, `<kit-appearance-switcher [labels]>`: Pflicht-Eingabe `labels` vom Typ `AppearanceLabels` mit den Texten `group`, `light`, `dark`, `device`                                                  |
-| `angular-service-kit/templates` | `AppShell`, `<kit-app-shell>`: Kopfzeile mit den Plätzen `kitAppIcon`, `kitAppName`, `kitAppActions`, darunter der übrige Inhalt                                                                                   |
+| Import                          | Was                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `angular-service-kit/theme`     | `AppearanceStore`: `appearance()` ist `'light'` oder `'dark'`, wie die Seite gerade aussieht; `choice()` die Auswahl (`'light'`, `'dark'`, `'device'`); `choose(…)` wählt und merkt sich die Auswahl auf dem Gerät                                                                                                                                                                                                                                                                |
+| `angular-service-kit/session`   | Anmeldestatus, Schutz der Seiten, `sessionInterceptor`: _Anmeldung_                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `angular-service-kit/molecules` | `AppearanceSwitcher`, `<kit-appearance-switcher [labels]>`: Umschalter für die Darstellung; `RetryMessage`, `<kit-retry-message [labels] [busy] (retry)>`: Meldung mit „Erneut versuchen“; `Notice`, `<kit-notice [text] [tone]>`: Meldung, angekündigt für Vorleseprogramme; `BusyButton`, `<kit-busy-button [text] [busy] (pressed)>`: gesperrt mit Fortschritt, solange etwas läuft; `PasswordField`, `<kit-password-field>`: Feld für ein Passwort mit Anzeigen und Verdecken |
+| `angular-service-kit/organisms` | `LoginForm`, `<kit-login-form [labels]>`; `NewPasswordForm`, `<kit-new-password-form [labels]>`; `UserMenu`, `<kit-user-menu [labels]>`: Name, Inhalt der App, Abmelden; `SignOutButton`, `<kit-sign-out-button [labels]>`; `NavigationBar`, `<kit-navigation-bar [items] [labels]>`: Punkte mit nötiger Rolle, auf Wunsch in neuem Tab                                                                                                                                           |
+| `angular-service-kit/templates` | `AppShell`, `<kit-app-shell>`: Kopfzeile mit den Plätzen `kitAppIcon`, `kitAppName`, `kitAppActions` und darunter `kitAppNavigation`, dann der übrige Inhalt; `StandalonePage`, `<kit-standalone-page>`: Seite ohne Kopfzeile mit dem Platz `kitPageIcon`                                                                                                                                                                                                                         |
+| `angular-service-kit/testing`   | `setDevice('light' \| 'dark')` und `shownAppearance()` für Tests mit Vitest im Browser (Playwright, Chromium)                                                                                                                                                                                                                                                                                                                                                                     |
+
+Alle Texte kommen von der App, als Pflicht-Eingabe `labels`; die Typen (`LoginLabels`, …) nennen, welche.
 
 Die gespeicherte Auswahl wirkt, sobald `AppearanceStore` benutzt wird, etwa durch den Umschalter.
+
+### Anmeldung
+
+Gebaut für das Gateway aus `go-service-kit`: `POST /auth/login`, `GET /auth/me`, `POST /auth/refresh`, `POST /auth/logout`,
+`POST /auth/password`. Das Token bleibt in einem Cookie, das kein Skript lesen kann.
+
+```ts
+// app.config.ts
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideRouter(routes),
+    provideHttpClient(withInterceptors([sessionInterceptor])),
+    // nur bei anderen Adressen als `/`, `/login` und `/new-password`
+    provideSession({ login: '/anmelden' }),
+  ],
+};
+
+// app.routes.ts
+export const routes: Routes = [
+  { path: 'anmelden', component: LoginPage, canActivate: [loginGuard] },
+  { path: 'new-password', component: NewPasswordPage, canActivate: [newPasswordGuard] },
+  {
+    path: '',
+    component: Frame, // <kit-app-shell> mit Benutzermenü, Navigation und <router-outlet />
+    canActivate: [signedInGuard],
+    children: [{ path: '', pathMatch: 'full', component: StartPage }],
+  },
+  { path: '**', redirectTo: '' },
+];
+```
+
+```html
+<!-- app.html -->
+@if (session.unreachable()) {
+<kit-standalone-page>
+  <kit-retry-message [labels]="labels" [busy]="session.checking()" (retry)="session.check()" />
+</kit-standalone-page>
+}
+<router-outlet />
+```
+
+```html
+<!-- frame.html -->
+<kit-app-shell>
+  <span kitAppName>Name der App</span>
+  <kit-user-menu kitAppActions [labels]="menuLabels">
+    <kit-appearance-switcher [labels]="appearanceLabels" />
+  </kit-user-menu>
+  <kit-navigation-bar kitAppNavigation [items]="items" [labels]="navigationLabels" />
+  <router-outlet />
+</kit-app-shell>
+```
+
+```ts
+readonly items: NavigationItem[] = [
+  { text: 'Übersicht', address: '/' },
+  { text: 'Betrieb', address: '/admin/', newTab: true, role: 'admin' },
+];
+```
+
+- Solange beim Öffnen nicht feststeht, ob jemand angemeldet ist, warten die Guards; `session.unreachable()` sagt, dass der Server nicht
+  antwortet. Erst danach öffnet die Seite oder der Login.
+- `sessionInterceptor` achtet auf Anfragen an die eigene Adresse: 401 führt zum Login mit Hinweis und danach zurück auf dieselbe Seite;
+  403 mit dem Code `password_change_required` erneuert die Anmeldung und führt nur bei weiter nötiger Änderung zu „Neues Passwort“.
+- Meldet sich in derselben Seite jemand anderes an, lädt das Kit die App neu: Im Speicher bleibt nichts von der vorigen Person. In Tests
+  ersetzt ein eigener Wert für `OPEN_ANEW` das Neuladen. Was die App selbst im Browser speichert, räumt sie selbst auf.
+- Guards und Rollen der Navigation blenden nur aus; das Recht prüft der Server.
 
 ### Darstellung vom ersten Bild an
 
@@ -151,12 +223,13 @@ export { default } from 'angular-service-kit/dependency-cruiser';
 
 Dazu ohne Datei in der App:
 
-| Aufruf                                                                  | Prüft                                                                     |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `jscpd --config node_modules/angular-service-kit/config/jscpd.json src` | doppelter Code, Schwelle 0 %                                              |
-| `knip`                                                                  | toter Code; knip ist ohne Konfiguration am strengsten                     |
-| `angular-service-kit audit`                                             | bekannte Lücken; Ausnahmen in `audit-exceptions.json` (Kennung → Grund)   |
-| `angular-service-kit outdated`                                          | veraltete Pakete; Ausnahmen in `outdated-exceptions.json` (Paket → Grund) |
+| Aufruf                                                                  | Prüft                                                                                                 |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `jscpd --config node_modules/angular-service-kit/config/jscpd.json src` | doppelter Code, Schwelle 0 %                                                                          |
+| `knip`                                                                  | toter Code; knip ist ohne Konfiguration am strengsten                                                 |
+| `angular-service-kit audit`                                             | bekannte Lücken; Ausnahmen in `audit-exceptions.json` (Kennung → Grund)                               |
+| `angular-service-kit budget --app dist/<app>/browser --limit 170`       | JavaScript beim Start der gebauten App, komprimiert, in KB; rot über der Grenze und ohne jedes Skript |
+| `angular-service-kit outdated`                                          | veraltete Pakete; Ausnahmen in `outdated-exceptions.json` (Paket → Grund)                             |
 
 Eine Regel lässt sich nur mit Begründung abschalten:
 `// eslint-disable-next-line <regel> -- <grund>`, in Stilen `/* stylelint-disable-next-line <regel> -- <grund> */`.
