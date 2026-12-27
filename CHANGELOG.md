@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 — 2026-12-27
+
+- `SnapList`: `moving` meldet, ob die Liste unterwegs ist oder ein Finger auf ihr liegt. Einträge erst einfügen oder wegnehmen, wenn es `false` meldet: Während der
+  Bewegung kann der Browser sonst auf einen früheren Eintrag zurückspringen.
+
 ## 0.4.0 — 2026-12-27
 
 - `angular-service-kit/organisms/snap-list`: `SnapList` und `SnapItem` — Einträge, die je die Seite unter der Kopfzeile füllen und einrasten, mit

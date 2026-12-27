@@ -16,7 +16,7 @@ export { SnapItem } from './snap-item';
 const STEP = 0.8;
 /** Places are fractions of a pixel. */
 const TOLERANCE = 1;
-/** How long the list has to stand still to have arrived; not every browser knows `scrollend`. */
+/** How long the list has to stand still to have arrived; for browsers without `scrollend`. */
 const REST_MS = 100;
 /** What uses the arrow keys itself. */
 const OWN_KEYS =
@@ -34,14 +34,24 @@ const OPEN_ABOVE = 'dialog[open], [role="dialog"], [role="alertdialog"], [role="
   styleUrl: './snap-list.css',
   host: {
     '(document:keydown)': 'moveWithKey($event)',
-    '(scroll)': 'arriveSoon()',
+    '(scroll)': 'move()',
+    '(scrollend)': 'comeToRest()',
     '(pointerdown)': 'arrived()',
+    '(touchstart)': 'hold($event)',
+    '(touchend)': 'hold($event)',
+    '(touchcancel)': 'hold($event)',
     '(wheel)': 'arrived()',
   },
 })
 export class SnapList {
   /** The place of the entry in the middle of the list, counted from 0: at the start and whenever it changes. */
   readonly shown = output<number>();
+
+  /**
+   * Whether the list is on its way or a finger lies on it. Entries that come or go meanwhile can throw it back to an earlier
+   * one, because the browser then snaps to the place it last came to rest at: change them when this turns false.
+   */
+  readonly moving = output<boolean>();
 
   private readonly items = contentChildren(SnapItem);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -51,6 +61,8 @@ export class SnapList {
   private shownElement: Element | undefined;
   /** Where the list glides to; the next key goes on from there. */
   private destination: number | undefined;
+  private held = false;
+  private onTheWay = false;
   private rest: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
@@ -80,22 +92,41 @@ export class SnapList {
     event.preventDefault();
     // A key held down goes on from entry to entry, not past them.
     if (!event.repeat || this.destination === undefined) {
-      this.move(down);
+      this.glide(down);
     }
   }
 
-  protected arriveSoon(): void {
+  protected hold({ touches }: TouchEvent): void {
+    this.held = touches.length > 0;
+    this.move();
+  }
+
+  protected move(): void {
+    this.setMoving(true);
     clearTimeout(this.rest);
     this.rest = setTimeout(() => {
-      this.arrived();
+      this.comeToRest();
     }, REST_MS);
+  }
+
+  protected comeToRest(): void {
+    clearTimeout(this.rest);
+    this.arrived();
+    this.setMoving(this.held);
   }
 
   protected arrived(): void {
     this.destination = undefined;
   }
 
-  private move(down: boolean): void {
+  private setMoving(moving: boolean): void {
+    if (moving !== this.onTheWay) {
+      this.onTheWay = moving;
+      this.moving.emit(moving);
+    }
+  }
+
+  private glide(down: boolean): void {
     const from = this.destination ?? this.element.scrollTop;
     const to = down ? this.placeBelow(from) : this.placeAbove(from);
     if (to === undefined) {

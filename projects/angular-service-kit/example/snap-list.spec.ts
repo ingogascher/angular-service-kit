@@ -31,7 +31,7 @@ class ExampleDialog {}
       @if (withNavigation()) {
         <nav kitAppNavigation>Navigation</nav>
       }
-      <kit-snap-list (shown)="shown.set($event)">
+      <kit-snap-list (shown)="shown.set($event)" (moving)="movements.push($event)">
         @for (entry of entries(); track entry.name) {
           <kit-snap-item>
             <div [style.block-size.px]="entry.height * pageHeight()">{{ entry.name }}</div>
@@ -44,6 +44,7 @@ class ExampleDialog {}
 class SnapPage {
   readonly entries = signal<readonly Entry[]>([]);
   readonly withNavigation = signal(false);
+  readonly movements: boolean[] = [];
   readonly shown = signal<number | undefined>(undefined);
   /** The height the list should have; the test measures it. */
   readonly pageHeight = signal(0);
@@ -281,6 +282,29 @@ describe('SnapList', () => {
 
     // then
     expect(componentInstance.shown()).toBe(0);
+  });
+
+  it('007 TC-005: a finger moves the list and holds it, it moves until the finger is gone', async () => {
+    // given
+    const { componentInstance } = await openPage([LOW, LOW]);
+    const finger = (type: 'touchStart' | 'touchMove' | 'touchEnd', y?: number) =>
+      cdp().send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: y === undefined ? [] : [{ x: 100, y }],
+      });
+
+    // when
+    await finger('touchStart', 400);
+    await finger('touchMove', 300);
+    await finger('touchMove', 150);
+    await atRest();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const whileHeld = [...componentInstance.movements];
+    await finger('touchEnd');
+
+    // then
+    expect(whileHeld).toEqual([true]);
+    await expect.poll(() => componentInstance.movements).toEqual([true, false]);
   });
 
   it.each([
