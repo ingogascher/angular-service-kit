@@ -19,7 +19,7 @@ export interface AppearanceLabels {
   selector: 'kit-appearance-switcher',
   imports: [MatButtonToggle, MatButtonToggleGroup],
   templateUrl: './appearance-switcher.html',
-  styleUrl: './appearance-switcher.css',
+  styleUrls: ['./line-icon.css', './appearance-switcher.css'],
 })
 export class AppearanceSwitcher {
   readonly labels = input.required<AppearanceLabels>();

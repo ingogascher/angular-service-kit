@@ -1,4 +1,6 @@
 import { Component, input, output } from '@angular/core';
+import { BusyButton } from './busy-button';
+import { Notice } from './notice';
 
 /** The texts of the message in the language of the app. */
 export interface RetryLabels {
@@ -9,7 +11,12 @@ export interface RetryLabels {
 /** Says that something did not work and offers to try it again. */
 @Component({
   selector: 'kit-retry-message',
-  template: '',
+  imports: [BusyButton, Notice],
+  template: `
+    <kit-notice [text]="labels().message" />
+    <kit-busy-button [text]="labels().retry" [busy]="busy()" (pressed)="retry.emit()" />
+  `,
+  styleUrl: './retry-message.css',
 })
 export class RetryMessage {
   readonly labels = input.required<RetryLabels>();

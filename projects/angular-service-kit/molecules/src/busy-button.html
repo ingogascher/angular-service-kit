@@ -1,0 +1,21 @@
+<!-- Material hides the text while it shows the progress; the label keeps the name of the button.
+     The progress itself takes no focus, it is part of the button. -->
+<button
+  [matButton]="appearance()"
+  [attr.type]="type()"
+  [attr.aria-label]="text()"
+  [disabled]="busy()"
+  disabledInteractive
+  [showProgress]="busy()"
+  (click)="press()"
+>
+  {{ text() }} @if (busy()) {
+  <mat-progress-spinner
+    progressIndicator
+    mode="indeterminate"
+    diameter="20"
+    aria-hidden="true"
+    [attr.tabindex]="null"
+  />
+  }
+</button>
