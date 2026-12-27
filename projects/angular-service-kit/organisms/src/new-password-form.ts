@@ -1,30 +1,70 @@
-import { Component, input } from '@angular/core';
-import type { PasswordRule } from 'angular-service-kit/session';
+import { Component, inject, input, signal } from '@angular/core';
+import { type FieldTree, form, FormRoot, required } from '@angular/forms/signals';
+import {
+  BusyButton,
+  Notice,
+  PasswordField,
+  type PasswordFieldLabels,
+} from 'angular-service-kit/molecules';
+import { type PasswordRule, SessionStore } from 'angular-service-kit/session';
+import { type FailureLabels, focusFirstError, FormFailure } from './form-failures';
 
-/** The texts of the form in the language of the app. */
-export interface NewPasswordLabels {
+/** The texts of the form in the language of the app; `rejected`: the current password is wrong. */
+export interface NewPasswordLabels extends PasswordFieldLabels, FailureLabels {
   readonly currentPassword: string;
   readonly newPassword: string;
-  readonly showPassword: string;
-  readonly hidePassword: string;
   readonly change: string;
   readonly currentPasswordMissing: string;
   readonly newPasswordMissing: string;
-  /** The current password is wrong. */
-  readonly rejected: string;
   /** Why the new password is not accepted. */
   readonly rules: Readonly<Record<PasswordRule, string>>;
-  /** Too many attempts; the next one is possible after these seconds. */
-  readonly wait: (seconds: number) => string;
-  /** Changing does not work at the moment. */
-  readonly failed: string;
+}
+
+interface Passwords {
+  readonly current: string;
+  readonly next: string;
 }
 
 /** Replaces the password somebody else gave this person. */
 @Component({
   selector: 'kit-new-password-form',
-  template: '',
+  imports: [BusyButton, FormRoot, Notice, PasswordField],
+  templateUrl: './new-password-form.html',
+  styleUrl: './form.css',
 })
 export class NewPasswordForm {
   readonly labels = input.required<NewPasswordLabels>();
+
+  protected readonly session = inject(SessionStore);
+  private readonly passwords = signal<Passwords>({ current: '', next: '' });
+  protected readonly failure = new FormFailure(this.labels);
+
+  protected readonly fields = form(
+    this.passwords,
+    (path) => {
+      required(path.current, { message: () => this.labels().currentPasswordMissing });
+      required(path.next, { message: () => this.labels().newPasswordMissing });
+    },
+    { submission: { action: (fields) => this.change(fields), onInvalid: focusFirstError } },
+  );
+
+  /** Answers with the hint for the field that needs another value. */
+  private async change(fields: FieldTree<Passwords>) {
+    const { current, next } = this.passwords();
+    this.failure.clear();
+    const failure = await this.session.changePassword(current, next);
+    if (failure?.kind === 'rule') {
+      return hintAt(fields.next, this.labels().rules[failure.rule]);
+    }
+    if (failure?.kind === 'rejected') {
+      return hintAt(fields.current, this.labels().rejected);
+    }
+    this.failure.show(failure);
+    return undefined;
+  }
+}
+
+function hintAt(fieldTree: FieldTree<string>, message: string) {
+  fieldTree().focusBoundControl();
+  return { kind: 'refused', fieldTree, message };
 }

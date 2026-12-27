@@ -1,0 +1,17 @@
+.panel {
+  display: grid;
+  gap: 1rem;
+  box-sizing: border-box;
+  max-inline-size: 20rem;
+  padding: 1rem;
+  border-radius: var(--mat-sys-corner-medium);
+  background: var(--mat-sys-surface-container);
+  box-shadow: var(--mat-sys-level2);
+  color: var(--mat-sys-on-surface);
+}
+
+p {
+  margin: 0;
+  font: var(--mat-sys-title-medium);
+  overflow-wrap: anywhere;
+}

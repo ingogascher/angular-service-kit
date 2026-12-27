@@ -1,0 +1,40 @@
+<button
+  matIconButton
+  cdkOverlayOrigin
+  #origin="cdkOverlayOrigin"
+  type="button"
+  aria-haspopup="dialog"
+  [attr.aria-expanded]="open()"
+  [attr.aria-label]="labels().menu"
+  [title]="labels().menu"
+  (click)="open.set(true)"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 20.5a8 8 0 0 1 16 0" />
+  </svg>
+</button>
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="origin"
+  [cdkConnectedOverlayOpen]="open()"
+  [cdkConnectedOverlayPositions]="positions"
+  [cdkConnectedOverlayViewportMargin]="8"
+  cdkConnectedOverlayPush
+  cdkConnectedOverlayHasBackdrop
+  cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+  (backdropClick)="open.set(false)"
+  (detach)="open.set(false)"
+>
+  <div
+    class="panel"
+    role="dialog"
+    [attr.aria-label]="labels().menu"
+    cdkTrapFocus
+    cdkTrapFocusAutoCapture
+  >
+    <p>{{ session.person()?.name }}</p>
+    <ng-content />
+    <kit-sign-out-button [labels]="labels()" />
+  </div>
+</ng-template>

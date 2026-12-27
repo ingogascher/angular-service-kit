@@ -1,0 +1,27 @@
+<form [formRoot]="fields">
+  @if (failure.text(); as text) {
+  <kit-notice [text]="text" />
+  } @else if (session.ended()) {
+  <kit-notice tone="hint" [text]="labels().ended" />
+  }
+  <mat-form-field hideRequiredMarker subscriptSizing="dynamic">
+    <mat-label>{{ labels().name }}</mat-label>
+    <input
+      matInput
+      autocomplete="username"
+      autocapitalize="none"
+      spellcheck="false"
+      [formField]="fields.name"
+    />
+    @for (error of fields.name().errors(); track error) {
+    <mat-error>{{ error.message }}</mat-error>
+    }
+  </mat-form-field>
+  <kit-password-field
+    autocomplete="current-password"
+    [field]="fields.password"
+    [label]="labels().password"
+    [labels]="labels()"
+  />
+  <kit-busy-button type="submit" [text]="labels().signIn" [busy]="fields().submitting()" />
+</form>

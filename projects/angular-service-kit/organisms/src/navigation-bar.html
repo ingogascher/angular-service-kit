@@ -1,0 +1,35 @@
+@if (allowedItems().length > 0) {
+<nav [attr.aria-label]="labels().navigation">
+  <ul>
+    @for (item of allowedItems(); track item.address) {
+    <li>
+      @if (item.newTab) {
+      <a
+        matButton
+        target="_blank"
+        rel="noopener"
+        [href]="item.address"
+        [attr.aria-label]="item.text + ', ' + labels().newTab"
+      >
+        {{ item.text }}
+        <svg iconPositionEnd matButtonIcon viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 5H5v14h14v-4M13 5h6v6M19 5l-9 9" />
+        </svg>
+      </a>
+      } @else {
+      <a
+        [matButton]="active.isActive ? 'filled' : 'text'"
+        routerLinkActive
+        #active="routerLinkActive"
+        ariaCurrentWhenActive="page"
+        [routerLink]="item.address"
+        [routerLinkActiveOptions]="{ exact: item.address === '/' }"
+      >
+        {{ item.text }}
+      </a>
+      }
+    </li>
+    }
+  </ul>
+</nav>
+}

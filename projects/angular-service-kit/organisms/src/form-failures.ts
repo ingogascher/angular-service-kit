@@ -1,0 +1,42 @@
+import { computed, type Signal, signal } from '@angular/core';
+import type { FieldTree } from '@angular/forms/signals';
+import type { SignInFailure } from 'angular-service-kit/session';
+
+/** The texts for what goes wrong with a whole form. */
+export interface FailureLabels {
+  /** Name or password is wrong. */
+  readonly rejected: string;
+  /** Too many attempts; the next one is possible after these seconds. */
+  readonly wait: (seconds: number) => string;
+  /** It does not work at the moment. */
+  readonly failed: string;
+}
+
+/** What went wrong with the last attempt to send a form, as far as no field is to blame. */
+export class FormFailure {
+  private readonly failure = signal<SignInFailure | undefined>(undefined);
+
+  readonly text = computed(() => {
+    const failure = this.failure();
+    if (failure === undefined) {
+      return undefined;
+    }
+    const labels = this.labels();
+    return failure.kind === 'wait' ? labels.wait(failure.seconds) : labels[failure.kind];
+  });
+
+  constructor(private readonly labels: Signal<FailureLabels>) {}
+
+  show(failure: SignInFailure | undefined): void {
+    this.failure.set(failure);
+  }
+
+  clear(): void {
+    this.failure.set(undefined);
+  }
+}
+
+/** Takes the person to the first field that needs another value. */
+export function focusFirstError(fields: FieldTree<unknown>): void {
+  fields().errorSummary()[0]?.fieldTree().focusBoundControl();
+}

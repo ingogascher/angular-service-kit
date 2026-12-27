@@ -1,0 +1,15 @@
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.25rem 1rem;
+  list-style: none;
+}
+
+/* Material gives a size only to its own icon component. */
+svg {
+  flex: none;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}

@@ -73,9 +73,9 @@ class Notes {
   readonly text = signal('');
 
   load(): void {
-    this.http.get('/notes').subscribe({
-      next: (answer) => {
-        this.text.set(JSON.stringify(answer));
+    this.http.get<{ notes: string }>('/notes').subscribe({
+      next: ({ notes }) => {
+        this.text.set(notes);
       },
       error: () => {
         this.text.set('no notes');
