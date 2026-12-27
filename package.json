@@ -44,6 +44,7 @@
     "@angular/forms": "22.3.4",
     "@angular/material": "22.3.4",
     "@angular/platform-browser": "22.3.4",
+    "@angular/router": "22.3.4",
     "@storybook/addon-a11y": "11.0.7",
     "@storybook/angular-vite": "11.0.7",
     "@types/node": "26.6.12",

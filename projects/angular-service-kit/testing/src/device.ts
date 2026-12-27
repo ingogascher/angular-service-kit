@@ -1,3 +1,4 @@
+/// <reference types="@vitest/browser-playwright" />
 import { cdp } from 'vitest/browser';
 import type { Appearance } from 'angular-service-kit/theme';
 

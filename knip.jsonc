@@ -10,6 +10,7 @@
         "@angular/cdk",
         "@angular/forms",
         "@angular/material",
+        "@angular/router",
         // Comes with the settings of the kit.
         "stylelint-config-standard",
         // Read as a file by tests/catalog/accessibility.test.ts.
@@ -22,8 +23,12 @@
         // Loaded by the index.html of an app.
         "browser/appearance.js",
       ],
-      // Imported by styles/styles.css.
-      "ignoreDependencies": ["@fontsource/roboto"],
+      "ignoreDependencies": [
+        // Imported by styles/styles.css.
+        "@fontsource/roboto",
+        // Optional: only the tests of an app import from testing/.
+        "vitest",
+      ],
     },
   },
 }

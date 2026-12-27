@@ -8,6 +8,15 @@
       "angular-service-kit/*": ["./*/src/public-api.ts"]
     }
   },
-  "include": ["src/**/*.ts", "theme/**/*.ts", "molecules/**/*.ts", "templates/**/*.ts"],
+  "include": [
+    "src/**/*.ts",
+    "theme/**/*.ts",
+    "session/**/*.ts",
+    "molecules/**/*.ts",
+    "organisms/**/*.ts",
+    "templates/**/*.ts",
+    "testing/**/*.ts",
+    "example/**/*.ts"
+  ],
   "exclude": ["**/*.stories.ts"]
 }

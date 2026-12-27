@@ -2,9 +2,9 @@ import { inputBinding } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { page, userEvent } from 'vitest/browser';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { setDevice, shownAppearance } from 'angular-service-kit/testing';
 import { type AppearanceChoice, AppearanceStore } from 'angular-service-kit/theme';
 import { type AppearanceLabels, AppearanceSwitcher } from './appearance-switcher';
-import { setDevice, shownAppearance } from './testing/device';
 
 const LABELS: AppearanceLabels = {
   group: 'appearance',

@@ -1,7 +1,7 @@
 {
   "name": "angular-service-kit",
-  "version": "0.1.1",
-  "description": "Farbschema, App-Rahmen, Umschalter für die Darstellung und die Einstellungen des Gates für Angular-Apps",
+  "version": "0.2.0",
+  "description": "Anmeldung, Farbschema, App-Rahmen, Umschalter für die Darstellung und die Einstellungen des Gates für Angular-Apps",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -28,11 +28,20 @@
     "@angular/cdk": "^22.3.4",
     "@angular/common": "^22.3.4",
     "@angular/core": "^22.3.4",
+    "@angular/forms": "^22.3.4",
     "@angular/material": "^22.3.4",
+    "@angular/router": "^22.3.4",
     "dependency-cruiser": "^18.9.1",
     "eslint": "^10.17.0",
+    "rxjs": "^7.8.2",
     "stylelint": "^18.2.0",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "peerDependenciesMeta": {
+    "vitest": {
+      "optional": true
+    }
   },
   "sideEffects": [
     "**/*.css"
@@ -40,8 +49,11 @@
   "exports": {
     ".": "./src/public-api.ts",
     "./theme": "./theme/src/public-api.ts",
+    "./session": "./session/src/public-api.ts",
     "./molecules": "./molecules/src/public-api.ts",
+    "./organisms": "./organisms/src/public-api.ts",
     "./templates": "./templates/src/public-api.ts",
+    "./testing": "./testing/src/public-api.ts",
     "./styles.css": "./styles/styles.css",
     "./tsconfig.json": "./config/tsconfig.json",
     "./prettier.json": "./config/prettier.json",

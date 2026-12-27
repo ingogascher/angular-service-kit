@@ -4,6 +4,14 @@
     "declaration": true,
     "types": []
   },
-  "include": ["src/**/*.ts", "theme/**/*.ts", "molecules/**/*.ts", "templates/**/*.ts"],
-  "exclude": ["**/*.spec.ts", "**/*.stories.ts", "**/testing/**"]
+  "include": [
+    "src/**/*.ts",
+    "theme/**/*.ts",
+    "session/**/*.ts",
+    "molecules/**/*.ts",
+    "organisms/**/*.ts",
+    "templates/**/*.ts",
+    "testing/**/*.ts"
+  ],
+  "exclude": ["**/*.spec.ts", "**/*.stories.ts"]
 }
