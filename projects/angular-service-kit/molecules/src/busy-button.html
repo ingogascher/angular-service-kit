@@ -5,10 +5,10 @@
   [matButton]="appearance()"
   [attr.type]="type()"
   [attr.aria-label]="text()"
-  [aria-disabled]="busy() || undefined"
+  [aria-disabled]="busy()"
   [disableRipple]="busy()"
   [showProgress]="busy()"
-  (click)="press()"
+  (click)="press($event)"
 >
   {{ text() }} @if (busy()) {
   <mat-progress-spinner

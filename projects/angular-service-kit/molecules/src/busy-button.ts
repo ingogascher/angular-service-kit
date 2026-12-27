@@ -18,8 +18,10 @@ export class BusyButton {
   /** The button was pressed while nothing was running. */
   readonly pressed = output();
 
-  protected press(): void {
-    if (!this.busy()) {
+  protected press(event: Event): void {
+    if (this.busy()) {
+      event.preventDefault();
+    } else {
       this.pressed.emit();
     }
   }

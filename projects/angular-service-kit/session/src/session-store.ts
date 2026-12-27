@@ -236,10 +236,16 @@ export class SessionStore {
     return true;
   }
 
-  /** Somebody signed out here or in another window: the login appears without a hint. */
+  /**
+   * Somebody signed out here or in another window: the login appears without a hint. It may be there already, with the
+   * page wanted before in its history entry: only the navigation anew forgets that one.
+   */
   private async leaveOnPurpose(): Promise<void> {
     this.leave({ ended: false });
-    await this.router.navigateByUrl(this.paths.login, { replaceUrl: true });
+    await this.router.navigateByUrl(this.paths.login, {
+      replaceUrl: true,
+      onSameUrlNavigation: 'reload',
+    });
   }
 
   private leave({ ended }: { readonly ended: boolean }): void {
