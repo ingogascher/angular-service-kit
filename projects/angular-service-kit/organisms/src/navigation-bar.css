@@ -7,9 +7,10 @@ ul {
   list-style: none;
 }
 
-/* Material gives a size only to its own icon component. */
+/* Material gives size and distance only to its own icon component. */
 svg {
   flex: none;
   inline-size: 1.125rem;
   block-size: 1.125rem;
+  margin-inline-start: 0.5rem;
 }
