@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2 — 2026-12-27
+
+- `SnapList`: Der Fokus geht mit zum gezeigten Eintrag. Bisher blieb er auf dem alten, und die Eingabetaste wirkte dort, wo sie niemand sieht.
+
 ## 0.5.1 — 2026-12-27
 
 - `SnapList`: Wird das Gerät mitten im Wisch gedreht oder ändert sich die Höhe, bleibt der gezeigte Eintrag. Bisher landete die Liste viele Einträge weiter.

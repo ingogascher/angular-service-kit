@@ -121,6 +121,18 @@ export class SnapList {
     clearTimeout(this.rest);
     this.arrived();
     this.setMoving(this.held);
+    this.takeFocusAlong();
+  }
+
+  /** Enter would otherwise act on an entry nobody sees. A focus outside of the entries stays where it is. */
+  private takeFocusAlong(): void {
+    const { activeElement } = this.document;
+    const { shownElement: shown } = this;
+    const focused = this.items().find(({ element }) => element.contains(activeElement));
+    if (focused !== undefined && focused.element !== shown && shown instanceof HTMLElement) {
+      shown.tabIndex = -1;
+      shown.focus({ preventScroll: true });
+    }
   }
 
   protected arrived(): void {
@@ -229,6 +241,9 @@ export class SnapList {
     const place = this.items().findIndex((item) => item.element === element);
     if (place !== -1) {
       this.shown.emit(place);
+    }
+    if (!this.onTheWay) {
+      this.takeFocusAlong();
     }
   }
 

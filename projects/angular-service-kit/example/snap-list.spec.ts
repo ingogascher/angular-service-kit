@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, input, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
@@ -21,8 +21,21 @@ const TALL = 1.5;
 class ExampleDialog {}
 
 @Component({
+  selector: 'kit-example-entry',
+  template: `
+    <div [style.block-size.px]="height()">
+      <button type="button">{{ name() }}</button>
+    </div>
+  `,
+})
+class ExampleEntry {
+  readonly name = input.required<string>();
+  readonly height = input.required<number>();
+}
+
+@Component({
   selector: 'kit-example-snap-page',
-  imports: [AppShell, MatMenu, MatMenuItem, MatMenuTrigger, SnapItem, SnapList],
+  imports: [AppShell, ExampleEntry, MatMenu, MatMenuItem, MatMenuTrigger, SnapItem, SnapList],
   template: `
     <kit-app-shell>
       <span kitAppName>Name</span>
@@ -34,7 +47,7 @@ class ExampleDialog {}
       <kit-snap-list (shown)="shown.set($event)" (moving)="movements.push($event)">
         @for (entry of entries(); track entry.name) {
           <kit-snap-item>
-            <div [style.block-size.px]="entry.height * pageHeight()">{{ entry.name }}</div>
+            <kit-example-entry [name]="entry.name" [height]="entry.height * pageHeight()" />
           </kit-snap-item>
         }
       </kit-snap-list>
@@ -356,6 +369,37 @@ describe('SnapList', () => {
     await atRest();
     expect(offsetOf(21)).toBe(0);
     expect(componentInstance.shown()).toBe(20);
+  });
+
+  it('007 TC-004: a key leads away from the entry with the focus, the focus comes along', async () => {
+    // given
+    await openPage([LOW, LOW, LOW]);
+    entryNumber(1).querySelector('button')?.focus();
+
+    // when
+    await press('ArrowDown');
+
+    // then
+    await expect.poll(() => entryNumber(2).contains(document.activeElement)).toBe(true);
+    await atRest();
+    expect(offsetOf(2)).toBe(0);
+  });
+
+  it('007 TC-004: a key with the focus outside of the list, the focus stays', async () => {
+    // given
+    await openPage([LOW, LOW]);
+    const menu = page.getByRole('button', { name: 'Menu' }).element();
+    if (menu instanceof HTMLElement) {
+      menu.focus();
+    }
+
+    // when
+    await press('ArrowDown');
+
+    // then
+    await atRest();
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(document.activeElement).toBe(menu);
   });
 
   it.each([
