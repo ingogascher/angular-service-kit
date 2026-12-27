@@ -181,24 +181,33 @@ test('008 TC-001: a background for light and one for dark', async () => {
 });
 
 test.each([
-  { name: 'dark is missing', background: { light: '#8a6f5e' }, field: 'background.dark' },
   {
-    name: 'dark is not a colour',
-    background: { light: '#8a6f5e', dark: 'bläulich' },
+    name: '008 TC-001: the dark background is missing',
+    wrong: { background: { light: '#8a6f5e' } },
     field: 'background.dark',
   },
-])('008 TC-001: wrong background: $name', async ({ background, field }) => {
+  {
+    name: '008 TC-001: the dark background is not a colour',
+    wrong: { background: { light: '#8a6f5e', dark: 'bläulich' } },
+    field: 'background.dark',
+  },
+  {
+    name: '008 TC-002: a weight that is no number',
+    wrong: { font: { family: 'Example Sans', headingWeight: 'fett' } },
+    field: 'font.headingWeight',
+  },
+])('$name', async ({ wrong, field }) => {
   // given
   await givenTheme(COLORS);
   const present = readFileSync(themeFile(), 'utf8');
-  configure({ ...COLORS, background });
+  configure({ ...COLORS, ...wrong });
 
   // when
-  const { exitCode, errors } = await runTheme();
+  const refused = await runTheme();
 
   // then
-  expect(exitCode).not.toBe(0);
-  expect(errors).toContain(`"${field}"`);
+  expect(refused.errors).toContain(`"${field}"`);
+  expect(refused.exitCode).not.toBe(0);
   expect(readFileSync(themeFile(), 'utf8')).toBe(present);
 });
 
@@ -225,19 +234,4 @@ test.each([
   expect(all.map((style) => token(`${style}-font`))).toEqual(all.map(() => family));
   expect(HEADINGS.map((style) => token(`${style}-weight`))).toEqual(headings);
   expect(TEXTS.map((style) => token(`${style}-weight`))).toEqual(['400', '500']);
-});
-
-test('008 TC-002: a weight that is no number', async () => {
-  // given
-  await givenTheme(COLORS);
-  const present = readFileSync(themeFile(), 'utf8');
-  configure({ ...COLORS, font: { family: 'Example Sans', headingWeight: 'fett' } });
-
-  // when
-  const { exitCode, errors } = await runTheme();
-
-  // then
-  expect(exitCode).not.toBe(0);
-  expect(errors).toContain('"font.headingWeight"');
-  expect(readFileSync(themeFile(), 'utf8')).toBe(present);
 });

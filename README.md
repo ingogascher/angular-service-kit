@@ -66,6 +66,9 @@ Fontsource, und bindet `base.css` statt `styles.css` ein, das ist dieselbe Grund
 @import 'angular-service-kit/base.css';
 ```
 
+Meldet `knip` das Paket der Schrift als unbenutzt, gehört es statt in die CSS-Datei nach `angular.json` unter `styles`, vor
+`src/styles.css`: `@import` in CSS liest `knip` nicht.
+
 Andere Orte: `--config <datei>` und `--theme <datei>`; der Name `theme.generated.css` bleibt, nur diese Datei darf Farbwerte
 enthalten. Sie liegt im Repo der App und wird nie von Hand geändert. Nach einem Update von Angular Material kann sie neu zu
 erzeugen sein. In `src/styles.css`:
