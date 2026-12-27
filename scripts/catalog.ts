@@ -23,9 +23,12 @@ function hasEntry(path: string, component: string): boolean {
   );
 }
 
+/** No components of the kit: packages, and the example app of the tests. */
+const FOREIGN_FOLDERS = ['**/node_modules/**', 'example/**'];
+
 /** The names of the components below a folder that the catalogue does not show. */
 export function findComponentsWithoutEntry(folder: string): string[] {
-  return globSync('**/*.ts', { cwd: folder, exclude: ['**/node_modules/**'] })
+  return globSync('**/*.ts', { cwd: folder, exclude: FOREIGN_FOLDERS })
     .filter((file) => !NO_COMPONENT_FILE.test(file))
     .map((file) => join(folder, file))
     .flatMap((path) => componentsIn(path).filter((component) => !hasEntry(path, component)));

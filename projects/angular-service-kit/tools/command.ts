@@ -1,6 +1,7 @@
 // The command `angular-service-kit` of the package, run in the root of an app.
 import { parseArgs } from 'node:util';
 import { findVulnerabilities } from './audit.ts';
+import { initialScripts } from './budget.ts';
 import { type CheckedProject, CURRENT_PROJECT } from './npm.ts';
 import { findOutdated } from './outdated.ts';
 import { isThemeCurrent, writeTheme } from './theme.ts';
@@ -72,10 +73,15 @@ async function outdated(
   return onlyWarns || findings.every(({ fails }) => !fails) ? 0 : 1;
 }
 
+function budget(args: readonly string[]): Promise<number> {
+  return Promise.resolve(initialScripts(args.join()).length);
+}
+
 const COMMANDS: ReadonlyMap<string, Command> = new Map([
   ['theme', theme],
   ['audit', audit],
   ['outdated', outdated],
+  ['budget', budget],
 ]);
 
 /** Runs one command and answers with its exit code. */
