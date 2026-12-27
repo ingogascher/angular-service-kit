@@ -25,8 +25,8 @@ afterEach(() => {
 const configFile = () => join(folder, 'theme.config.json');
 const themeFile = () => join(folder, 'theme.generated.css');
 
-function configure(colors: Readonly<Record<string, string>>): void {
-  writeFileSync(configFile(), JSON.stringify(colors));
+function configure(config: Readonly<Record<string, unknown>>): void {
+  writeFileSync(configFile(), JSON.stringify(config));
 }
 
 /** Runs the command of the kit as an app does. */
@@ -40,8 +40,8 @@ async function runTheme(...options: string[]) {
 }
 
 /** The state before a test: a theme file that belongs to these colours. */
-async function givenTheme(colors: Readonly<Record<string, string>>): Promise<void> {
-  configure(colors);
+async function givenTheme(config: Readonly<Record<string, unknown>>): Promise<void> {
+  configure(config);
   const { exitCode, errors } = await runTheme();
   if (exitCode !== 0) {
     throw new Error(errors);
@@ -55,6 +55,24 @@ function colorRoles() {
     const value = new RegExp(`--mat-sys-${role}: light-dark\\((#\\w+), (#\\w+)\\)`).exec(theme);
     return { role, light: value?.[1], dark: value?.[2] };
   });
+}
+
+/** Every value for light and dark in the order of the theme file, also those for a high contrast. */
+function allColors() {
+  const theme = readFileSync(themeFile(), 'utf8');
+  const pairs = [...theme.matchAll(/--mat-sys-([\w-]+): light-dark\((#\w+), (#\w+)\)/g)];
+  return {
+    light: pairs.map(([, role, light]) => `${role ?? ''} ${light ?? ''}`),
+    dark: pairs.map(([, role, , dark]) => `${role ?? ''} ${dark ?? ''}`),
+  };
+}
+
+/** The value of a token of the theme file, with the tokens it refers to replaced by theirs. */
+function token(name: string): string | undefined {
+  const theme = readFileSync(themeFile(), 'utf8');
+  const value = new RegExp(`--mat-sys-${name}: ([^;]+);`).exec(theme)?.[1];
+  const reference = /^var\(--mat-sys-([\w-]+)\)$/.exec(value ?? '')?.[1];
+  return reference === undefined ? value : token(reference);
 }
 
 /** The standard colours, one left out. */
@@ -144,4 +162,82 @@ test.each([
 
   // then
   expect(exitCode === 0).toBe(green);
+});
+
+test('008 TC-001: a background for light and one for dark', async () => {
+  // given
+  const backgrounds = { light: '#8a6f5e', dark: '#20262b' };
+  await givenTheme({ ...COLORS, background: backgrounds.light });
+  const { light } = allColors();
+  await givenTheme({ ...COLORS, background: backgrounds.dark });
+  const { dark } = allColors();
+  configure({ ...COLORS, background: backgrounds });
+
+  // when
+  await runTheme();
+
+  // then
+  expect(allColors()).toEqual({ light, dark });
+});
+
+test.each([
+  { name: 'dark is missing', background: { light: '#8a6f5e' }, field: 'background.dark' },
+  {
+    name: 'dark is not a colour',
+    background: { light: '#8a6f5e', dark: 'bläulich' },
+    field: 'background.dark',
+  },
+])('008 TC-001: wrong background: $name', async ({ background, field }) => {
+  // given
+  await givenTheme(COLORS);
+  const present = readFileSync(themeFile(), 'utf8');
+  configure({ ...COLORS, background });
+
+  // when
+  const { exitCode, errors } = await runTheme();
+
+  // then
+  expect(exitCode).not.toBe(0);
+  expect(errors).toContain(`"${field}"`);
+  expect(readFileSync(themeFile(), 'utf8')).toBe(present);
+});
+
+const HEADINGS = ['headline-small', 'title-large', 'title-medium'] as const;
+const TEXTS = ['body-large', 'label-large'] as const;
+
+test.each([
+  {
+    name: 'a font of the app',
+    font: { family: 'Example Sans', headingWeight: 600 },
+    family: '"Example Sans", system-ui, sans-serif',
+    headings: ['600', '600', '600'],
+  },
+  { name: 'no font', font: undefined, family: 'Roboto', headings: ['400', '400', '500'] },
+])('008 TC-002: $name', async ({ font, family, headings }) => {
+  // given
+  configure({ ...COLORS, font });
+
+  // when
+  await runTheme();
+
+  // then
+  const all = [...HEADINGS, ...TEXTS];
+  expect(all.map((style) => token(`${style}-font`))).toEqual(all.map(() => family));
+  expect(HEADINGS.map((style) => token(`${style}-weight`))).toEqual(headings);
+  expect(TEXTS.map((style) => token(`${style}-weight`))).toEqual(['400', '500']);
+});
+
+test('008 TC-002: a weight that is no number', async () => {
+  // given
+  await givenTheme(COLORS);
+  const present = readFileSync(themeFile(), 'utf8');
+  configure({ ...COLORS, font: { family: 'Example Sans', headingWeight: 'fett' } });
+
+  // when
+  const { exitCode, errors } = await runTheme();
+
+  // then
+  expect(exitCode).not.toBe(0);
+  expect(errors).toContain('"font.headingWeight"');
+  expect(readFileSync(themeFile(), 'utf8')).toBe(present);
 });
