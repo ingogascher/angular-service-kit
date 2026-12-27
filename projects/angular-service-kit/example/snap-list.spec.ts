@@ -196,6 +196,13 @@ describe('SnapList', () => {
         await expect.element(page.getByRole('dialog')).toBeVisible();
       },
     },
+    {
+      open: 'alert',
+      opening: async () => {
+        TestBed.inject(MatDialog).open(ExampleDialog, { role: 'alertdialog' });
+        await expect.element(page.getByRole('alertdialog')).toBeVisible();
+      },
+    },
   ])('007 TC-004: first with an open $open, ArrowDown shows the first', async ({ opening }) => {
     // given
     await openPage([LOW, TALL, LOW]);
@@ -259,6 +266,21 @@ describe('SnapList', () => {
     const height = list().clientHeight;
     expect(list().scrollTop).toBeCloseTo(height, 0);
     expect([...places].some((place) => place > 1 && place < height - 1)).toBe(between);
+  });
+
+  it('007 TC-006: down and at once up, the first entry', async () => {
+    // given
+    await setMotion('no-preference');
+    await openPage([LOW, LOW]);
+    const key = (name: string) => new KeyboardEvent('keydown', { key: name, bubbles: true });
+
+    // when: both before the list has moved
+    document.body.dispatchEvent(key('ArrowDown'));
+    document.body.dispatchEvent(key('ArrowUp'));
+
+    // then
+    await atRest();
+    expect(list().scrollTop).toBe(0);
   });
 
   it('007 TC-006: two quick keys while it glides, the third entry', async () => {
