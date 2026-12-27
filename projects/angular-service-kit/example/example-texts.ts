@@ -1,5 +1,6 @@
 // The texts of the example app and of the catalogue.
-import type { LoginLabels, NewPasswordLabels } from 'angular-service-kit/organisms';
+import type { LoginLabels } from 'angular-service-kit/organisms/login-form';
+import type { NewPasswordLabels } from 'angular-service-kit/organisms/new-password-form';
 
 export const LOGIN: LoginLabels = {
   name: 'Name',

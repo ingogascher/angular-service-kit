@@ -12,13 +12,13 @@ import {
 import { provideRouter, RouterOutlet, type Routes } from '@angular/router';
 import { RetryMessage } from 'angular-service-kit/molecules';
 import {
-  LoginForm,
   NavigationBar,
   type NavigationItem,
-  NewPasswordForm,
   SignOutButton,
   UserMenu,
 } from 'angular-service-kit/organisms';
+import { LoginForm } from 'angular-service-kit/organisms/login-form';
+import { NewPasswordForm } from 'angular-service-kit/organisms/new-password-form';
 import {
   loginGuard,
   newPasswordGuard,

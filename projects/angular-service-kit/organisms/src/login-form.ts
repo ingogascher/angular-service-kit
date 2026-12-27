@@ -2,12 +2,11 @@ import { afterNextRender, Component, inject, input, signal } from '@angular/core
 import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
+import { BusyButton, Notice } from 'angular-service-kit/molecules';
 import {
-  BusyButton,
-  Notice,
   PasswordField,
   type PasswordFieldLabels,
-} from 'angular-service-kit/molecules';
+} from 'angular-service-kit/molecules/password-field';
 import { SessionStore } from 'angular-service-kit/session';
 import { type FailureLabels, focusFirstError, FormFailure } from './form-failures';
 

@@ -1,11 +1,10 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { type FieldTree, form, FormRoot, required } from '@angular/forms/signals';
+import { BusyButton, Notice } from 'angular-service-kit/molecules';
 import {
-  BusyButton,
-  Notice,
   PasswordField,
   type PasswordFieldLabels,
-} from 'angular-service-kit/molecules';
+} from 'angular-service-kit/molecules/password-field';
 import { type PasswordRule, SessionStore } from 'angular-service-kit/session';
 import { type FailureLabels, focusFirstError, FormFailure } from './form-failures';
 

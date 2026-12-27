@@ -5,6 +5,8 @@
     "outDir": "../../out-tsc/spec",
     "types": ["@vitest/browser-playwright"],
     "paths": {
+      "angular-service-kit/molecules/*": ["./molecules/src/*.ts"],
+      "angular-service-kit/organisms/*": ["./organisms/src/*.ts"],
       "angular-service-kit/*": ["./*/src/public-api.ts"]
     }
   },

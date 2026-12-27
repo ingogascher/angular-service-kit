@@ -5,7 +5,9 @@ import {
   type StoryObj,
 } from '@storybook/angular-vite';
 import { RetryMessage } from 'angular-service-kit/molecules';
-import { LoginForm, NewPasswordForm, SignOutButton } from 'angular-service-kit/organisms';
+import { SignOutButton } from 'angular-service-kit/organisms';
+import { LoginForm } from 'angular-service-kit/organisms/login-form';
+import { NewPasswordForm } from 'angular-service-kit/organisms/new-password-form';
 import { LOGIN, MENU, NEW_PASSWORD } from '../../example/example-texts';
 import { storySession } from '../../example/story-session';
 import { StandalonePage } from './standalone-page';
