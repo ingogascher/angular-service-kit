@@ -18,7 +18,7 @@ const STEP = 0.8;
 const TOLERANCE = 1;
 /** What uses the arrow keys itself. */
 const OWN_KEYS =
-  'input, textarea, select, [contenteditable], [role="dialog"], [role="menu"], [role="listbox"], [role="radiogroup"]';
+  'input, textarea, select, video, audio, dialog, [contenteditable], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="radiogroup"], [role="slider"]';
 
 /**
  * Entries (`kit-snap-item`) that fill the page of the app shell one at a time and snap into place. Swiping and the mouse
@@ -54,13 +54,9 @@ export class SnapList {
       // Only the line in the middle of the list.
       { root: this.element, rootMargin: '-50% 0px' },
     );
-    const observed = new Set<Element>();
     afterRenderEffect(() => {
       for (const { element } of this.items()) {
-        if (!observed.has(element)) {
-          observed.add(element);
-          observer.observe(element);
-        }
+        observer.observe(element); // does nothing for one it already observes
       }
     });
     inject(DestroyRef).onDestroy(() => {
@@ -69,22 +65,29 @@ export class SnapList {
   }
 
   protected moveWithKey(event: KeyboardEvent): void {
-    const down = event.key === 'ArrowDown';
-    if ((!down && event.key !== 'ArrowUp') || isMeantForOthers(event)) {
+    if (!['ArrowDown', 'ArrowUp'].includes(event.key) || isMeantForOthers(event)) {
       return;
     }
     event.preventDefault();
-    const from = this.destination ?? this.element.scrollTop;
-    const to = down ? this.placeBelow(from) : this.placeAbove(from);
-    if (to === undefined || Math.abs(to - this.element.scrollTop) < TOLERANCE) {
-      return;
+    // A key held down goes on from entry to entry, not past them.
+    if (!event.repeat || this.destination === undefined) {
+      this.move(event.key === 'ArrowDown');
     }
-    this.destination = to;
-    this.element.scrollTo({ top: to, behavior: this.prefersNoMotion() ? 'instant' : 'smooth' });
   }
 
   protected arrived(): void {
     this.destination = undefined;
+  }
+
+  private move(down: boolean): void {
+    const from = this.destination ?? this.element.scrollTop;
+    const to = down ? this.placeBelow(from) : this.placeAbove(from);
+    if (to === undefined) {
+      return;
+    }
+    // Already there, no `scrollend` will follow.
+    this.destination = Math.abs(to - this.element.scrollTop) < TOLERANCE ? undefined : to;
+    this.element.scrollTo({ top: to, behavior: this.prefersNoMotion() ? 'instant' : 'smooth' });
   }
 
   /** The rest of the entry shown at this place, or the beginning of the next one. */
@@ -126,7 +129,10 @@ export class SnapList {
       return;
     }
     this.shownElement = element;
-    this.shown.emit(this.items().findIndex((item) => item.element === element));
+    const place = this.items().findIndex((item) => item.element === element);
+    if (place !== -1) {
+      this.shown.emit(place);
+    }
   }
 
   private prefersNoMotion(): boolean {

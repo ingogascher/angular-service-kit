@@ -95,9 +95,11 @@ Die gespeicherte Auswahl wirkt, sobald `AppearanceStore` benutzt wird, etwa durc
 </kit-app-shell>
 ```
 
+- `kit-snap-item` steht als direktes Kind in der Liste, der eigene Baustein der App darin.
 - Jeder Eintrag füllt die Seite unter der Kopfzeile. Ist sein Inhalt höher, ist er es auch; dann geht es erst durch seinen Rest.
 - Ein Wisch führt höchstens einen Eintrag weiter. Pfeil hoch und runter wirken ohne vorherigen Klick, nicht aber in Eingabefeldern, Menüs und Dialogen.
-- `shown` nennt die Stelle des Eintrags in der Mitte, ab 0, beim Start und nach jedem Wechsel. Neue Einträge am Ende lassen den gezeigten stehen.
+- `shown` nennt die Stelle des Eintrags in der Mitte, ab 0, beim Start und nach jedem Wechsel. Neue Einträge
+  kommen am Ende dazu und lassen den gezeigten stehen; eine geänderte Reihenfolge davor meldet `shown` nicht.
 - Jeder Eintrag braucht etwas, das den Fokus bekommen kann, etwa einen Link; sonst ist die Liste nicht in jedem Browser mit der Tastatur erreichbar.
 - Die Liste füllt das nächste Element mit `position: relative`; im App-Rahmen ist das die Seite.
 
