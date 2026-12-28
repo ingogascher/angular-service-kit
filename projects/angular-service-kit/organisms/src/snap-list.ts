@@ -50,6 +50,8 @@ export class SnapList {
   readonly moving = output<boolean>();
 
   private readonly items = contentChildren(SnapItem);
+  /** The entries before the last change. */
+  private itemsBefore: readonly SnapItem[] = [];
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);
   /** The entries on the line in the middle: two on the border between them. */
@@ -77,6 +79,7 @@ export class SnapList {
       for (const { element } of this.items()) {
         observer.observe(element); // does nothing for one it already observes
       }
+      this.replaceShown();
       this.replaceLostFocus();
     });
     // Ahead of the observer above in every frame: what is shown is still the entry from before the change.
@@ -136,6 +139,28 @@ export class SnapList {
     const focused = this.items().find(({ element }) => element.contains(activeElement));
     if (focused !== undefined && focused.element !== shown && shown instanceof HTMLElement) {
       focusEntry(shown);
+    }
+  }
+
+  /**
+   * When the entry shown goes, what takes its place is shown. The browser may still have held on to it while new entries came
+   * before it, and would stand behind them.
+   */
+  private replaceShown(): void {
+    const [items, before] = [this.items(), this.itemsBefore];
+    this.itemsBefore = items;
+    const place = before.findIndex(({ element }) => element === this.shownElement);
+    if (place === -1 || items.some(({ element }) => element === this.shownElement)) {
+      return;
+    }
+    const staying = before.slice(0, place).filter((item) => items.includes(item)).length;
+    const next = items[Math.min(staying, items.length - 1)];
+    if (next !== undefined) {
+      this.shownElement = next.element; // the next change may come before the browser reports it
+      this.shown.emit(items.indexOf(next));
+      const { top } = this.element.getBoundingClientRect();
+      const distance = next.element.getBoundingClientRect().top - top;
+      this.element.scrollTo({ top: this.element.scrollTop + distance, behavior: 'instant' });
     }
   }
 

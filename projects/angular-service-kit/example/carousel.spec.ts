@@ -357,6 +357,26 @@ describe('Carousel', () => {
     expect(await namesInFrame()).toEqual(['Three']);
   });
 
+  it('011 TC-002: a button just as the movement before counts as ended, the next page', async () => {
+    // given
+    await setMotion('no-preference');
+    const { componentInstance } = await openGallery();
+    const next = document.querySelector<HTMLElement>('kit-carousel .next');
+    strip().dispatchEvent(new Event('scroll'));
+    const start = performance.now();
+    while (performance.now() - start < 150) {
+      // Busy, so that what has been due meanwhile comes right after the click.
+    }
+
+    // when
+    next?.click();
+
+    // then
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(componentInstance.shown()).toBe(1);
+    expect(await namesInFrame()).toEqual(['Two']);
+  });
+
   it('011 TC-001: a page before goes while it glides to page 3, page 3', async () => {
     // given
     await setMotion('no-preference');

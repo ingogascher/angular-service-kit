@@ -117,6 +117,17 @@ async function atRest(): Promise<void> {
   }
 }
 
+/** The browser may lay out the page at any time, also while entries come and go. */
+function layOutAfterEveryEntry(): void {
+  const watched = list();
+  const insertBefore = watched.insertBefore.bind(watched);
+  watched.insertBefore = (node, child) => {
+    const inserted = insertBefore(node, child);
+    expect(watched.scrollTop).toBeGreaterThanOrEqual(0);
+    return inserted;
+  };
+}
+
 /** As after a click on plain text: keys arrive at the page itself. */
 async function userLosesFocus(): Promise<void> {
   if (document.activeElement instanceof HTMLElement) {
@@ -138,6 +149,26 @@ async function setMotion(value: 'reduce' | 'no-preference'): Promise<void> {
   await cdp().send('Emulation.setEmulatedMedia', {
     features: [{ name: 'prefers-reduced-motion', value }],
   });
+}
+
+@Component({
+  imports: [SnapItem, SnapList],
+  template: `
+    <kit-snap-list>
+      @for (name of names(); track name) {
+        <kit-snap-item
+          ><p>{{ name }}</p></kit-snap-item
+        >
+      }
+      @if (waiting()) {
+        <kit-snap-item><button type="button">Again</button></kit-snap-item>
+      }
+    </kit-snap-list>
+  `,
+})
+class WaitingPage {
+  readonly names = signal<readonly string[]>([]);
+  readonly waiting = signal(true);
 }
 
 describe('SnapList', () => {
@@ -406,6 +437,33 @@ describe('SnapList', () => {
     await atRest();
     expect(offsetOf(3)).toBe(0);
     expect(document.activeElement).toBe(inEntry ? entryNumber(3) : document.body);
+  });
+
+  it.each([
+    { before: [], then: 1 },
+    { before: ['One', 'Two'], then: 3 },
+  ])('008 TC-006: entries take the place of the last one, after $before', async (example) => {
+    // given
+    const fixture = TestBed.createComponent(WaitingPage);
+    list().style.blockSize = '20rem';
+    fixture.componentInstance.names.set(example.before);
+    await fixture.whenStable();
+    const again = page.getByRole('button', { name: 'Again' }).element();
+    again.scrollIntoView({ behavior: 'instant' });
+    if (again instanceof HTMLElement) {
+      again.focus();
+    }
+    await atRest();
+
+    // when
+    layOutAfterEveryEntry();
+    fixture.componentInstance.names.set([...example.before, 'New', 'Next', 'Last']);
+    fixture.componentInstance.waiting.set(false);
+    await fixture.whenStable();
+
+    // then
+    await atRest();
+    expect(offsetOf(example.then)).toBe(0);
   });
 
   it('007 TC-004: a key with the focus outside of the list, the focus stays', async () => {

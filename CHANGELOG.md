@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1 — 2026-12-28
+
+- `SnapList`: Fällt der gezeigte Eintrag weg, etwa eine Meldung, ist der zu sehen, der an seine Stelle tritt. Bisher stand die Liste danach manchmal
+  hinter den neuen Einträgen.
+- `Carousel`: Ein Druck auf Knopf oder Taste genau am Ende der vorigen Bewegung ging manchmal verloren.
+
 ## 0.7.0 — 2026-12-28
 
 - `angular-service-kit/organisms/carousel`: `Carousel` und `CarouselPage` — Seiten nebeneinander, etwa Bilder, mit Wischen, zwei Knöpfen und den Pfeiltasten

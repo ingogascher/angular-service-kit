@@ -19,6 +19,8 @@ export { CarouselPage } from './carousel-page';
 
 /** How long it has to stand still to have arrived; for browsers without `scrollend`. */
 const REST_MS = 100;
+/** Within this time a glide has begun, also on a slow device. */
+const START_MS = 500;
 const STEPS = new Map<string, Step>([
   ['ArrowLeft', -1],
   ['ArrowRight', 1],
@@ -106,15 +108,13 @@ export class Carousel {
       return;
     }
     this.gliding = true;
+    this.restAfter(START_MS); // the one of the movement before would report the page that is left
     this.page.set(next);
     this.scrollTo(next, glideOf(this.document));
   }
 
   protected move(): void {
-    clearTimeout(this.rest);
-    this.rest = setTimeout(() => {
-      this.comeToRest();
-    }, REST_MS);
+    this.restAfter(REST_MS);
   }
 
   /** The end of a glide that another key cut short comes late, on the way of the next one. */
@@ -155,6 +155,13 @@ export class Carousel {
       shown.element.inert = false; // the binding follows only with the next check
       focusEntry(shown.element);
     }
+  }
+
+  private restAfter(milliseconds: number): void {
+    clearTimeout(this.rest);
+    this.rest = setTimeout(() => {
+      this.comeToRest();
+    }, milliseconds);
   }
 
   private reportSwiped(): void {
