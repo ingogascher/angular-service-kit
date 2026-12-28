@@ -129,6 +129,8 @@ Die gespeicherte Auswahl wirkt, sobald `AppearanceStore` benutzt wird, etwa durc
 - `shown` nennt die Stelle des Eintrags in der Mitte, ab 0, beim Start und nach jedem Wechsel. Neue Einträge
   kommen am Ende dazu und lassen den gezeigten stehen; eine geänderte Reihenfolge davor meldet `shown` nicht.
 - Verlässt der Eintrag mit dem Fokus die Seite oder fällt er weg, geht der Fokus auf den gezeigten über.
+- Ein Eintrag, der stehen bleibt, während vor ihm neue dazukommen, bleibt auch gezeigt. Steht am Ende ein Ladekreis als eigener Eintrag, bekommt er nach
+  jeder Antwort ein neues Element (`@for` mit der Zahl der Einträge als `track`), sonst geht die Liste mit ihm an den neuen vorbei.
 - `moving` meldet, ob die Liste unterwegs ist oder ein Finger auf ihr liegt. Einträge erst einfügen oder wegnehmen, wenn es `false` meldet: Während der
   Bewegung kann der Browser sonst auf einen früheren Eintrag zurückspringen.
 - Jeder Eintrag braucht etwas, das den Fokus bekommen kann, etwa einen Link; sonst ist die Liste nicht in jedem Browser mit der Tastatur erreichbar.

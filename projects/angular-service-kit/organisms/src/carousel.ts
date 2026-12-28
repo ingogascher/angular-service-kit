@@ -60,6 +60,7 @@ export class Carousel {
   private readonly document = inject(DOCUMENT);
   /** On the way to a page that a key or button asked for: the places in between do not count. */
   private gliding = false;
+  private placed: readonly CarouselPage[] = [];
   private rest: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
@@ -69,6 +70,7 @@ export class Carousel {
       for (const page of this.pages()) {
         page.shown.set(page === shown);
       }
+      this.stopWhenPagesChange();
       this.stayAtShown();
     });
     const size = new ResizeObserver(() => {
@@ -139,6 +141,15 @@ export class Carousel {
     if (!this.gliding && nearest !== -1) {
       this.page.set(nearest);
     }
+  }
+
+  /** The way leads to a place, where another page may lie now. */
+  private stopWhenPagesChange(): void {
+    if (this.gliding && this.placed !== this.pages()) {
+      this.gliding = false;
+      this.scrollTo(this.page(), 'instant');
+    }
+    this.placed = this.pages();
   }
 
   /** After pages came or went, or the size changed, the page shown lies elsewhere. */

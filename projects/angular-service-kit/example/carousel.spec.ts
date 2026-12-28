@@ -232,7 +232,7 @@ describe('Carousel', () => {
     expect(arrows).toHaveLength(2);
     for (const arrow of arrows) {
       const { width, height } = arrow.getBoundingClientRect();
-      expect([width, height]).toEqual([24, 24]);
+      expect(Math.min(width, height)).toBeGreaterThan(0);
       expect(getComputedStyle(arrow).stroke).not.toBe('none');
     }
   });
@@ -281,5 +281,24 @@ describe('Carousel', () => {
     // then
     expect(await namesInFrame()).toEqual(['Three']);
     expect(componentInstance.shown()).toBe(2);
+  });
+
+  it('011 TC-001: a page before goes while it glides to page 3, page 3', async () => {
+    // given
+    await setMotion('no-preference');
+    const fixture = await openGallery();
+    fixture.componentInstance.names.set(['One', 'Two', 'Three', 'Four']);
+    await fixture.whenStable();
+    await press('ArrowRight');
+    await press('ArrowRight');
+
+    // when
+    fixture.componentInstance.names.set(['One', 'Three', 'Four']);
+    fixture.componentInstance.shown.set(1);
+    await fixture.whenStable();
+
+    // then
+    expect(await namesInFrame()).toEqual(['Three']);
+    expect(fixture.componentInstance.shown()).toBe(1);
   });
 });

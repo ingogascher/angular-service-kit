@@ -4,7 +4,7 @@
 const TOLERANCE = 1;
 /** What uses the arrow keys itself. */
 const OWN_KEYS =
-  'input, textarea, select, video, audio, [contenteditable], [role="listbox"], [role="radiogroup"], [role="slider"], [role="tablist"]';
+  'input, textarea, select, video, audio, [contenteditable], [role="listbox"], [role="radiogroup"], [role="slider"]';
 /** What lies over the page while it is there: the page behind it stands still, wherever the focus is. */
 const OPEN_ABOVE = 'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"]';
 
