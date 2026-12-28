@@ -31,3 +31,8 @@ button {
 .next {
   inset-inline-end: 0.5rem;
 }
+
+svg {
+  inline-size: 24px;
+  block-size: 24px;
+}

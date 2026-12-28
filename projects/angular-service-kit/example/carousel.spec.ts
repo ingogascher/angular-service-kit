@@ -223,6 +223,20 @@ describe('Carousel', () => {
     expect(document.activeElement?.textContent.trim()).toBe('Two');
   });
 
+  it('011 TC-001: the buttons show an arrow', async () => {
+    // when
+    await openGallery();
+
+    // then
+    const arrows = [...document.querySelectorAll('kit-carousel:first-of-type > button svg')];
+    expect(arrows).toHaveLength(2);
+    for (const arrow of arrows) {
+      const { width, height } = arrow.getBoundingClientRect();
+      expect([width, height]).toEqual([24, 24]);
+      expect(getComputedStyle(arrow).stroke).not.toBe('none');
+    }
+  });
+
   it('011 TC-001: a single page has no buttons and is no stop for the keyboard', async () => {
     // given
     const fixture = await openGallery();
