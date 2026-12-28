@@ -60,6 +60,10 @@ export class Carousel {
   private readonly document = inject(DOCUMENT);
   /** On the way to a page that a key or button asked for: the places in between do not count. */
   private gliding = false;
+  /** A finger lies on it. What the app changes then would make the browser snap, and its swing goes one page too far. */
+  private held = false;
+  /** From the first touch until it rests: the page shown may not be the one in sight yet. */
+  private swiping = false;
   private placed: readonly CarouselPage[] = [];
   private rest: ReturnType<typeof setTimeout> | undefined;
 
@@ -111,13 +115,24 @@ export class Carousel {
     this.rest = setTimeout(() => {
       this.comeToRest();
     }, REST_MS);
-    this.reportSwiped();
   }
 
   protected comeToRest(): void {
     clearTimeout(this.rest);
+    if (this.held) {
+      return;
+    }
     this.gliding = false;
+    this.swiping = false;
     this.reportSwiped();
+  }
+
+  protected hold({ touches }: TouchEvent): void {
+    this.held = touches.length > 0;
+    this.swiping = true;
+    if (!this.held) {
+      this.move();
+    }
   }
 
   /** A finger takes over. */
@@ -155,7 +170,7 @@ export class Carousel {
   /** After pages came or went, or the size changed, the page shown lies elsewhere. */
   private stayAtShown(): void {
     const width = this.strip().nativeElement.clientWidth;
-    if (!this.gliding && Math.abs(this.distanceTo(this.page())) > width / 2) {
+    if (!this.gliding && !this.swiping && Math.abs(this.distanceTo(this.page())) > width / 2) {
       this.scrollTo(this.page(), 'instant');
     }
   }

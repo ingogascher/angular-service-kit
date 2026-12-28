@@ -6,30 +6,37 @@
   (scrollend)="comeToRest()"
   (pointerdown)="interrupt()"
   (wheel)="interrupt()"
+  (touchstart)="hold($event)"
+  (touchend)="hold($event)"
+  (touchcancel)="hold($event)"
 >
-  <ng-content />
+  <div class="row">
+    <ng-content />
+    @if (count() > 1) {
+    <div class="buttons">
+      <button
+        matMiniFab
+        class="previous"
+        type="button"
+        disabledInteractive
+        [disabled]="page() <= 0"
+        [attr.aria-label]="labels().previous"
+        (click)="turn(-1)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+      </button>
+      <button
+        matMiniFab
+        class="next"
+        type="button"
+        disabledInteractive
+        [disabled]="page() >= count() - 1"
+        [attr.aria-label]="labels().next"
+        (click)="turn(1)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" /></svg>
+      </button>
+    </div>
+    }
+  </div>
 </div>
-@if (count() > 1) {
-<button
-  matMiniFab
-  class="previous"
-  type="button"
-  disabledInteractive
-  [disabled]="page() <= 0"
-  [attr.aria-label]="labels().previous"
-  (click)="turn(-1)"
->
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
-</button>
-<button
-  matMiniFab
-  class="next"
-  type="button"
-  disabledInteractive
-  [disabled]="page() >= count() - 1"
-  [attr.aria-label]="labels().next"
-  (click)="turn(1)"
->
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" /></svg>
-</button>
-}

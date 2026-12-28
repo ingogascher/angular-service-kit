@@ -57,7 +57,7 @@ async function namesInFrame(): Promise<string[]> {
       const { left, right } = element.getBoundingClientRect();
       return left < frame.right - 1 && right > frame.left + 1;
     })
-    .map((element) => element.textContent.trim());
+    .map((element) => element.querySelector('button')?.textContent ?? '');
 }
 
 async function atRest(): Promise<void> {
@@ -67,6 +67,25 @@ async function atRest(): Promise<void> {
     still = strip().scrollLeft === before ? still + 1 : 0;
     before = strip().scrollLeft;
   }
+}
+
+/** A finger that goes to the left and lets go without a stop before: nothing waits for an answer in between. */
+async function swipeLeft(from: { x: number; y: number }, distance: number): Promise<void> {
+  const [steps, pause] = [10, 16];
+  const sent = [touch('touchStart', from)];
+  for (let step = 1; step <= steps; step += 1) {
+    await new Promise((resolve) => setTimeout(resolve, pause));
+    sent.push(touch('touchMove', { x: from.x - (distance * step) / steps, y: from.y }));
+  }
+  sent.push(touch('touchEnd'));
+  await Promise.all(sent);
+}
+
+function touch(
+  type: 'touchStart' | 'touchMove' | 'touchEnd',
+  ...touchPoints: { x: number; y: number }[]
+): Promise<unknown> {
+  return cdp().send('Input.dispatchTouchEvent', { type, touchPoints });
 }
 
 function swipeToSecond(): Promise<void> {
@@ -124,6 +143,27 @@ describe('Carousel', () => {
       button(name).element().getAttribute('aria-disabled') === 'true';
     expect(isDisabled('Previous')).toBe(then === 0);
     expect(isDisabled('Next')).toBe(then === 2);
+  });
+
+  it.each([
+    { start: 'the page', y: 40, ways: [0.4, 0.5, 0.6] },
+    { start: 'a button', y: 100, ways: [0.4, 0.6] },
+  ])('011 TC-001: a finger swipes from $start, one page further', async ({ y, ways }) => {
+    for (const way of ways) {
+      // given
+      const fixture = await openGallery();
+      const { right, top } = button('Next').element().getBoundingClientRect();
+      const { top: edge } = strip().getBoundingClientRect();
+      const from = { x: right - 8, y: y === 100 ? top + 20 : edge + y };
+
+      // when
+      await swipeLeft(from, strip().clientWidth * way);
+
+      // then
+      await expect.poll(() => fixture.componentInstance.shown()).toBe(1);
+      expect(await namesInFrame(), `${String(way)} of the width`).toEqual(['Two']);
+      fixture.destroy();
+    }
   });
 
   it('011 TC-001: the button leads to the first page, it keeps the focus', async () => {
@@ -246,7 +286,7 @@ describe('Carousel', () => {
     await openGallery();
 
     // then
-    const arrows = [...document.querySelectorAll('kit-carousel:first-of-type > button svg')];
+    const arrows = [...document.querySelectorAll('kit-carousel:first-of-type .buttons svg')];
     expect(arrows).toHaveLength(2);
     for (const arrow of arrows) {
       const { width, height } = arrow.getBoundingClientRect();

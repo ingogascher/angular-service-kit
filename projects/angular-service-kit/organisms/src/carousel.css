@@ -1,16 +1,31 @@
 :host {
   display: block;
-  position: relative;
 }
 
-/* Without a scroll bar: the buttons do the same. The gap hides the neighbour when the width is a fraction of a pixel. */
+/* Without a scroll bar: the buttons do the same. */
 .pages {
-  display: flex;
-  gap: 1rem;
+  container-type: inline-size;
   overflow: auto hidden;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
+}
+
+/* As wide as all pages. The gap hides the neighbour when the width is a fraction of a pixel. */
+.row {
+  display: flex;
+  gap: 1rem;
+  inline-size: max-content;
+}
+
+/* Inside of what scrolls, so that a finger can start on a button, but always in sight. Takes no place of its own. */
+.buttons {
+  position: sticky;
+  inset-inline: 0;
+  order: -1;
+  inline-size: 100cqi;
+  margin-inline-end: calc(-100cqi - 1rem);
+  pointer-events: none;
 }
 
 /* Reached with the keyboard: the edge around it would be cut off outside. */
@@ -20,6 +35,7 @@
 }
 
 button {
+  pointer-events: auto;
   position: absolute;
   inset-block-start: 50%;
   translate: 0 -50%;
