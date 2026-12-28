@@ -1,0 +1,270 @@
+import { Component, signal } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
+import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { Carousel, CarouselPage } from 'angular-service-kit/organisms/carousel';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { cdp, page } from 'vitest/browser';
+
+@Component({ selector: 'kit-example-hint', template: '<button type="button">Close</button>' })
+class ExampleHint {}
+
+@Component({
+  selector: 'kit-example-gallery',
+  imports: [Carousel, CarouselPage, MatMenu, MatMenuItem, MatMenuTrigger],
+  template: `
+    <button type="button" [matMenuTriggerFor]="menu">Menu</button>
+    <mat-menu #menu><button mat-menu-item type="button">Point</button></mat-menu>
+    <input aria-label="Search" value="abc" />
+    <kit-carousel [labels]="labels" [(page)]="shown" [style.margin-block-end.px]="distance">
+      @for (name of names(); track name) {
+        <kit-carousel-page [style.block-size.px]="height"
+          ><button type="button">{{ name }}</button></kit-carousel-page
+        >
+      }
+    </kit-carousel>
+    <kit-carousel [labels]="labels" [(page)]="shownBelow">
+      <kit-carousel-page>Below 1</kit-carousel-page><kit-carousel-page>Below 2</kit-carousel-page>
+    </kit-carousel>
+  `,
+})
+class Gallery {
+  readonly labels = { name: 'Pictures', previous: 'Previous', next: 'Next' };
+  /** As high as a picture, the second one far below the screen. */
+  protected readonly height = 200;
+  protected readonly distance = 2000;
+  readonly names = signal<readonly string[]>(['One', 'Two', 'Three']);
+  readonly shown = signal(0);
+  readonly shownBelow = signal(0);
+}
+
+const carousel = () => page.getByRole('group', { name: 'Pictures' }).first();
+const button = (name: 'Previous' | 'Next') => carousel().getByRole('button', { name });
+const strip = () => {
+  const found = document.querySelector('kit-carousel .pages');
+  if (found === null) {
+    throw new Error('there is no strip');
+  }
+  return found;
+};
+
+/** What lies in the frame of the carousel, once it stands still. */
+async function namesInFrame(): Promise<string[]> {
+  await atRest();
+  const frame = strip().getBoundingClientRect();
+  return [...strip().querySelectorAll('kit-carousel-page')]
+    .filter((element) => {
+      const { left, right } = element.getBoundingClientRect();
+      return left < frame.right - 1 && right > frame.left + 1;
+    })
+    .map((element) => element.textContent.trim());
+}
+
+async function atRest(): Promise<void> {
+  let [before, still] = [Number.NaN, 0];
+  while (still < 10) {
+    await new Promise(requestAnimationFrame);
+    still = strip().scrollLeft === before ? still + 1 : 0;
+    before = strip().scrollLeft;
+  }
+}
+
+function swipeToSecond(): Promise<void> {
+  strip().scrollTo({ left: strip().clientWidth, behavior: 'instant' });
+  return atRest();
+}
+
+async function openGallery(from = 0): Promise<ComponentFixture<Gallery>> {
+  const fixture = TestBed.createComponent(Gallery);
+  fixture.componentInstance.shown.set(from);
+  await fixture.whenStable();
+  expect(await namesInFrame(), 'given: the page to begin with').toEqual([
+    fixture.componentInstance.names()[from],
+  ]);
+  return fixture;
+}
+
+async function press(key: 'ArrowLeft' | 'ArrowRight'): Promise<void> {
+  const windowsVirtualKeyCode = key === 'ArrowLeft' ? 37 : 39;
+  for (const type of ['rawKeyDown', 'keyUp'] as const) {
+    await cdp().send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode });
+  }
+}
+const setMotion = (value: string) =>
+  cdp().send('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-reduced-motion', value }],
+  });
+
+describe('Carousel', () => {
+  beforeEach(async () => {
+    await page.viewport(360, 640);
+    await setMotion('reduce');
+    window.focus();
+  });
+
+  it.each<{ from: number; by: string; act: () => Promise<void>; then: number }>([
+    { from: 0, by: 'ArrowRight', act: () => press('ArrowRight'), then: 1 },
+    { from: 0, by: 'the button Next', act: () => button('Next').click(), then: 1 },
+    { from: 1, by: 'ArrowLeft', act: () => press('ArrowLeft'), then: 0 },
+    { from: 1, by: 'the button Previous', act: () => button('Previous').click(), then: 0 },
+    { from: 2, by: 'ArrowRight', act: () => press('ArrowRight'), then: 2 },
+    { from: 0, by: 'ArrowLeft', act: () => press('ArrowLeft'), then: 0 },
+    { from: 0, by: 'a swipe', act: () => swipeToSecond(), then: 1 },
+  ])('011 TC-001: from page $from, $by shows page $then', async ({ from, act, then }) => {
+    // given
+    const { componentInstance } = await openGallery(from);
+
+    // when
+    await act();
+
+    // then
+    expect(await namesInFrame()).toEqual([componentInstance.names()[then]]);
+    expect(componentInstance.shown()).toBe(then);
+    const isDisabled = (name: 'Previous' | 'Next') =>
+      button(name).element().getAttribute('aria-disabled') === 'true';
+    expect(isDisabled('Previous')).toBe(then === 0);
+    expect(isDisabled('Next')).toBe(then === 2);
+  });
+
+  it('011 TC-001: the button leads to the first page, it keeps the focus', async () => {
+    // given
+    await openGallery(1);
+
+    // when
+    await button('Previous').click();
+
+    // then
+    expect(await namesInFrame()).toEqual(['One']);
+    await expect.element(button('Previous')).toHaveFocus();
+  });
+
+  it.each([
+    {
+      where: 'with an open menu',
+      go: async () => {
+        await page.getByRole('button', { name: 'Menu' }).click();
+        await expect.element(page.getByRole('menu')).toBeVisible();
+      },
+    },
+    {
+      where: 'with an open dialog',
+      go: async () => {
+        TestBed.inject(MatDialog).open(ExampleHint);
+        await expect.element(page.getByRole('dialog')).toBeVisible();
+      },
+    },
+    { where: 'in a text field', go: () => page.getByRole('textbox').click() },
+  ])('011 TC-001: ArrowRight $where changes nothing', async ({ go }) => {
+    // given
+    const { componentInstance } = await openGallery();
+    await go();
+
+    // when
+    await press('ArrowRight');
+
+    // then
+    await atRest();
+    expect(componentInstance.shown()).toBe(0);
+  });
+
+  it('011 TC-001: of two carousels only the one on the screen turns', async () => {
+    // given
+    const { componentInstance } = await openGallery();
+
+    // when
+    await press('ArrowRight');
+
+    // then
+    await atRest();
+    expect([componentInstance.shown(), componentInstance.shownBelow()]).toEqual([1, 0]);
+  });
+
+  it.each([
+    { change: 'a page after it goes', names: ['One', 'Two'], shown: 1, then: 'Two' },
+    { change: 'it goes itself', names: ['One', 'Three'], shown: 1, then: 'Three' },
+    { change: 'pages come', names: ['One', 'Two', 'Three', 'Four'], shown: 1, then: 'Two' },
+    { change: 'one before it goes', names: ['Two', 'Three'], shown: 0, then: 'Two' },
+  ])('011 TC-001: page 2 is shown and $change, $then', async ({ names, shown, then }) => {
+    // given
+    const fixture = await openGallery(1);
+
+    // when
+    fixture.componentInstance.names.set(names);
+    fixture.componentInstance.shown.set(shown);
+    await fixture.whenStable();
+
+    // then
+    expect(await namesInFrame()).toEqual([then]);
+    expect(fixture.componentInstance.shown()).toBe(shown);
+  });
+
+  it('011 TC-001: the phone is turned, the page stays', async () => {
+    // given
+    const { componentInstance } = await openGallery(1);
+
+    // when
+    await page.viewport(640, 360);
+
+    // then
+    expect(await namesInFrame()).toEqual(['Two']);
+    expect(componentInstance.shown()).toBe(1);
+  });
+
+  it('011 TC-001: the page with the focus is left, the focus comes along', async () => {
+    // given
+    await openGallery();
+    await page.getByRole('button', { name: 'One' }).click({ position: { x: 5, y: 5 } });
+
+    // when
+    await press('ArrowRight');
+
+    // then
+    expect(await namesInFrame()).toEqual(['Two']);
+    expect(document.activeElement?.textContent.trim()).toBe('Two');
+  });
+
+  it('011 TC-001: a single page has no buttons', async () => {
+    // given
+    const fixture = await openGallery();
+
+    // when
+    fixture.componentInstance.names.set(['One']);
+    await fixture.whenStable();
+
+    // then
+    expect(button('Next').elements()).toEqual([]);
+  });
+
+  it.each([
+    { motion: 'reduce', between: false },
+    { motion: 'no-preference', between: true },
+  ])('011 TC-002: motion $motion', async ({ motion, between }) => {
+    // given
+    await setMotion(motion);
+    await openGallery();
+    const places = new Set<number>();
+    strip().addEventListener('scroll', () => places.add(strip().scrollLeft));
+
+    // when
+    await press('ArrowRight');
+
+    // then
+    expect(await namesInFrame()).toEqual(['Two']);
+    const width = strip().clientWidth;
+    expect([...places].some((place) => place > 1 && place < width - 1)).toBe(between);
+  });
+
+  it('011 TC-002: two quick keys while it glides, the third page', async () => {
+    // given
+    await setMotion('no-preference');
+    const { componentInstance } = await openGallery();
+
+    // when
+    await press('ArrowRight');
+    await press('ArrowRight');
+
+    // then
+    expect(await namesInFrame()).toEqual(['Three']);
+    expect(componentInstance.shown()).toBe(2);
+  });
+});
