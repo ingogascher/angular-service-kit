@@ -13,3 +13,16 @@ body {
   color: var(--mat-sys-on-background);
   font: var(--mat-sys-body-large);
 }
+
+/* What only screen readers read. The CDK brings the same along, but only once a menu or dialog was open; until then an
+   announcement of its `LiveAnnouncer` would stand at the end of the page. */
+.cdk-visually-hidden {
+  position: absolute;
+  inset-inline-start: 0;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

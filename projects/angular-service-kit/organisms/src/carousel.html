@@ -3,7 +3,7 @@
   class="pages"
   [attr.tabindex]="count() > 1 ? 0 : null"
   (scroll)="move()"
-  (scrollend)="comeToRest()"
+  (scrollend)="arrive()"
   (pointerdown)="interrupt()"
   (wheel)="interrupt()"
   (touchstart)="hold($event)"

@@ -117,7 +117,14 @@ export class Carousel {
     }, REST_MS);
   }
 
-  protected comeToRest(): void {
+  /** The end of a glide that another key cut short comes late, on the way of the next one. */
+  protected arrive(): void {
+    if (!this.gliding || Math.abs(this.distanceTo(this.page())) < 1) {
+      this.comeToRest();
+    }
+  }
+
+  private comeToRest(): void {
     clearTimeout(this.rest);
     if (this.held) {
       return;

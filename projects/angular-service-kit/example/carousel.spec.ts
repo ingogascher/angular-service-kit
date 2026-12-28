@@ -341,6 +341,22 @@ describe('Carousel', () => {
     expect(componentInstance.shown()).toBe(2);
   });
 
+  it('011 TC-002: the end of the glide before comes late, the page stays', async () => {
+    // given
+    await setMotion('no-preference');
+    const { componentInstance } = await openGallery();
+    const next = document.querySelector<HTMLElement>('kit-carousel .next');
+    next?.click();
+    next?.click();
+
+    // when
+    strip().dispatchEvent(new Event('scrollend'));
+
+    // then
+    expect(componentInstance.shown()).toBe(2);
+    expect(await namesInFrame()).toEqual(['Three']);
+  });
+
   it('011 TC-001: a page before goes while it glides to page 3, page 3', async () => {
     // given
     await setMotion('no-preference');

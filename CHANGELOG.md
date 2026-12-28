@@ -4,6 +4,8 @@
 
 - `angular-service-kit/organisms/carousel`: `Carousel` und `CarouselPage` — Seiten nebeneinander, etwa Bilder, mit Wischen, zwei Knöpfen und den Pfeiltasten
   links und rechts. „Bewegung reduzieren“ am Gerät wird beachtet.
+- `angular-service-kit/base.css` und `styles.css`: Ansagen des `LiveAnnouncer` stehen nicht mehr sichtbar am Ende der Seite, solange noch kein Menü
+  oder Dialog offen war.
 
 ## 0.6.0 — 2026-12-27
 
