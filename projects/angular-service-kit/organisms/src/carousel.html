@@ -1,7 +1,7 @@
 <div
   #strip
   class="pages"
-  tabindex="0"
+  [attr.tabindex]="count() > 1 ? 0 : null"
   (scroll)="move()"
   (scrollend)="comeToRest()"
   (pointerdown)="interrupt()"

@@ -223,7 +223,7 @@ describe('Carousel', () => {
     expect(document.activeElement?.textContent.trim()).toBe('Two');
   });
 
-  it('011 TC-001: a single page has no buttons', async () => {
+  it('011 TC-001: a single page has no buttons and is no stop for the keyboard', async () => {
     // given
     const fixture = await openGallery();
 
@@ -232,7 +232,8 @@ describe('Carousel', () => {
     await fixture.whenStable();
 
     // then
-    expect(button('Next').elements()).toEqual([]);
+    expect(document.querySelectorAll('kit-carousel:first-of-type > button')).toHaveLength(0);
+    expect(strip().hasAttribute('tabindex')).toBe(false);
   });
 
   it.each([

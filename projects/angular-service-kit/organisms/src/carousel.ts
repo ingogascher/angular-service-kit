@@ -44,8 +44,8 @@ export interface CarouselLabels {
   templateUrl: './carousel.html',
   styleUrls: ['../../molecules/src/line-icon.css', './carousel.css'],
   host: {
-    role: 'group',
-    '[attr.aria-label]': 'labels().name',
+    '[attr.role]': "count() > 1 ? 'group' : null",
+    '[attr.aria-label]': 'count() > 1 ? labels().name : null',
     '(document:keydown)': 'turnWithKey($event)',
   },
 })

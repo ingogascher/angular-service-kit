@@ -145,7 +145,7 @@ Die gespeicherte Auswahl wirkt, sobald `AppearanceStore` benutzt wird, etwa durc
 ```
 
 - Pfeil links und rechts wirken ohne vorherigen Klick, solange die Mitte des Bausteins auf dem Bildschirm ist, nicht aber in Eingabefeldern, Menüs und
-  Dialogen. Bei nur einer Seite gibt es keine Knöpfe.
+  Dialogen. Bei nur einer Seite gibt es weder Knöpfe noch einen Halt für die Tastatur.
 - `page` ist die gezeigte Seite, ab 0. Kommen Seiten dazu oder fallen welche weg, setzt die App `page` im selben Zug auf die richtige Stelle.
 - Seiten, die nicht zu sehen sind, sind für Tastatur und Bildschirmleser nicht erreichbar. Was beim Blättern angesagt wird, bestimmt die App.
 - In einer einrastenden Liste blättert er waagerecht, die Liste weiter senkrecht.
