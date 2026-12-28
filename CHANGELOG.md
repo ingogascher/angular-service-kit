@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 — 2026-12-28
+
+- `angular-service-kit/organisms/carousel`: `Carousel` und `CarouselPage` — Seiten nebeneinander, etwa Bilder, mit Wischen, zwei Knöpfen und den Pfeiltasten
+  links und rechts. „Bewegung reduzieren“ am Gerät wird beachtet.
+- `SnapList`: Die Pfeiltasten gehören auch einer Reihe von Reitern (`role="tablist"`), wenn sie den Fokus hat.
+
 ## 0.6.0 — 2026-12-27
 
 - Farbschema: `background` darf für hell und dunkel verschieden sein, `{ "light": …, "dark": … }`.

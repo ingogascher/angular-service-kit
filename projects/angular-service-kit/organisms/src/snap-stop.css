@@ -1,0 +1,11 @@
+/* What the entries of a snapping box have in common. `always`: a strong swipe does not skip one. */
+:host {
+  box-sizing: border-box;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* Only takes the focus along for what is in it; there is nothing to operate. */
+:host(:focus) {
+  outline: none;
+}

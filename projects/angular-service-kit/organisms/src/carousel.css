@@ -1,0 +1,33 @@
+:host {
+  display: block;
+  position: relative;
+}
+
+/* Without a scroll bar: the buttons do the same. */
+.pages {
+  display: flex;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+/* Reached with the keyboard: the edge around it would be cut off outside. */
+.pages:focus-visible {
+  outline: 3px solid var(--mat-sys-primary);
+  outline-offset: -3px;
+}
+
+button {
+  position: absolute;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+}
+
+.previous {
+  inset-inline-start: 0.5rem;
+}
+
+.next {
+  inset-inline-end: 0.5rem;
+}

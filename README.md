@@ -12,7 +12,7 @@ Angular 22, Angular Material, TypeScript 6.0, Node ≥ 26 (nur zum Bauen und Pr�
 Das Paket liegt nicht auf npm. Jede Version hängt als Datei am GitHub-Release; npm installiert sie ohne Zugangsdaten:
 
 ```sh
-npm install --save-exact https://github.com/ingogascher/angular-service-kit/releases/download/v0.6.0/angular-service-kit-0.6.0.tgz
+npm install --save-exact https://github.com/ingogascher/angular-service-kit/releases/download/v0.7.0/angular-service-kit-0.7.0.tgz
 ```
 
 Dazu gehören als Peer-Pakete `@angular/core`, `@angular/common`, `@angular/cdk`, `@angular/forms`, `@angular/material`,
@@ -96,6 +96,7 @@ erzeugen sein. In `src/styles.css`:
 | `angular-service-kit/molecules`                   | `AppearanceSwitcher`, `<kit-appearance-switcher [labels]>`: Umschalter für die Darstellung; `RetryMessage`, `<kit-retry-message [labels] [busy] [tone] (retry)>`: Meldung mit „Erneut versuchen“, mit `tone="hint"` als neutraler Hinweis; `Notice`, `<kit-notice [text] [tone]>`: Meldung, angekündigt für Vorleseprogramme; `BusyButton`, `<kit-busy-button [text] [busy] (pressed)>`: gesperrt mit Fortschritt, solange etwas läuft |
 | `angular-service-kit/molecules/password-field`    | `PasswordField`, `<kit-password-field [field] [label] [labels] [autocomplete] [hint]>`, alles außer `hint` Pflicht: Feld für ein Passwort mit Anzeigen und Verdecken, auf Wunsch mit Hinweis darunter                                                                                                                                                                                                                                  |
 | `angular-service-kit/organisms`                   | `UserMenu`, `<kit-user-menu [labels]>`: Name, Inhalt der App, Abmelden; `SignOutButton`, `<kit-sign-out-button [labels]>`; `NavigationBar`, `<kit-navigation-bar [items] [labels]>`: Punkte mit nötiger Rolle, auf Wunsch in neuem Tab                                                                                                                                                                                                 |
+| `angular-service-kit/organisms/carousel`          | `Carousel`, `<kit-carousel [labels] [(page)]>`, mit `<kit-carousel-page>` je Seite: _Blättern_                                                                                                                                                                                                                                                                                                                                         |
 | `angular-service-kit/organisms/login-form`        | `LoginForm`, `<kit-login-form [labels]>`                                                                                                                                                                                                                                                                                                                                                                                               |
 | `angular-service-kit/organisms/snap-list`         | `SnapList`, `<kit-snap-list (shown) (moving)>`, mit `<kit-snap-item>` je Eintrag: _Einrastende Liste_                                                                                                                                                                                                                                                                                                                                  |
 | `angular-service-kit/organisms/new-password-form` | `NewPasswordForm`, `<kit-new-password-form [labels]>`; mit `newPasswordHint` in den `labels` steht die Passwortregel schon vor dem Absenden am Feld                                                                                                                                                                                                                                                                                    |
@@ -132,6 +133,22 @@ Die gespeicherte Auswahl wirkt, sobald `AppearanceStore` benutzt wird, etwa durc
   Bewegung kann der Browser sonst auf einen früheren Eintrag zurückspringen.
 - Jeder Eintrag braucht etwas, das den Fokus bekommen kann, etwa einen Link; sonst ist die Liste nicht in jedem Browser mit der Tastatur erreichbar.
 - Die Liste füllt das nächste Element mit `position: relative`; im App-Rahmen ist das die Seite.
+
+### Blättern
+
+```html
+<kit-carousel [labels]="labels" [(page)]="page">
+  @for (picture of pictures(); track picture.id) {
+  <kit-carousel-page><img [src]="picture.address" [alt]="picture.description" /></kit-carousel-page>
+  }
+</kit-carousel>
+```
+
+- Pfeil links und rechts wirken ohne vorherigen Klick, solange die Mitte des Bausteins auf dem Bildschirm ist, nicht aber in Eingabefeldern, Menüs und
+  Dialogen. Bei nur einer Seite gibt es keine Knöpfe.
+- `page` ist die gezeigte Seite, ab 0. Kommen Seiten dazu oder fallen welche weg, setzt die App `page` im selben Zug auf die richtige Stelle.
+- Seiten, die nicht zu sehen sind, sind für Tastatur und Bildschirmleser nicht erreichbar. Was beim Blättern angesagt wird, bestimmt die App.
+- In einer einrastenden Liste blättert er waagerecht, die Liste weiter senkrecht.
 
 ### Anmeldung
 

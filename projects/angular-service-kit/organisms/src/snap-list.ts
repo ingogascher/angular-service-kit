@@ -8,6 +8,7 @@ import {
   inject,
   output,
 } from '@angular/core';
+import { focusEntry, glideOf, isMeantForOthers } from './arrow-keys';
 import { SnapItem } from './snap-item';
 
 export { SnapItem } from './snap-item';
@@ -18,12 +19,6 @@ const STEP = 0.8;
 const TOLERANCE = 1;
 /** How long the list has to stand still to have arrived; for browsers without `scrollend`. */
 const REST_MS = 100;
-/** What uses the arrow keys itself. */
-const OWN_KEYS =
-  'input, textarea, select, video, audio, [contenteditable], [role="listbox"], [role="radiogroup"], [role="slider"]';
-/** What lies over the page while it is there: the page behind it stands still, wherever the focus is. */
-const OPEN_ABOVE = 'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"]';
-
 /**
  * Entries (`kit-snap-item`) that fill the page of the app shell one at a time and snap into place. Swiping and the mouse
  * wheel are the browser's own; the arrow keys work without a click before. An entry may be higher than the page.
@@ -98,7 +93,7 @@ export class SnapList {
 
   protected moveWithKey(event: KeyboardEvent): void {
     const down = event.key === 'ArrowDown';
-    if ((!down && event.key !== 'ArrowUp') || this.isMeantForOthers(event, down)) {
+    if ((!down && event.key !== 'ArrowUp') || isMeantForOthers(event, this.element)) {
       return;
     }
     event.preventDefault();
@@ -214,7 +209,7 @@ export class SnapList {
     }
     // Already there, the list will not scroll.
     this.destination = Math.abs(to - this.element.scrollTop) < TOLERANCE ? undefined : to;
-    this.element.scrollTo({ top: to, behavior: this.prefersNoMotion() ? 'instant' : 'smooth' });
+    this.element.scrollTo({ top: to, behavior: glideOf(this.document) });
   }
 
   /** The rest of the entry shown at this place, or the beginning of the next one. */
@@ -271,25 +266,6 @@ export class SnapList {
       this.takeFocusAlong();
     }
   }
-
-  private prefersNoMotion(): boolean {
-    const { defaultView } = this.document;
-    return defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches ?? true;
-  }
-
-  private isMeantForOthers(event: KeyboardEvent, down: boolean): boolean {
-    const above = [...this.document.querySelectorAll(OPEN_ABOVE)];
-    return (
-      isCombined(event) ||
-      above.some((element) => element.checkVisibility()) ||
-      (event.target instanceof Element && usesKey(event.target, down, this.element))
-    );
-  }
-}
-
-function focusEntry(entry: HTMLElement): void {
-  entry.tabIndex = -1;
-  entry.focus({ preventScroll: true });
 }
 
 function afterFrames(document: Document, count: number, callback: () => void): void {
@@ -300,31 +276,4 @@ function afterFrames(document: Document, count: number, callback: () => void): v
       callback();
     }
   });
-}
-
-function isCombined(event: KeyboardEvent): boolean {
-  const { altKey, ctrlKey, metaKey, shiftKey, defaultPrevented } = event;
-  return defaultPrevented || altKey || ctrlKey || metaKey || shiftKey;
-}
-
-/** Whether the element with the focus does something with the key itself, or a box around it inside the page scrolls. */
-function usesKey(focused: Element, down: boolean, list: Element): boolean {
-  if (focused.closest(OWN_KEYS) !== null) {
-    return true;
-  }
-  for (
-    let box: Element | null = focused;
-    box !== null && !box.contains(list);
-    box = box.parentElement
-  ) {
-    if (canScroll(box, down)) {
-      return true;
-    }
-  }
-  return false;
-}
-
-function canScroll(box: Element, down: boolean): boolean {
-  const rest = down ? box.scrollHeight - box.clientHeight - box.scrollTop : box.scrollTop;
-  return rest >= TOLERANCE && ['auto', 'scroll'].includes(getComputedStyle(box).overflowY);
 }

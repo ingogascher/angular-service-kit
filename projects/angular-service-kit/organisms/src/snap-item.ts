@@ -4,7 +4,7 @@ import { Component, ElementRef, inject } from '@angular/core';
 @Component({
   selector: 'kit-snap-item',
   template: '<ng-content />',
-  styleUrl: './snap-item.css',
+  styleUrls: ['./snap-stop.css', './snap-item.css'],
 })
 export class SnapItem {
   readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
