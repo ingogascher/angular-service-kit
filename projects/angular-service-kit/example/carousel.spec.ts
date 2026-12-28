@@ -377,6 +377,22 @@ describe('Carousel', () => {
     expect(await namesInFrame()).toEqual(['Two']);
   });
 
+  it('011 TC-002: the browser throws it back while it glides, the next page', async () => {
+    // given
+    await setMotion('no-preference');
+    const { componentInstance } = await openGallery();
+    document.querySelector<HTMLElement>('kit-carousel .next')?.click();
+    await expect.poll(() => strip().scrollLeft, { interval: 5 }).toBeGreaterThan(0);
+
+    // when
+    strip().scrollTo({ left: 0, behavior: 'instant' });
+
+    // then
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    expect(componentInstance.shown()).toBe(1);
+    expect(await namesInFrame()).toEqual(['Two']);
+  });
+
   it('011 TC-001: a page before goes while it glides to page 3, page 3', async () => {
     // given
     await setMotion('no-preference');

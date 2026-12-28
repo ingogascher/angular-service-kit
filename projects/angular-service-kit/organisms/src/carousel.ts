@@ -129,9 +129,15 @@ export class Carousel {
     if (this.held) {
       return;
     }
+    const thrownBack = this.gliding && Math.abs(this.distanceTo(this.page())) >= 1;
     this.gliding = false;
     this.swiping = false;
-    this.reportSwiped();
+    if (thrownBack) {
+      // The browser snaps to the page that is left when something changes size on the way, such as a picture that arrives.
+      this.scrollTo(this.page(), 'instant');
+    } else {
+      this.reportSwiped();
+    }
   }
 
   protected hold({ touches }: TouchEvent): void {

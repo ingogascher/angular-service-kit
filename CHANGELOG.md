@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.2 — 2026-12-28
+
+- `Carousel`: Lud eine Seite nach, während er noch zur nächsten glitt, sprang er manchmal auf die vorige zurück.
+
 ## 0.7.1 — 2026-12-28
 
 - `SnapList`: Fällt der gezeigte Eintrag weg, etwa eine Meldung, ist der zu sehen, der an seine Stelle tritt. Bisher stand die Liste danach manchmal
