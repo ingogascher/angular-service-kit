@@ -3,9 +3,10 @@
   position: relative;
 }
 
-/* Without a scroll bar: the buttons do the same. */
+/* Without a scroll bar: the buttons do the same. The gap hides the neighbour when the width is a fraction of a pixel. */
 .pages {
   display: flex;
+  gap: 1rem;
   overflow: auto hidden;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;

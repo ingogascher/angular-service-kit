@@ -223,6 +223,24 @@ describe('Carousel', () => {
     expect(document.activeElement?.textContent.trim()).toBe('Two');
   });
 
+  it('011 TC-001: nothing of the neighbours can be seen when the width is a fraction of a pixel', async () => {
+    // given
+    await openGallery();
+    strip().setAttribute('style', 'inline-size: 300.4px');
+
+    // when
+    await press('ArrowRight');
+
+    // then
+    await atRest();
+    const frame = strip().getBoundingClientRect();
+    const [before, , after] = [...strip().querySelectorAll('kit-carousel-page')].map((element) =>
+      element.getBoundingClientRect(),
+    );
+    expect(before?.right).toBeLessThan(frame.left);
+    expect(after?.left).toBeGreaterThan(frame.right);
+  });
+
   it('011 TC-001: the buttons show an arrow', async () => {
     // when
     await openGallery();
