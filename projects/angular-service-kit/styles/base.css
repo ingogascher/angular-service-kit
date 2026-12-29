@@ -12,6 +12,11 @@ html:has(kit-app-shell) {
   scroll-padding-block-start: calc(var(--mat-toolbar-standard-height, 64px) + 0.5rem);
 }
 
+/* The header itself is always in view: the page stays where it is when something in it gets the focus. */
+kit-app-shell > header * {
+  scroll-margin-block-start: calc(-1 * (var(--mat-toolbar-standard-height, 64px) + 0.5rem));
+}
+
 body {
   margin: 0;
   background: var(--mat-sys-background);

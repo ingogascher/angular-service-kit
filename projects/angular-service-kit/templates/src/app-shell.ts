@@ -1,13 +1,17 @@
+import { Dialog, type DialogRef } from '@angular/cdk/dialog';
 import { BreakpointObserver } from '@angular/cdk/layout';
+import { createGlobalPositionStrategy } from '@angular/cdk/overlay';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   computed,
   contentChild,
-  type ElementRef,
+  DestroyRef,
+  effect,
   inject,
+  Injector,
   input,
-  viewChild,
+  type TemplateRef,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatIconButton } from '@angular/material/button';
@@ -24,25 +28,23 @@ const WIDE = '(min-width: 840px)';
  * fills it through attributes on its own elements: `kitAppIcon`, `kitAppName`, `kitAppActions`, and `kitAppNavigation` on
  * a `NavigationBar`; everything else is the page itself.
  *
- * In a narrow window the navigation is a modal `<dialog>`: the browser keeps the focus in it, gives it back afterwards and
- * lays it above everything. The sidenav of Material scrolls the page in a box of its own and leaves the header uncovered.
+ * In a narrow window the navigation is a dialog. The sidenav of Material scrolls the page in a box of its own and leaves the
+ * header uncovered.
  */
 @Component({
   selector: 'kit-app-shell',
   imports: [MatIconButton, MatToolbar, NgTemplateOutlet, RouterLink],
   templateUrl: './app-shell.html',
   styleUrls: ['../../molecules/src/line-icon.css', './app-shell.css'],
-  host: {
-    '(document:keydown.escape)': 'close()',
-    '(window:popstate)': 'close()',
-  },
 })
 export class AppShell {
   /** The page icon and name lead to; without it they are no link. */
   readonly home = input<string>();
 
   private readonly content = contentChild(NavigationBar);
-  private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly dialog = inject(Dialog);
+  private readonly injector = inject(Injector);
+  private opened: DialogRef | undefined;
   /** The navigation, if it has a point for the person. */
   protected readonly navigation = computed(() => {
     const navigation = this.content();
@@ -55,18 +57,31 @@ export class AppShell {
     { requireSync: true },
   );
 
-  protected open(): void {
-    this.dialog()?.nativeElement.showModal();
+  constructor() {
+    effect(() => {
+      if (this.isWide() || this.navigation() === undefined) {
+        this.close();
+      }
+    });
+    inject(DestroyRef).onDestroy(() => {
+      this.close();
+    });
   }
 
-  protected close(): void {
-    this.dialog()?.nativeElement.close();
+  protected open(navigation: TemplateRef<unknown>, ariaLabel: string): void {
+    this.opened = this.dialog.open(navigation, {
+      ariaLabel,
+      positionStrategy: createGlobalPositionStrategy(this.injector).start().top(),
+    });
   }
 
-  /** The points fill the dialog: what is hit outside of them, the dialog itself, lies beside it. */
-  protected closeAfter({ target, currentTarget }: Event): void {
-    if (target === currentTarget || (target instanceof Element && target.closest('a') !== null)) {
+  protected closeAfter({ target }: Event): void {
+    if (target instanceof Element && target.closest('a') !== null) {
       this.close();
     }
+  }
+
+  private close(): void {
+    this.opened?.close();
   }
 }

@@ -6,11 +6,10 @@
   min-block-size: 100dvh;
 }
 
-/* Above what lies one step higher in the page, as parts of Material do. */
 header {
   position: sticky;
   inset-block-start: 0;
-  z-index: 2;
+  z-index: 1;
 }
 
 mat-toolbar {
@@ -55,27 +54,20 @@ mat-toolbar {
   overflow-y: auto;
 }
 
-dialog {
+.above {
   box-sizing: border-box;
   inline-size: min(18rem, 100vw - 3.5rem);
   block-size: 100dvh;
-  max-block-size: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  overscroll-behavior: contain;
+  overflow-y: auto;
   background: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
 }
 
-dialog::backdrop {
-  background: var(--mat-sys-scrim);
-  opacity: 0.4;
-}
-
-/* What fills the page, like a snap list, lies in it from edge to edge. */
+/* What fills the page, like a snap list, lies in it from edge to edge. However high something in the page lies, the header
+   stays above it. */
 main {
   position: relative;
   flex: 1;
+  isolation: isolate;
   min-inline-size: 0;
 }

@@ -7,7 +7,7 @@
       aria-haspopup="dialog"
       [attr.aria-label]="navigation.labels().menu"
       [title]="navigation.labels().menu"
-      (click)="open()"
+      (click)="open(above, navigation.labels().navigation)"
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M4 6h16M4 12h16M4 18h16" />
@@ -30,17 +30,6 @@
   <div class="beside">
     <ng-container [ngTemplateOutlet]="points" />
   </div>
-  } @else {
-  <!-- `closedby`: going back leads to the page before, as always, instead of only closing this. -->
-  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- the links in it have the keys, Escape closes it -->
-  <dialog
-    #dialog
-    closedby="none"
-    [attr.aria-label]="navigation.labels().navigation"
-    (click)="closeAfter($event)"
-  >
-    <ng-container [ngTemplateOutlet]="points" />
-  </dialog>
   } }
   <main>
     <ng-content />
@@ -48,4 +37,10 @@
 </div>
 <ng-template #points>
   <ng-content select="[kitAppNavigation]" />
+</ng-template>
+<ng-template #above>
+  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- the links in it have the keys -->
+  <div class="above" (click)="closeAfter($event)">
+    <ng-container [ngTemplateOutlet]="points" />
+  </div>
 </ng-template>

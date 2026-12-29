@@ -2,15 +2,7 @@ import type { NavigationItem } from 'angular-service-kit/organisms';
 import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { press } from './device-keys';
-import {
-  header,
-  longPage,
-  navigation,
-  openApp,
-  openNavigation,
-  secondPage,
-  startPage,
-} from './example-pages';
+import { header, longPage, navigation, openApp, openNavigation, secondPage } from './example-pages';
 import { CARLA, ExampleServer } from './example-server';
 import { NAVIGATION, OPERATIONS, OVERVIEW } from './example-texts';
 
@@ -24,6 +16,8 @@ const WIDE = 840;
 const HEIGHT = 700;
 const PHONE = 360;
 
+/** Also while the open navigation lies above it, which hides it from screen readers. */
+const startPage = page.getByRole('heading', { name: 'Start page', includeHidden: true });
 /** One that opens in a new tab says so after its name. */
 const point = (text: string) =>
   navigation.getByRole('link', {
