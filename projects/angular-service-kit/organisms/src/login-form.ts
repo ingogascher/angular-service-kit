@@ -1,16 +1,13 @@
 import { afterNextRender, Component, inject, input, signal } from '@angular/core';
-import { form, FormField, FormRoot, pattern, required } from '@angular/forms/signals';
-import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
-import { MatInput } from '@angular/material/input';
+import { form, FormRoot, pattern, required } from '@angular/forms/signals';
 import { BusyButton, Notice } from 'angular-service-kit/molecules';
+import { NameField } from 'angular-service-kit/molecules/name-field';
 import {
   PasswordField,
   type PasswordFieldLabels,
 } from 'angular-service-kit/molecules/password-field';
 import { SessionStore } from 'angular-service-kit/session';
-import { type FailureLabels, focusFirstError, FormFailure } from './form-failures';
-
-const NOT_ONLY_SPACES = /\S/;
+import { type FailureLabels, focusFirstError, FormFailure, NOT_ONLY_SPACES } from './form-failures';
 
 /** The texts of the form in the language of the app. */
 export interface LoginLabels extends PasswordFieldLabels, FailureLabels {
@@ -26,17 +23,7 @@ export interface LoginLabels extends PasswordFieldLabels, FailureLabels {
 /** Signs a person in with name and password. */
 @Component({
   selector: 'kit-login-form',
-  imports: [
-    BusyButton,
-    FormField,
-    FormRoot,
-    MatError,
-    MatFormField,
-    MatInput,
-    MatLabel,
-    Notice,
-    PasswordField,
-  ],
+  imports: [BusyButton, FormRoot, NameField, Notice, PasswordField],
   templateUrl: './login-form.html',
   styleUrl: './form.css',
 })

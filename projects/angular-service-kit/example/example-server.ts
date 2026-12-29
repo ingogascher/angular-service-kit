@@ -28,6 +28,11 @@ export const DARIO: ExampleIdentity = {
   must_change_password: false,
 };
 
+/** An account as the server answers with it. */
+export type ExampleAccount = Omit<ExampleIdentity, 'must_change_password'> & {
+  readonly active: boolean;
+};
+
 /** An answer that differs from the usual one. */
 export interface ExampleAnswer {
   /** 0: no connection. */
@@ -59,10 +64,14 @@ export class ExampleServer {
   readonly answers = new Map<string, ExampleAnswer>();
   /** Every request that arrived, by method and path. */
   readonly requests: string[] = [];
+  /** What the last request to a method and path contained. */
+  readonly contents = new Map<string, unknown>();
+  accounts: readonly ExampleAccount[] = [];
 
   readonly interceptor: HttpInterceptorFn = (request) => {
     const route = `${request.method} ${request.url}`;
     this.requests.push(route);
+    this.contents.set(route, request.body);
     const answer = this.answers.get(route) ?? this.usualAnswer(route, request);
     return from(answer.after ?? Promise.resolve()).pipe(
       switchMap(() => timer(0)),
@@ -87,14 +96,60 @@ export class ExampleServer {
         return this.signedIn === undefined
           ? SESSION_OVER
           : { status: 200, body: { notes: `notes of ${this.signedIn.name}` } };
+      case 'GET /auth/users':
+        return { status: 200, body: { users: this.accounts } };
+      case 'POST /auth/users':
+        return this.createAccount(body);
       default:
-        return this.identity();
+        return route.includes(' /auth/users/') ? this.changeAccount(route, body) : this.identity();
     }
+  }
+
+  private createAccount(content: unknown): ExampleAnswer {
+    const account = {
+      user_id: `new-${String(this.accounts.length)}`,
+      name: textIn(content, 'name'),
+      role: textIn(content, 'role'),
+      active: true,
+    };
+    this.accounts = [...this.accounts, account];
+    return { status: 201, body: account };
+  }
+
+  private changeAccount(route: string, content: unknown): ExampleAnswer {
+    const [, , , id, change] = route.split('/');
+    const account = this.accounts.find(({ user_id }) => user_id === id);
+    if (account === undefined) {
+      return { status: 404, body: { error: 'not_found' } };
+    }
+    const others = this.accounts.filter((other) => other !== account);
+    if (change === undefined) {
+      this.accounts = others;
+      return { status: 204 };
+    }
+    if (change === 'password' && this.signedIn?.user_id === id) {
+      this.signedIn = undefined;
+    }
+    const changed: ExampleAccount = {
+      ...account,
+      ...(change === 'role' && { role: textIn(content, 'role') }),
+      ...(change === 'deactivate' && { active: false }),
+      ...(change === 'reactivate' && { active: true }),
+    };
+    this.accounts = [...others, changed];
+    return { status: 200, body: changed };
   }
 
   private identity(): ExampleAnswer {
     return this.signedIn === undefined ? SESSION_OVER : { status: 200, body: this.signedIn };
   }
+}
+
+/** A text in the content of a request; the example app sends no other one. */
+export function textIn(content: unknown, field: string): string {
+  const { [field]: text }: Partial<Record<string, unknown>> =
+    typeof content === 'object' && content !== null ? { ...content } : {};
+  return String(text);
 }
 
 function respond({

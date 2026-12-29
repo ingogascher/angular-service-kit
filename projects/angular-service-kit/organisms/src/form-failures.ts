@@ -2,6 +2,8 @@ import { computed, type Signal, signal } from '@angular/core';
 import type { FieldTree } from '@angular/forms/signals';
 import type { SignInFailure } from 'angular-service-kit/session';
 
+export const NOT_ONLY_SPACES = /\S/;
+
 /** The texts for what goes wrong with a whole form. */
 export interface FailureLabels {
   /** Name or password is wrong. */
@@ -44,4 +46,10 @@ export class FormFailure {
 /** Takes the person to the first field that needs another value. */
 export function focusFirstError(fields: FieldTree<unknown>): void {
   fields().errorSummary()[0]?.fieldTree().focusBoundControl();
+}
+
+/** The answer of a form to a value the server refuses; takes the person to its field. */
+export function hintAt(fieldTree: FieldTree<string>, message: string) {
+  fieldTree().focusBoundControl();
+  return { kind: 'refused', fieldTree, message };
 }

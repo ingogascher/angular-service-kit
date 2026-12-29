@@ -1,0 +1,16 @@
+/* Names have up to 64 characters without a place to break. */
+[mat-dialog-title],
+mat-dialog-content {
+  overflow-wrap: anywhere;
+}
+
+/* The label of the first field lies half above it. */
+mat-dialog-content {
+  display: grid;
+  gap: 1rem;
+  padding-block-start: 0.5rem;
+}
+
+p {
+  margin: 0;
+}

@@ -37,7 +37,7 @@ export interface SignedIn {
 /** Marks the requests of the session itself: their answers are read here, not by the interceptor. */
 export const OWN_REQUEST = new HttpContextToken(() => false);
 
-/** The text of a field of an answer, nothing when it is missing. */
+/** The code in the answer to a request that failed, nothing when it is missing. */
 export function textOf(content: unknown, field: 'error' | 'reason'): string | undefined {
   if (typeof content !== 'object' || content === null) {
     return undefined;

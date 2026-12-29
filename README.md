@@ -12,7 +12,7 @@ Angular 22, Angular Material, TypeScript 6.0, Node ≥ 26 (nur zum Bauen und Pr�
 Das Paket liegt nicht auf npm. Jede Version hängt als Datei am GitHub-Release; npm installiert sie ohne Zugangsdaten:
 
 ```sh
-npm install --save-exact https://github.com/ingogascher/angular-service-kit/releases/download/v0.8.0/angular-service-kit-0.8.0.tgz
+npm install --save-exact https://github.com/ingogascher/angular-service-kit/releases/download/v0.9.0/angular-service-kit-0.9.0.tgz
 ```
 
 Dazu gehören als Peer-Pakete `@angular/core`, `@angular/common`, `@angular/cdk`, `@angular/forms`, `@angular/material`,
@@ -89,19 +89,23 @@ erzeugen sein. In `src/styles.css`:
 </kit-app-shell>
 ```
 
-| Import                                            | Was                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `angular-service-kit/theme`                       | `AppearanceStore`: `appearance()` ist `'light'` oder `'dark'`, wie die Seite gerade aussieht; `choice()` die Auswahl (`'light'`, `'dark'`, `'device'`); `choose(…)` wählt und merkt sich die Auswahl auf dem Gerät                                                                                                                                                                                                                     |
-| `angular-service-kit/session`                     | Anmeldestatus, Schutz der Seiten, `sessionInterceptor`: _Anmeldung_                                                                                                                                                                                                                                                                                                                                                                    |
-| `angular-service-kit/molecules`                   | `AppearanceSwitcher`, `<kit-appearance-switcher [labels]>`: Umschalter für die Darstellung; `RetryMessage`, `<kit-retry-message [labels] [busy] [tone] (retry)>`: Meldung mit „Erneut versuchen“, mit `tone="hint"` als neutraler Hinweis; `Notice`, `<kit-notice [text] [tone]>`: Meldung, angekündigt für Vorleseprogramme; `BusyButton`, `<kit-busy-button [text] [busy] (pressed)>`: gesperrt mit Fortschritt, solange etwas läuft |
-| `angular-service-kit/molecules/password-field`    | `PasswordField`, `<kit-password-field [field] [label] [labels] [autocomplete] [hint]>`, alles außer `hint` Pflicht: Feld für ein Passwort mit Anzeigen und Verdecken, auf Wunsch mit Hinweis darunter                                                                                                                                                                                                                                  |
-| `angular-service-kit/organisms`                   | `UserMenu`, `<kit-user-menu [labels]>`: Name, Inhalt der App, Abmelden; `SignOutButton`, `<kit-sign-out-button [labels]>`; `NavigationBar`, `<kit-navigation-bar [items] [labels]>`: _Navigation_; `LinkList`, `<kit-link-list [links] [labels] [current]>`: Links mit Symbol untereinander, auf Wunsch in neuem Tab, `current` hebt einen hervor                                                                                      |
-| `angular-service-kit/organisms/carousel`          | `Carousel`, `<kit-carousel [labels] [(page)]>`, mit `<kit-carousel-page>` je Seite: _Blättern_                                                                                                                                                                                                                                                                                                                                         |
-| `angular-service-kit/organisms/login-form`        | `LoginForm`, `<kit-login-form [labels]>`                                                                                                                                                                                                                                                                                                                                                                                               |
-| `angular-service-kit/organisms/snap-list`         | `SnapList`, `<kit-snap-list (shown) (moving)>`, mit `<kit-snap-item>` je Eintrag: _Einrastende Liste_                                                                                                                                                                                                                                                                                                                                  |
-| `angular-service-kit/organisms/new-password-form` | `NewPasswordForm`, `<kit-new-password-form [labels]>`; mit `newPasswordHint` in den `labels` steht die Passwortregel schon vor dem Absenden am Feld                                                                                                                                                                                                                                                                                    |
-| `angular-service-kit/templates`                   | `AppShell`, `<kit-app-shell [home]>`: Kopfzeile mit den Plätzen `kitAppIcon`, `kitAppName`, `kitAppActions`, dazu `kitAppNavigation` für die Navigation, dann der übrige Inhalt; `LinkPage`, `<kit-link-page [links] [labels]>`: Seite mit Überschrift und Links, etwa zu den Werkzeugen für den Betrieb; `StandalonePage`, `<kit-standalone-page>`: Seite ohne Kopfzeile mit dem Platz `kitPageIcon`                                  |
-| `angular-service-kit/testing`                     | `setDevice('light' \| 'dark')` und `shownAppearance()` für Tests mit Vitest im Browser (Playwright, Chromium); braucht `vitest` als Peer-Paket                                                                                                                                                                                                                                                                                         |
+| Import                                            | Was                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `angular-service-kit/theme`                       | `AppearanceStore`: `appearance()` ist `'light'` oder `'dark'`, wie die Seite gerade aussieht; `choice()` die Auswahl (`'light'`, `'dark'`, `'device'`); `choose(…)` wählt und merkt sich die Auswahl auf dem Gerät                                                                                                                                                                                                                                |
+| `angular-service-kit/session`                     | Anmeldestatus, Schutz der Seiten, `sessionInterceptor`: _Anmeldung_                                                                                                                                                                                                                                                                                                                                                                               |
+| `angular-service-kit/accounts`                    | `AccountsStore`, `createStartPassword()`: _Konten verwalten_                                                                                                                                                                                                                                                                                                                                                                                      |
+| `angular-service-kit/dialog`                      | `openDialog(…)`: _Dialoge_                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `angular-service-kit/molecules`                   | `AppearanceSwitcher`, `<kit-appearance-switcher [labels]>`: Umschalter für die Darstellung; `RetryMessage`, `<kit-retry-message [labels] [busy] [tone] (retry)>`: Meldung mit „Erneut versuchen“, mit `tone="hint"` als neutraler Hinweis; `Notice`, `<kit-notice [text] [tone]>`: Meldung, angekündigt für Vorleseprogramme; `BusyButton`, `<kit-busy-button [text] [busy] [disabled] (pressed)>`: gesperrt mit Fortschritt, solange etwas läuft |
+| `angular-service-kit/molecules/password-field`    | `PasswordField`, `<kit-password-field [field] [label] [labels] [autocomplete] [hint]>`, alles außer `hint` Pflicht: Feld für ein Passwort mit Anzeigen und Verdecken, auf Wunsch mit Hinweis darunter                                                                                                                                                                                                                                             |
+| `angular-service-kit/organisms`                   | `UserMenu`, `<kit-user-menu [labels]>`: Name, Inhalt der App, Abmelden; `SignOutButton`, `<kit-sign-out-button [labels]>`; `NavigationBar`, `<kit-navigation-bar [items] [labels]>`: _Navigation_; `LinkList`, `<kit-link-list [links] [labels] [current]>`: Links mit Symbol untereinander, auf Wunsch in neuem Tab, `current` hebt einen hervor                                                                                                 |
+| `angular-service-kit/organisms/account-manager`   | `AccountManager`, `<kit-account-manager [labels] [roles]>`: _Konten verwalten_                                                                                                                                                                                                                                                                                                                                                                    |
+| `angular-service-kit/organisms/carousel`          | `Carousel`, `<kit-carousel [labels] [(page)]>`, mit `<kit-carousel-page>` je Seite: _Blättern_                                                                                                                                                                                                                                                                                                                                                    |
+| `angular-service-kit/organisms/login-form`        | `LoginForm`, `<kit-login-form [labels]>`                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `angular-service-kit/organisms/password-dialog`   | `PasswordDialog`: das eigene Passwort ändern, von jeder Seite aus: _Dialoge_                                                                                                                                                                                                                                                                                                                                                                      |
+| `angular-service-kit/organisms/snap-list`         | `SnapList`, `<kit-snap-list (shown) (moving)>`, mit `<kit-snap-item>` je Eintrag: _Einrastende Liste_                                                                                                                                                                                                                                                                                                                                             |
+| `angular-service-kit/organisms/new-password-form` | `NewPasswordForm`, `<kit-new-password-form [labels] (changed)>`; was die App hineinlegt, steht neben dem Knopf; mit `newPasswordHint` in den `labels` steht die Passwortregel schon vor dem Absenden am Feld                                                                                                                                                                                                                                      |
+| `angular-service-kit/templates`                   | `AppShell`, `<kit-app-shell [home]>`: Kopfzeile mit den Plätzen `kitAppIcon`, `kitAppName`, `kitAppActions`, dazu `kitAppNavigation` für die Navigation, dann der übrige Inhalt; `LinkPage`, `<kit-link-page [links] [labels]>`: Seite mit Überschrift und Links, etwa zu den Werkzeugen für den Betrieb; `StandalonePage`, `<kit-standalone-page>`: Seite ohne Kopfzeile mit dem Platz `kitPageIcon`                                             |
+| `angular-service-kit/testing`                     | `setDevice('light' \| 'dark')` und `shownAppearance()` für Tests mit Vitest im Browser (Playwright, Chromium); braucht `vitest` als Peer-Paket                                                                                                                                                                                                                                                                                                    |
 
 Alle Texte kommen von der App, als Pflicht-Eingabe `labels`; die Typen (`LoginLabels`, …) nennen, welche.
 
@@ -186,6 +190,53 @@ readonly navigationLabels: NavigationLabels = {
 - `page` ist die gezeigte Seite, ab 0. Kommen Seiten dazu oder fallen welche weg, setzt die App `page` im selben Zug auf die richtige Stelle.
 - Seiten, die nicht zu sehen sind, sind für Tastatur und Bildschirmleser nicht erreichbar. Was beim Blättern angesagt wird, bestimmt die App.
 - In einer einrastenden Liste blättert er waagerecht, die Liste weiter senkrecht.
+
+### Dialoge
+
+`openDialog(injector, Baustein, { data, focusAfterwards })` öffnet einen Dialog von Angular Material, den auch „Zurück“ von Browser oder
+Betriebssystem schließt, ohne die Seite zu verlassen. Er schließt sich mit dem Baustein, der ihn öffnet, und findet dessen Dienste. `focusAfterwards`
+nennt, was danach den Fokus bekommt, wenn der gedrückte Knopf dann nicht mehr da ist, etwa ein Menüpunkt. Der Rahmen der App ist `AppShell`; er räumt
+beim Start auf, was ein offener Dialog im Verlauf hinterlassen hat.
+
+Das eigene Passwort im Benutzermenü ändern:
+
+```html
+<kit-user-menu #menu kitAppActions [labels]="menuLabels">
+  <button matButton type="button" (click)="menu.close(); changePassword()">Passwort ändern</button>
+</kit-user-menu>
+```
+
+```ts
+protected async changePassword(): Promise<void> {
+  const [{ openDialog }, { PasswordDialog }] = await Promise.all([
+    import('angular-service-kit/dialog'),
+    import('angular-service-kit/organisms/password-dialog'),
+  ]);
+  openDialog(this.injector, PasswordDialog, { data: PASSWORD_LABELS });
+}
+```
+
+Danach bleibt die Person auf ihrer Seite und dieses Gerät angemeldet.
+
+### Konten verwalten
+
+```html
+<h1>Benutzerverwaltung</h1>
+<kit-account-manager [labels]="labels" [roles]="roles" />
+```
+
+```ts
+readonly roles: AccountRole[] = [
+  { value: 'user', text: 'Person', assign: 'Admin-Rolle nehmen' },
+  { value: 'admin', text: 'Admin', assign: 'Zum Admin machen' },
+];
+```
+
+- Liste der Konten nach Namen, je Konto ein Menü: Rolle ändern, sperren, entsperren, Passwort zurücksetzen, löschen. Die erste Rolle ist beim Anlegen
+  vorgewählt.
+- Gebaut für die Wege unter `/auth/users` aus dem Dienst `auth` von `go-service-kit`; wer sie benutzen darf, entscheidet der Server. Die Seite
+  schützt die App mit einem eigenen Guard, damit andere sie nicht sehen.
+- Das Startpasswort erzeugt der Browser: 16 zufällige Zeichen ohne leicht verwechselbare. Es steht nur in dem Dialog; geschlossen ist es weg.
 
 ### Anmeldung
 

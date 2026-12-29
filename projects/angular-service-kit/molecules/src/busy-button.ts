@@ -13,6 +13,8 @@ export class BusyButton {
   readonly text = input.required<string>();
   readonly busy = input.required<boolean>();
   readonly appearance = input<MatButtonAppearance>('filled');
+  /** There is nothing to do with it yet. */
+  readonly disabled = input(false);
   /** `submit` sends the form around the button. */
   readonly type = input<'button' | 'submit'>('button');
   /** The button was pressed while nothing was running. */

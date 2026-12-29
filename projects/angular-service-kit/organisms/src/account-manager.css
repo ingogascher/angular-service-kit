@@ -1,0 +1,55 @@
+:host {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+ul,
+mat-progress-bar,
+kit-retry-message {
+  inline-size: 100%;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  padding-block: 0.75rem;
+  border-block-end: 1px solid var(--mat-sys-outline-variant);
+}
+
+kit-notice {
+  grid-column: 1 / -1;
+}
+
+p {
+  margin: 0;
+}
+
+.account {
+  min-inline-size: 0;
+}
+
+.name {
+  font: var(--mat-sys-title-medium);
+  overflow-wrap: anywhere;
+}
+
+.state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-medium);
+}
+
+.blocked {
+  color: var(--mat-sys-error);
+}

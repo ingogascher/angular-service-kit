@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { type FieldTree, form, FormRoot, required } from '@angular/forms/signals';
 import { BusyButton, Notice } from 'angular-service-kit/molecules';
 import {
@@ -6,7 +6,7 @@ import {
   type PasswordFieldLabels,
 } from 'angular-service-kit/molecules/password-field';
 import { type PasswordRule, SessionStore } from 'angular-service-kit/session';
-import { type FailureLabels, focusFirstError, FormFailure } from './form-failures';
+import { type FailureLabels, focusFirstError, FormFailure, hintAt } from './form-failures';
 
 /** The texts of the form in the language of the app; `rejected`: the current password is wrong. */
 export interface NewPasswordLabels extends PasswordFieldLabels, FailureLabels {
@@ -26,7 +26,7 @@ interface Passwords {
   readonly next: string;
 }
 
-/** Replaces the password somebody else gave this person. */
+/** Replaces the password of the person who is signed in. What the app puts inside, such as a button to cancel, stands beside the button. */
 @Component({
   selector: 'kit-new-password-form',
   imports: [BusyButton, FormRoot, Notice, PasswordField],
@@ -35,6 +35,8 @@ interface Passwords {
 })
 export class NewPasswordForm {
   readonly labels = input.required<NewPasswordLabels>();
+  /** The new password is valid from now on. */
+  readonly changed = output();
 
   protected readonly session = inject(SessionStore);
   private readonly passwords = signal<Passwords>({ current: '', next: '' });
@@ -56,6 +58,10 @@ export class NewPasswordForm {
     const failure = await this.session.changePassword(current, next);
     if (failure?.kind !== 'rule' && failure?.kind !== 'rejected') {
       this.failure.show(failure);
+      // Without a failure and without a person the session was over before.
+      if (failure === undefined && this.session.person() !== undefined) {
+        this.changed.emit();
+      }
       return undefined;
     }
     this.failure.show(undefined);
@@ -63,9 +69,4 @@ export class NewPasswordForm {
       ? hintAt(fields.next, this.labels().rules[failure.rule])
       : hintAt(fields.current, this.labels().rejected);
   }
-}
-
-function hintAt(fieldTree: FieldTree<string>, message: string) {
-  fieldTree().focusBoundControl();
-  return { kind: 'refused', fieldTree, message };
 }

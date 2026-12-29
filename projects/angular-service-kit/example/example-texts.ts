@@ -1,7 +1,10 @@
 // The texts of the example app and of the catalogue.
+import type { AccountRole } from 'angular-service-kit/accounts';
 import type { NavigationItem, NavigationLabels } from 'angular-service-kit/organisms';
+import type { AccountManagerLabels } from 'angular-service-kit/organisms/account-manager';
 import type { LoginLabels } from 'angular-service-kit/organisms/login-form';
 import type { NewPasswordLabels } from 'angular-service-kit/organisms/new-password-form';
+import type { PasswordDialogLabels } from 'angular-service-kit/organisms/password-dialog';
 
 export const LOGIN: LoginLabels = {
   name: 'Name',
@@ -37,6 +40,13 @@ export const NEW_PASSWORD: NewPasswordLabels = {
   failed: 'Changing the password does not work at the moment.',
 };
 
+export const PASSWORD_DIALOG: PasswordDialogLabels = {
+  ...NEW_PASSWORD,
+  title: 'Change your password',
+  cancel: 'Cancel',
+  changed: 'The password has been changed.',
+};
+
 export const MENU = {
   menu: 'User menu',
   signOut: 'Sign out',
@@ -44,6 +54,53 @@ export const MENU = {
 };
 
 export const RETRY = { message: 'The server does not answer.', retry: 'Try again' };
+
+export const ROLES: readonly AccountRole[] = [
+  { value: 'user', text: 'Person', assign: 'Take the role of an admin' },
+  { value: 'admin', text: 'Admin', assign: 'Make an admin' },
+];
+
+export const ACCOUNTS: AccountManagerLabels = {
+  loading: 'Loading the accounts',
+  loadFailed: { message: 'The accounts cannot be loaded.', retry: 'Load again' },
+  create: 'New account',
+  menu: (name) => `Actions for ${name}`,
+  blocked: 'blocked',
+  block: 'Block',
+  unblock: 'Unblock',
+  resetPassword: 'Reset password',
+  delete: 'Delete',
+  cancel: 'Cancel',
+  failed: 'That does not work at the moment.',
+  lastAdmin: 'There has to be an admin.',
+  createDialog: {
+    title: 'Create an account',
+    name: 'Name',
+    role: 'Role',
+    create: 'Create',
+    nameMissing: 'Please enter a name.',
+    nameTaken: 'This name is taken.',
+    nameInvalid: 'Only letters without accents, digits and . _ - @ + are possible.',
+  },
+  resetDialog: {
+    title: (name) => `Reset the password of ${name}?`,
+    question: 'The old password is no longer valid.',
+    reset: 'Reset',
+  },
+  deleteDialog: {
+    title: (name) => `Delete ${name}?`,
+    warning: 'All data of this person are lost.',
+    name: 'Enter the name to confirm',
+    delete: 'Delete for good',
+  },
+  startPassword: {
+    title: (name) => `Start password for ${name}`,
+    hint: 'It has to be changed when signing in for the first time.',
+    copy: 'Copy',
+    copied: 'Copied',
+    close: 'Close',
+  },
+};
 
 export const APPEARANCE = {
   group: 'Appearance',

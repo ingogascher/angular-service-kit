@@ -5,6 +5,7 @@
     "outDir": "../../out-tsc/spec",
     "types": ["@vitest/browser-playwright"],
     "paths": {
+      "angular-service-kit/dialog/*": ["./dialog/src/*.ts"],
       "angular-service-kit/molecules/*": ["./molecules/src/*.ts"],
       "angular-service-kit/organisms/*": ["./organisms/src/*.ts"],
       "angular-service-kit/*": ["./*/src/public-api.ts"]
@@ -14,6 +15,8 @@
     "src/**/*.ts",
     "theme/**/*.ts",
     "session/**/*.ts",
+    "accounts/**/*.ts",
+    "dialog/**/*.ts",
     "molecules/**/*.ts",
     "organisms/**/*.ts",
     "templates/**/*.ts",

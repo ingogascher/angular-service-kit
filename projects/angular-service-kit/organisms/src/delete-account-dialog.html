@@ -1,0 +1,16 @@
+<h2 mat-dialog-title>{{ texts.title(data.account.name) }}</h2>
+<form [formRoot]="fields">
+  <mat-dialog-content>
+    <kit-notice [text]="failure()" />
+    <p>{{ texts.warning }}</p>
+    <kit-name-field autocomplete="off" [field]="fields.name" [label]="texts.name" />
+  </mat-dialog-content>
+  <!-- Locked, the button also keeps the Enter key from sending the form. -->
+  <kit-dialog-actions
+    type="submit"
+    [cancel]="data.labels.cancel"
+    [text]="texts.delete"
+    [busy]="fields().submitting()"
+    [disabled]="entered().name !== data.account.name"
+  />
+</form>

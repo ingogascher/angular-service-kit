@@ -1,0 +1,57 @@
+@if (store.accounts(); as accounts) {
+<button matButton="filled" type="button" (click)="openForm()">{{ labels().create }}</button>
+<ul>
+  @for (account of accounts; track account.id) {
+  <li>
+    <div class="account">
+      <p class="name">{{ account.name }}</p>
+      <p class="state">
+        <span>{{ roleTexts().get(account.role) ?? account.role }}</span>
+        @if (!account.active) {
+        <span class="blocked">{{ labels().blocked }}</span>
+        }
+      </p>
+    </div>
+    <button
+      #more
+      matIconButton
+      type="button"
+      [matMenuTriggerFor]="menu"
+      [attr.aria-label]="labels().menu(account.name)"
+      [title]="labels().menu(account.name)"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 5v.01M12 12v.01M12 19v.01" />
+      </svg>
+    </button>
+    <mat-menu #menu="matMenu" xPosition="before">
+      @for (role of roles(); track role.value) { @if (role.value !== account.role) {
+      <button mat-menu-item type="button" (click)="changeRole(account, role)">
+        {{ role.assign }}
+      </button>
+      } }
+      <button mat-menu-item type="button" (click)="toggleBlock(account)">
+        {{ account.active ? labels().block : labels().unblock }}
+      </button>
+      <button mat-menu-item type="button" (click)="askToReset(account, more)">
+        {{ labels().resetPassword }}
+      </button>
+      <button mat-menu-item type="button" (click)="askToDelete(account, more)">
+        {{ labels().delete }}
+      </button>
+    </mat-menu>
+    @if (failure(); as failure) { @if (failure.id === account.id) {
+    <kit-notice [text]="failure.text" />
+    } }
+  </li>
+  }
+</ul>
+} @else if (store.missing()) {
+<kit-retry-message
+  [labels]="labels().loadFailed"
+  [busy]="store.loading()"
+  (retry)="store.loadAgain()"
+/>
+} @else {
+<mat-progress-bar mode="indeterminate" [aria-label]="labels().loading" />
+}

@@ -1,0 +1,49 @@
+import { DOCUMENT, Location } from '@angular/common';
+import { inject, Service } from '@angular/core';
+
+/** Marks the entry, as long as no other page has taken its place. */
+const DIALOG = 'kitDialog';
+
+/** The entry of the open dialog in the browser history: going back closes the dialog, not the page below it. */
+@Service()
+export class DialogEntry {
+  private readonly location = inject(Location);
+  private readonly window = inject(DOCUMENT).defaultView;
+
+  add(): void {
+    if (this.isCurrent()) {
+      return;
+    }
+    this.location.go(this.location.path(true), '', { [DIALOG]: true });
+    this.window?.sessionStorage.setItem(DIALOG, this.key());
+  }
+
+  /** After the dialog was closed, by going back or in another way. */
+  remove(): void {
+    if (this.isCurrent()) {
+      this.location.back();
+    }
+  }
+
+  /** Takes away the entry where the page starts in its place: loaded anew, or after the login at the end of a session. */
+  tidyUp(): void {
+    const left = this.window?.sessionStorage.getItem(DIALOG);
+    if (this.isCurrent() || (left !== '' && left === this.key())) {
+      this.location.back();
+    }
+    this.window?.sessionStorage.removeItem(DIALOG);
+  }
+
+  private isCurrent(): boolean {
+    const state: unknown = this.location.getState();
+    return typeof state === 'object' && state !== null && DIALOG in state;
+  }
+
+  /** Names the place in the history, also after another page has replaced what is there. Older browsers do not know it. */
+  private key(): string {
+    const { window } = this;
+    return window !== null && 'navigation' in window
+      ? (window.navigation.currentEntry?.key ?? '')
+      : '';
+  }
+}

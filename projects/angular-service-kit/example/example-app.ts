@@ -17,6 +17,7 @@ import {
   SignOutButton,
   UserMenu,
 } from 'angular-service-kit/organisms';
+import { AccountManager } from 'angular-service-kit/organisms/account-manager';
 import { LoginForm } from 'angular-service-kit/organisms/login-form';
 import { NewPasswordForm } from 'angular-service-kit/organisms/new-password-form';
 import {
@@ -28,7 +29,7 @@ import {
 } from 'angular-service-kit/session';
 import { AppShell } from 'angular-service-kit/templates';
 import type { ExampleServer } from './example-server';
-import { LOGIN, MENU, NAVIGATION, NEW_PASSWORD, RETRY } from './example-texts';
+import { ACCOUNTS, LOGIN, MENU, NAVIGATION, NEW_PASSWORD, RETRY, ROLES } from './example-texts';
 
 /** Belongs to somebody else, who knows nothing about the session. */
 export const FOREIGN_NOTES = 'https://service.example/notes';
@@ -82,6 +83,19 @@ class SecondPage {
 })
 class LongPage {
   protected readonly height = 3 * innerHeight;
+}
+
+@Component({
+  selector: 'kit-example-accounts-page',
+  imports: [AccountManager],
+  template: `
+    <h1>Accounts</h1>
+    <kit-account-manager [labels]="labels" [roles]="roles" />
+  `,
+})
+class AccountsPage {
+  protected readonly labels = ACCOUNTS;
+  protected readonly roles = ROLES;
 }
 
 @Component({
@@ -143,6 +157,7 @@ const ROUTES: Routes = [
       { path: 'second/long', component: LongPage },
       { path: 'second/more/long', component: LongPage },
       { path: 'long', component: LongPage },
+      { path: 'accounts', component: AccountsPage },
     ],
   },
 ];

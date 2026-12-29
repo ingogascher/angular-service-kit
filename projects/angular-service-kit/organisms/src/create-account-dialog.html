@@ -1,0 +1,29 @@
+@if (created(); as created) {
+<kit-start-password
+  [labels]="data.labels.startPassword"
+  [name]="created.name"
+  [password]="created.password"
+/>
+} @else {
+<h2 mat-dialog-title>{{ texts.title }}</h2>
+<form [formRoot]="fields">
+  <mat-dialog-content>
+    <kit-notice [text]="failure()" />
+    <kit-name-field autocomplete="off" [field]="fields.name" [label]="texts.name" />
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>{{ texts.role }}</mat-label>
+      <select matNativeControl [formField]="fields.role">
+        @for (role of data.roles; track role.value) {
+        <option [value]="role.value">{{ role.text }}</option>
+        }
+      </select>
+    </mat-form-field>
+  </mat-dialog-content>
+  <kit-dialog-actions
+    type="submit"
+    [cancel]="data.labels.cancel"
+    [text]="texts.create"
+    [busy]="fields().submitting()"
+  />
+</form>
+}

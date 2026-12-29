@@ -18,6 +18,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { MatIconButton } from '@angular/material/button';
 import { MatToolbar } from '@angular/material/toolbar';
 import { RouterLink } from '@angular/router';
+import { DialogEntry } from 'angular-service-kit/dialog/dialog-entry';
 import { NavigationBar } from 'angular-service-kit/organisms';
 import { map } from 'rxjs';
 
@@ -59,6 +60,7 @@ export class AppShell {
   );
 
   constructor() {
+    inject(DialogEntry).tidyUp();
     effect(() => {
       const opened = this.opened();
       if (opened !== undefined && (this.isWide() || this.navigation() === undefined)) {

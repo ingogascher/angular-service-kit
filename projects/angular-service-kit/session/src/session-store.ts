@@ -130,8 +130,9 @@ export class SessionStore {
     return done;
   }
 
-  /** Changes the password and leads to the start page; answers with the reason when it fails. */
+  /** Changes the password; a start password was in the way of the start page, which follows. Answers with the reason when it fails. */
   async changePassword(current: string, next: string): Promise<PasswordFailure | undefined> {
+    const wasLocked = this.person()?.mustChangePassword === true;
     const change = await this.api.changePassword(current, next);
     if (change.kind === 'over') {
       await this.end();
@@ -144,7 +145,7 @@ export class SessionStore {
     // Only a new token lifts the lock, and one that was asked for before the change does not.
     const renewed = await this.api.renew();
     if (renewed.kind === 'signed-in') {
-      if (this.accept(renewed.person)) {
+      if (this.accept(renewed.person) && wasLocked) {
         await this.show(this.paths.start, { replaceUrl: true });
       }
     } else if (renewed.kind === 'rejected') {

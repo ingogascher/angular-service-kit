@@ -8,6 +8,8 @@
     "src/**/*.ts",
     "theme/**/*.ts",
     "session/**/*.ts",
+    "accounts/**/*.ts",
+    "dialog/**/*.ts",
     "molecules/**/*.ts",
     "organisms/**/*.ts",
     "templates/**/*.ts",

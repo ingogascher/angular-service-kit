@@ -3,19 +3,7 @@
     [text]="failure.text() ?? (session.ended() ? labels().ended : undefined)"
     [tone]="failure.text() === undefined ? 'hint' : 'error'"
   />
-  <mat-form-field hideRequiredMarker subscriptSizing="dynamic">
-    <mat-label>{{ labels().name }}</mat-label>
-    <input
-      matInput
-      autocomplete="username"
-      autocapitalize="none"
-      spellcheck="false"
-      [formField]="fields.name"
-    />
-    @for (error of fields.name().errors(); track error) {
-    <mat-error>{{ error.message }}</mat-error>
-    }
-  </mat-form-field>
+  <kit-name-field autocomplete="username" [field]="fields.name" [label]="labels().name" />
   <kit-password-field
     autocomplete="current-password"
     [field]="fields.password"

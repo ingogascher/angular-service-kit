@@ -36,4 +36,9 @@ export class UserMenu {
   protected readonly session = inject(SessionStore);
   protected readonly open = signal(false);
   protected readonly positions = BELOW;
+
+  /** For a button of the app inside that leads somewhere else. */
+  close(): void {
+    this.open.set(false);
+  }
 }
