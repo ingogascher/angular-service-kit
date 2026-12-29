@@ -139,7 +139,7 @@ readonly navigationLabels: NavigationLabels = {
 - Punkte mit `role` sehen nur Personen mit dieser Rolle, unten und abgetrennt.
 - `icon` ist das `d` eines SVG-Pfads in einem Feld von 24 mal 24, gezeichnet als Linie in der Farbe des Textes.
 - Hervorgehoben ist der Punkt, dessen Adresse gezeigt wird, auch darunter (`/orders/17` gehört zu `/orders`); bei `/` nur die Startseite selbst. `alsoAt`
-  nennt weitere Adressen, die samt allem darunter zu dem Punkt gehören.
+  nennt weitere Adressen, die samt allem darunter zu dem Punkt gehören. Passen mehrere Punkte, ist es der mit der längsten passenden Adresse.
 - `home` macht Icon und Name zum Link; das Bild bekommt dann `alt=""`, der Name benennt den Link.
 - Kopfzeile und Navigation bleiben beim Scrollen stehen. `base.css` und `styles.css` halten darum oben Platz frei, wenn ein Element den Fokus bekommt oder
   ein Link im Browser zu einer Stelle springt. Der `ViewportScroller` von Angular beachtet das nicht: Dort setzt die App `setOffset`.

@@ -1,5 +1,5 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { isActive, Router } from '@angular/router';
+import { isActive, Router, type UrlTree } from '@angular/router';
 import { SessionStore } from 'angular-service-kit/session';
 import { type AppLink, LinkList, type LinkListLabels } from './link-list';
 
@@ -43,24 +43,35 @@ export class NavigationBar {
     const forRole = this.items().filter(({ role }) => role !== undefined && role === personRole);
     return [forEverybody, forRole].filter((group) => group.length > 0);
   });
-  protected readonly current = computed(() =>
-    this.groups()
-      .flat()
-      .find((item) => this.isShown(item)),
+  /** The point the page shown belongs to: of several, the one with the longest address, so the closest. */
+  protected readonly current = computed(
+    () =>
+      this.groups()
+        .flat()
+        .map((item) => ({ item, length: this.lengthShown(item) }))
+        .filter(({ length }) => length > 0)
+        .sort((one, other) => other.length - one.length)[0]?.item,
   );
 
   readonly isEmpty = computed(() => this.groups().length === 0);
 
-  /** Whether the page shown belongs to the point. The start page is only itself: every address lies below it. */
-  private isShown({ address, alsoAt = [], newTab = false }: NavigationItem): boolean {
-    return (
-      !newTab &&
-      [address, ...alsoAt].some((place) =>
-        isActive(place, this.router, {
-          paths: place === '/' ? 'exact' : 'subset',
-          queryParams: 'ignored',
-        })(),
-      )
-    );
+  /** The length of the longest address of the point the page shown belongs to, 0 without one. */
+  private lengthShown({ address, alsoAt = [], newTab = false }: NavigationItem): number {
+    const shown = newTab
+      ? []
+      : [address, ...alsoAt]
+          // As the link does it, which forgives a slash at the end.
+          .map((place) => this.router.createUrlTree([place]))
+          .map((tree) => ({ tree, path: this.router.serializeUrl(tree) }))
+          .filter(({ tree, path }) => this.isShown(tree, path));
+    return Math.max(0, ...shown.map(({ path }) => path.length));
+  }
+
+  /** The start page is only itself: every address lies below it. */
+  private isShown(tree: UrlTree, path: string): boolean {
+    return isActive(tree, this.router, {
+      paths: path === '/' ? 'exact' : 'subset',
+      queryParams: 'ignored',
+    })();
   }
 }

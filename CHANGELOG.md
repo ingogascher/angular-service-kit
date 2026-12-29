@@ -13,6 +13,7 @@
 | Tests, die Punkte aufrufen | Fenster mindestens 840 px breit oder vorher den Menüknopf drücken                                             |
 
 - `NavigationBar`: Punkte mit Symbol; die nur für eine Rolle stehen unten, abgetrennt. `alsoAt` nennt weitere Adressen, die zu einem Punkt gehören.
+  Passen mehrere, ist der mit der längsten passenden Adresse hervorgehoben.
 - `AppShell`: `home` macht Icon und Name zum Link. Kopfzeile und Navigation bleiben beim Scrollen stehen.
 - `angular-service-kit/templates`: `LinkPage` — Seite mit Überschrift und Links; dazu `LinkList` in `angular-service-kit/organisms`.
 - `angular-service-kit/base.css` und `styles.css`: Was den Fokus bekommt oder angesprungen wird, liegt nicht unter der Kopfzeile.
