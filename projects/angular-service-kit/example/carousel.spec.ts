@@ -5,6 +5,7 @@ import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { Carousel, CarouselPage } from 'angular-service-kit/organisms/carousel';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { cdp, page } from 'vitest/browser';
+import { press } from './device-keys';
 
 @Component({ selector: 'kit-example-hint', template: '<button type="button">Close</button>' })
 class ExampleHint {}
@@ -103,12 +104,6 @@ async function openGallery(from = 0): Promise<ComponentFixture<Gallery>> {
   return fixture;
 }
 
-async function press(key: 'ArrowLeft' | 'ArrowRight'): Promise<void> {
-  const windowsVirtualKeyCode = key === 'ArrowLeft' ? 37 : 39;
-  for (const type of ['rawKeyDown', 'keyUp'] as const) {
-    await cdp().send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode });
-  }
-}
 const setMotion = (value: string) =>
   cdp().send('Emulation.setEmulatedMedia', {
     features: [{ name: 'prefers-reduced-motion', value }],

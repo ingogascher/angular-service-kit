@@ -6,6 +6,7 @@ import { SnapItem, SnapList } from 'angular-service-kit/organisms/snap-list';
 import { AppShell } from 'angular-service-kit/templates';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { cdp, page } from 'vitest/browser';
+import { press } from './device-keys';
 
 /** Something in an entry, higher or lower than the page. */
 interface Entry {
@@ -136,15 +137,6 @@ async function userLosesFocus(): Promise<void> {
   await expect.poll(() => document.activeElement).toBe(document.body);
 }
 
-/** A key of the device, wherever the focus is. */
-async function press(key: string): Promise<void> {
-  // Without the code of the key the browser does nothing with it on its own.
-  const windowsVirtualKeyCode = key === 'ArrowDown' ? 40 : 38;
-  for (const type of ['rawKeyDown', 'keyUp'] as const) {
-    await cdp().send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode });
-  }
-}
-
 async function setMotion(value: 'reduce' | 'no-preference'): Promise<void> {
   await cdp().send('Emulation.setEmulatedMedia', {
     features: [{ name: 'prefers-reduced-motion', value }],
@@ -208,7 +200,7 @@ describe('SnapList', () => {
     { from: 'third', at: 2.5, key: 'ArrowDown', then: 'the third', place: 2.5 },
     { from: 'beginning of the second', at: 1, key: 'ArrowUp', then: 'the first', place: 0 },
     { from: 'first', at: 0, key: 'ArrowUp', then: 'the first', place: 0 },
-  ])('007 TC-004: $from, $key shows $then', async ({ at, key, place }) => {
+  ] as const)('007 TC-004: $from, $key shows $then', async ({ at, key, place }) => {
     // given
     await openPage([LOW, TALL, LOW]);
     const height = list().clientHeight;
