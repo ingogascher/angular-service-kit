@@ -1,4 +1,5 @@
-import { Component, input } from '@angular/core';
+import { Location } from '@angular/common';
+import { Component, inject, input } from '@angular/core';
 import {
   type AppLink,
   LinkItems,
@@ -19,4 +20,11 @@ export class LinkList {
   readonly labels = input.required<LinkListLabels>();
   /** The one of the links that stands for the page shown. */
   readonly current = input<AppLink>();
+
+  private readonly location = inject(Location);
+
+  /** For a link the router knows nothing about: an app may lie below another address than `/`. */
+  protected addressOf({ address, newTab = false }: AppLink): string {
+    return newTab ? address : this.location.prepareExternalUrl(address);
+  }
 }
