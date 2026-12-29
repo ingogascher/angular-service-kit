@@ -31,7 +31,7 @@
     "build": "ng build && tsc -p projects/angular-service-kit/tools/tsconfig.build.json && node scripts/package-check.ts"
   },
   "devDependencies": {
-    "@analogjs/vite-plugin-angular": "3.2.0",
+    "@analogjs/vite-plugin-angular": "3.2.1",
     "@angular-devkit/architect": "0.2203.2",
     "@angular-devkit/core": "22.3.2",
     "@angular/build": "22.3.2",
