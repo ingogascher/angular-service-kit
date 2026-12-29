@@ -70,23 +70,29 @@ async function atRest(): Promise<void> {
   }
 }
 
-/** A finger that goes to the left and lets go without a stop before: nothing waits for an answer in between. */
+/**
+ * A finger that goes to the left and lets go without a stop before: nothing waits for an answer in between. The browser
+ * takes the swing from the times given here, so a busy computer does not slow the finger down.
+ */
 async function swipeLeft(from: { x: number; y: number }, distance: number): Promise<void> {
   const [steps, pause] = [10, 16];
-  const sent = [touch('touchStart', from)];
+  const start = Date.now();
+  const at = (step: number) => (start + step * pause) / 1000;
+  const sent = [touch('touchStart', at(0), from)];
   for (let step = 1; step <= steps; step += 1) {
     await new Promise((resolve) => setTimeout(resolve, pause));
-    sent.push(touch('touchMove', { x: from.x - (distance * step) / steps, y: from.y }));
+    sent.push(touch('touchMove', at(step), { x: from.x - (distance * step) / steps, y: from.y }));
   }
-  sent.push(touch('touchEnd'));
+  sent.push(touch('touchEnd', at(steps)));
   await Promise.all(sent);
 }
 
 function touch(
   type: 'touchStart' | 'touchMove' | 'touchEnd',
+  timestamp: number,
   ...touchPoints: { x: number; y: number }[]
 ): Promise<unknown> {
-  return cdp().send('Input.dispatchTouchEvent', { type, touchPoints });
+  return cdp().send('Input.dispatchTouchEvent', { type, timestamp, touchPoints });
 }
 
 function swipeToSecond(): Promise<void> {
