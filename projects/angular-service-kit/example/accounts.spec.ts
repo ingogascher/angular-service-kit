@@ -279,6 +279,21 @@ describe('Accounts', () => {
         .toBeVisible();
     });
 
+    it('015 TC-006: reset and confirmed twice, only one start password is sent', async () => {
+      // given
+      await openQuestion(BERND);
+
+      // when
+      await button(resetDialog.reset).dblClick();
+
+      // then
+      await expect.element(copy).toBeVisible();
+      expect(count(changeOf(BERND, 'password'))).toBe(1);
+      await expect
+        .element(dialog.getByText(sentPassword(changeOf(BERND, 'password')), { exact: true }))
+        .toBeVisible();
+    });
+
     it('015 TC-006: reset and cancelled, nothing is sent', async () => {
       // given
       await openQuestion(BERND);

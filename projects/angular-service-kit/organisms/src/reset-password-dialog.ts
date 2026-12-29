@@ -23,6 +23,10 @@ export class ResetPasswordDialog {
   protected readonly password = signal<string | undefined>(undefined);
 
   protected async reset(): Promise<void> {
+    // A double click comes before the button is locked; a second password would replace the one shown.
+    if (this.busy()) {
+      return;
+    }
     const password = createStartPassword();
     // Empty, the message keeps its place, and the same one is read again.
     this.failure.update((text) => text && '');

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.1 — 2026-12-29
+
+- `AccountManager`: Ein Doppelklick auf „Zurücksetzen“ setzt nur noch ein Startpasswort, und genau das wird angezeigt.
+
 ## 0.10.0 — 2026-12-29
 
 **Bruch:** Der Umschalter für die Darstellung hat einen eigenen Einstiegspunkt, damit eine App ihn nach dem Start laden kann, etwa mit `@defer`:
