@@ -1,0 +1,15 @@
+:host {
+  display: block;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Material gives a size only to its own icon component. */
+.new-tab {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}

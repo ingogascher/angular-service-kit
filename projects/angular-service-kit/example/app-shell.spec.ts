@@ -19,7 +19,8 @@ const WIDE = 840;
 const HEIGHT = 700;
 const PHONE = 360;
 
-const point = (name: string) => navigation.getByRole('link', { name });
+/** One that opens in a new tab says so after its name. */
+const point = (name: string) => navigation.getByRole('link', { name, exact: false });
 const placeOf = (element: Element) => element.getBoundingClientRect();
 
 /** An admin opens a page of the app with two points for everybody and one for admins. */

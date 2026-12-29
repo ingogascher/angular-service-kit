@@ -1,0 +1,13 @@
+:host {
+  display: block;
+  max-inline-size: 40rem;
+  padding-block: 1.5rem;
+}
+
+/* In line with the links below. */
+h1 {
+  margin: 0;
+  padding-inline: 1rem;
+  font: var(--mat-sys-headline-medium);
+  overflow-wrap: anywhere;
+}

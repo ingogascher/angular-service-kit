@@ -1,15 +1,51 @@
 <header>
   <mat-toolbar>
-    <ng-content select="[kitAppIcon]" />
-    <div class="name">
-      <ng-content select="[kitAppName]" />
-    </div>
+    @if (navigation(); as navigation) { @if (!isWide()) {
+    <button
+      matIconButton
+      type="button"
+      aria-haspopup="dialog"
+      [attr.aria-label]="navigation.labels().menu"
+      [title]="navigation.labels().menu"
+      (click)="open()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
+    } }
+    <a class="home" [routerLink]="home()">
+      <ng-content select="[kitAppIcon]" />
+      <span class="name">
+        <ng-content select="[kitAppName]" />
+      </span>
+    </a>
     <div class="actions">
       <ng-content select="[kitAppActions]" />
     </div>
   </mat-toolbar>
-  <ng-content select="[kitAppNavigation]" />
 </header>
-<main>
-  <ng-content />
-</main>
+<div class="body">
+  @if (navigation(); as navigation) { @if (isWide()) {
+  <div class="beside">
+    <ng-container [ngTemplateOutlet]="points" />
+  </div>
+  } @else {
+  <!-- `closedby`: going back leads to the page before, as always, instead of only closing this. -->
+  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- the links in it have the keys, Escape closes it -->
+  <dialog
+    #dialog
+    closedby="none"
+    [attr.aria-label]="navigation.labels().navigation"
+    (click)="closeAfter($event)"
+  >
+    <ng-container [ngTemplateOutlet]="points" />
+  </dialog>
+  } }
+  <main>
+    <ng-content />
+  </main>
+</div>
+<ng-template #points>
+  <ng-content select="[kitAppNavigation]" />
+</ng-template>

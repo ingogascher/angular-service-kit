@@ -7,6 +7,11 @@ html {
   --mat-focus-indicator-fallback-border-style: none;
 }
 
+/* What gets the focus or is jumped to comes to rest below the header, which stays while the page scrolls. */
+html:has(kit-app-shell) {
+  scroll-padding-block-start: calc(var(--mat-toolbar-standard-height, 64px) + 0.5rem);
+}
+
 body {
   margin: 0;
   background: var(--mat-sys-background);

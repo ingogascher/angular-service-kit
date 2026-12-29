@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.8.0 — 2026-12-29
+
+**Bruch:** Die Navigation steht links neben der Seite statt unter der Kopfzeile; schmaler als 840 px öffnet sie ein Menüknopf in der Kopfzeile. Umstieg:
+
+| was                        | zu tun                                                                                                        |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `NavigationItem`           | jeder Punkt braucht `icon`, das `d` eines SVG-Pfads in einem Feld von 24 mal 24                               |
+| `NavigationLabels`         | braucht `menu`, den Namen des Menüknopfs                                                                      |
+| Platz `kitAppNavigation`   | nimmt nur noch eine `NavigationBar`, keine eigene Navigation der App                                          |
+| `AppShell`                 | braucht `provideRouter`; die Kopfzeile bleibt beim Scrollen stehen, eigene klebende Leisten beginnen darunter |
+| Tests, die Punkte aufrufen | Fenster mindestens 840 px breit oder vorher den Menüknopf drücken                                             |
+
+- `NavigationBar`: Punkte mit Symbol; die nur für eine Rolle stehen unten, abgetrennt. `alsoAt` nennt weitere Adressen, die zu einem Punkt gehören.
+- `AppShell`: `home` macht Icon und Name zum Link. Kopfzeile und Navigation bleiben beim Scrollen stehen.
+- `angular-service-kit/templates`: `LinkPage` — Seite mit Überschrift und Links; dazu `LinkList` in `angular-service-kit/organisms`.
+- `angular-service-kit/base.css` und `styles.css`: Was den Fokus bekommt oder angesprungen wird, liegt nicht unter der Kopfzeile.
+
 ## 0.7.2 — 2026-12-28
 
 - `Carousel`: Lud eine Seite nach, während er noch zur nächsten glitt, sprang er manchmal auf die vorige zurück.

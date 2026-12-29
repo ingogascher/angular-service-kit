@@ -1,16 +1,16 @@
-ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0.25rem 1rem;
-  list-style: none;
+:host {
+  display: block;
+  block-size: 100%;
 }
 
-/* Material gives size and distance only to its own icon component. */
-svg {
-  flex: none;
-  inline-size: 1.125rem;
-  block-size: 1.125rem;
-  margin-inline-start: 0.5rem;
+nav {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100%;
+}
+
+/* The points for a role stand apart at the bottom. */
+kit-link-list + kit-link-list {
+  margin-block-start: auto;
+  border-block-start: 1px solid var(--mat-sys-outline-variant);
 }

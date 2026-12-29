@@ -14,7 +14,10 @@ import { AppShell } from './app-shell';
 const meta: Meta<AppShell> = {
   title: 'Templates/App shell',
   component: AppShell,
-  decorators: [moduleMetadata({ imports: [AppearanceSwitcher] })],
+  decorators: [
+    applicationConfig(storySession()),
+    moduleMetadata({ imports: [AppearanceSwitcher] }),
+  ],
 };
 
 export default meta;
@@ -35,15 +38,13 @@ export const Default: StoryObj<AppShell> = {
   }),
 };
 
+/** Icon and name lead to the start page. The navigation stands beside the page, or behind a button in a narrow window. */
 export const SignedIn: StoryObj<AppShell> = {
-  decorators: [
-    applicationConfig(storySession()),
-    moduleMetadata({ imports: [NavigationBar, UserMenu] }),
-  ],
+  decorators: [moduleMetadata({ imports: [NavigationBar, UserMenu] })],
   render: () => ({
-    props: { appearance: APPEARANCE, menu: MENU, navigation: NAVIGATION },
+    props: { appearance: APPEARANCE, menu: MENU, points: NAVIGATION },
     template: `
-      <kit-app-shell>
+      <kit-app-shell home="/">
         <span kitAppIcon aria-hidden="true">◆</span>
         <span kitAppName>Name of the app</span>
         <kit-user-menu kitAppActions [labels]="menu">
@@ -51,8 +52,8 @@ export const SignedIn: StoryObj<AppShell> = {
         </kit-user-menu>
         <kit-navigation-bar
           kitAppNavigation
-          [items]="navigation.items"
-          [labels]="navigation.labels"
+          [items]="points.items"
+          [labels]="points.labels"
         />
         <p>The page</p>
       </kit-app-shell>

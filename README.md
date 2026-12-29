@@ -12,7 +12,7 @@ Angular 22, Angular Material, TypeScript 6.0, Node ≥ 26 (nur zum Bauen und Pr�
 Das Paket liegt nicht auf npm. Jede Version hängt als Datei am GitHub-Release; npm installiert sie ohne Zugangsdaten:
 
 ```sh
-npm install --save-exact https://github.com/ingogascher/angular-service-kit/releases/download/v0.7.2/angular-service-kit-0.7.2.tgz
+npm install --save-exact https://github.com/ingogascher/angular-service-kit/releases/download/v0.8.0/angular-service-kit-0.8.0.tgz
 ```
 
 Dazu gehören als Peer-Pakete `@angular/core`, `@angular/common`, `@angular/cdk`, `@angular/forms`, `@angular/material`,
@@ -95,12 +95,12 @@ erzeugen sein. In `src/styles.css`:
 | `angular-service-kit/session`                     | Anmeldestatus, Schutz der Seiten, `sessionInterceptor`: _Anmeldung_                                                                                                                                                                                                                                                                                                                                                                    |
 | `angular-service-kit/molecules`                   | `AppearanceSwitcher`, `<kit-appearance-switcher [labels]>`: Umschalter für die Darstellung; `RetryMessage`, `<kit-retry-message [labels] [busy] [tone] (retry)>`: Meldung mit „Erneut versuchen“, mit `tone="hint"` als neutraler Hinweis; `Notice`, `<kit-notice [text] [tone]>`: Meldung, angekündigt für Vorleseprogramme; `BusyButton`, `<kit-busy-button [text] [busy] (pressed)>`: gesperrt mit Fortschritt, solange etwas läuft |
 | `angular-service-kit/molecules/password-field`    | `PasswordField`, `<kit-password-field [field] [label] [labels] [autocomplete] [hint]>`, alles außer `hint` Pflicht: Feld für ein Passwort mit Anzeigen und Verdecken, auf Wunsch mit Hinweis darunter                                                                                                                                                                                                                                  |
-| `angular-service-kit/organisms`                   | `UserMenu`, `<kit-user-menu [labels]>`: Name, Inhalt der App, Abmelden; `SignOutButton`, `<kit-sign-out-button [labels]>`; `NavigationBar`, `<kit-navigation-bar [items] [labels]>`: Punkte mit nötiger Rolle, auf Wunsch in neuem Tab                                                                                                                                                                                                 |
+| `angular-service-kit/organisms`                   | `UserMenu`, `<kit-user-menu [labels]>`: Name, Inhalt der App, Abmelden; `SignOutButton`, `<kit-sign-out-button [labels]>`; `NavigationBar`, `<kit-navigation-bar [items] [labels]>`: _Navigation_; `LinkList`, `<kit-link-list [links] [labels] [current]>`: Links mit Symbol untereinander, auf Wunsch in neuem Tab, `current` hebt einen hervor                                                                                      |
 | `angular-service-kit/organisms/carousel`          | `Carousel`, `<kit-carousel [labels] [(page)]>`, mit `<kit-carousel-page>` je Seite: _Blättern_                                                                                                                                                                                                                                                                                                                                         |
 | `angular-service-kit/organisms/login-form`        | `LoginForm`, `<kit-login-form [labels]>`                                                                                                                                                                                                                                                                                                                                                                                               |
 | `angular-service-kit/organisms/snap-list`         | `SnapList`, `<kit-snap-list (shown) (moving)>`, mit `<kit-snap-item>` je Eintrag: _Einrastende Liste_                                                                                                                                                                                                                                                                                                                                  |
 | `angular-service-kit/organisms/new-password-form` | `NewPasswordForm`, `<kit-new-password-form [labels]>`; mit `newPasswordHint` in den `labels` steht die Passwortregel schon vor dem Absenden am Feld                                                                                                                                                                                                                                                                                    |
-| `angular-service-kit/templates`                   | `AppShell`, `<kit-app-shell>`: Kopfzeile mit den Plätzen `kitAppIcon`, `kitAppName`, `kitAppActions` und darunter `kitAppNavigation`, dann der übrige Inhalt; `StandalonePage`, `<kit-standalone-page>`: Seite ohne Kopfzeile mit dem Platz `kitPageIcon`                                                                                                                                                                              |
+| `angular-service-kit/templates`                   | `AppShell`, `<kit-app-shell [home]>`: Kopfzeile mit den Plätzen `kitAppIcon`, `kitAppName`, `kitAppActions`, dazu `kitAppNavigation` für die Navigation, dann der übrige Inhalt; `LinkPage`, `<kit-link-page [links] [labels]>`: Seite mit Überschrift und Links, etwa zu den Werkzeugen für den Betrieb; `StandalonePage`, `<kit-standalone-page>`: Seite ohne Kopfzeile mit dem Platz `kitPageIcon`                                  |
 | `angular-service-kit/testing`                     | `setDevice('light' \| 'dark')` und `shownAppearance()` für Tests mit Vitest im Browser (Playwright, Chromium); braucht `vitest` als Peer-Paket                                                                                                                                                                                                                                                                                         |
 
 Alle Texte kommen von der App, als Pflicht-Eingabe `labels`; die Typen (`LoginLabels`, …) nennen, welche.
@@ -109,6 +109,41 @@ Passwortfeld und Formulare haben eigene Einstiegspunkte, weil sie Angular Forms 
 (`loadComponent`), zählen sie nicht zum JavaScript beim Start.
 
 Die gespeicherte Auswahl wirkt, sobald `AppearanceStore` benutzt wird, etwa durch den Umschalter.
+
+### Navigation
+
+```html
+<kit-app-shell home="/">
+  <img kitAppIcon alt="" src="icon.svg" />
+  <span kitAppName>Name der App</span>
+  <kit-navigation-bar kitAppNavigation [items]="items" [labels]="navigationLabels" />
+  <router-outlet />
+</kit-app-shell>
+```
+
+```ts
+readonly items: NavigationItem[] = [
+  { text: 'Übersicht', address: '/', icon: 'M4 11 12 4l8 7v9H4z', alsoAt: ['/reports'] },
+  { text: 'Betrieb', address: '/operations', icon: 'M4 20V10M10 20V4M16 20v-8M22 20H2', role: 'admin' },
+];
+readonly navigationLabels: NavigationLabels = {
+  navigation: 'Hauptnavigation',
+  menu: 'Navigation öffnen',
+  newTab: 'öffnet in neuem Tab',
+};
+```
+
+- Ab 840 px Fensterbreite steht sie links neben der Seite. Darunter öffnet ein Menüknopf links in der Kopfzeile sie über der Seite; ein Punkt, ein Tipp
+  daneben, Escape und „Zurück“ schließen sie.
+- Hat die Person keinen Punkt oder gibt es keine `NavigationBar`, gibt es auch keinen Menüknopf.
+- Punkte mit `role` sehen nur Personen mit dieser Rolle, unten und abgetrennt.
+- `icon` ist das `d` eines SVG-Pfads in einem Feld von 24 mal 24, gezeichnet als Linie in der Farbe des Textes.
+- Hervorgehoben ist der Punkt, dessen Adresse gezeigt wird, auch darunter (`/orders/17` gehört zu `/orders`); bei `/` nur die Startseite selbst. `alsoAt`
+  nennt weitere Adressen, die samt allem darunter zu dem Punkt gehören.
+- `home` macht Icon und Name zum Link; das Bild bekommt dann `alt=""`, der Name benennt den Link.
+- Kopfzeile und Navigation bleiben beim Scrollen stehen. `base.css` und `styles.css` halten darum oben Platz frei, wenn ein Element den Fokus bekommt oder
+  ein Link im Browser zu einer Stelle springt. Der `ViewportScroller` von Angular beachtet das nicht: Dort setzt die App `setOffset`.
+- Der Rahmen braucht `provideRouter`.
 
 ### Einrastende Liste
 
@@ -124,7 +159,7 @@ Die gespeicherte Auswahl wirkt, sobald `AppearanceStore` benutzt wird, etwa durc
 ```
 
 - `kit-snap-item` steht als direktes Kind in der Liste, der eigene Baustein der App darin.
-- Jeder Eintrag füllt die Seite unter der Kopfzeile. Ist sein Inhalt höher, ist er es auch; dann geht es erst durch seinen Rest.
+- Jeder Eintrag füllt die Seite unter der Kopfzeile, neben der Navigation. Ist sein Inhalt höher, ist er es auch; dann geht es erst durch seinen Rest.
 - Ein Wisch führt höchstens einen Eintrag weiter. Pfeil hoch und runter wirken ohne vorherigen Klick, nicht aber in Eingabefeldern, Menüs und Dialogen.
 - `shown` nennt die Stelle des Eintrags in der Mitte, ab 0, beim Start und nach jedem Wechsel. Neue Einträge
   kommen am Ende dazu und lassen den gezeigten stehen; eine geänderte Reihenfolge davor meldet `shown` nicht.
@@ -214,8 +249,8 @@ export const routes: Routes = [
 
 ```ts
 readonly items: NavigationItem[] = [
-  { text: 'Übersicht', address: '/' },
-  { text: 'Betrieb', address: '/admin/', newTab: true, role: 'admin' },
+  { text: 'Übersicht', address: '/', icon: 'M4 11 12 4l8 7v9H4z' },
+  { text: 'Betrieb', address: '/admin/', icon: 'M4 20V10M10 20V4M16 20v-8M22 20H2', newTab: true, role: 'admin' },
 ];
 ```
 

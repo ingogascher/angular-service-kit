@@ -1,0 +1,33 @@
+<!-- Whoever uses the list says what it is; Material would make every one a navigation. -->
+<mat-nav-list role="presentation">
+  <ul>
+    @for (link of links(); track link.address) {
+    <li>
+      @if (link.newTab) {
+      <a
+        mat-list-item
+        target="_blank"
+        rel="noopener"
+        [href]="link.address"
+        [attr.aria-label]="link.text + ', ' + labels().newTab"
+      >
+        <svg matListItemIcon viewBox="0 0 24 24" aria-hidden="true">
+          <path [attr.d]="link.icon" />
+        </svg>
+        {{ link.text }}
+        <svg matListItemMeta class="new-tab" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 5H5v14h14v-4M13 5h6v6M19 5l-9 9" />
+        </svg>
+      </a>
+      } @else {
+      <a mat-list-item [routerLink]="link.address" [activated]="link === current()">
+        <svg matListItemIcon viewBox="0 0 24 24" aria-hidden="true">
+          <path [attr.d]="link.icon" />
+        </svg>
+        {{ link.text }}
+      </a>
+      }
+    </li>
+    }
+  </ul>
+</mat-nav-list>
