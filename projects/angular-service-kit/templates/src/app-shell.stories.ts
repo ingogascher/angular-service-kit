@@ -4,7 +4,7 @@ import {
   moduleMetadata,
   type StoryObj,
 } from '@storybook/angular-vite';
-import { AppearanceSwitcher } from 'angular-service-kit/molecules';
+import { AppearanceSwitcher } from 'angular-service-kit/molecules/appearance-switcher';
 import { NavigationBar, UserMenu } from 'angular-service-kit/organisms';
 import { SnapItem, SnapList } from 'angular-service-kit/organisms/snap-list';
 import { APPEARANCE, MENU, NAVIGATION } from '../../example/example-texts';

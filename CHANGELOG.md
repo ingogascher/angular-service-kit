@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.0 — 2026-12-29
+
+**Bruch:** Der Umschalter für die Darstellung hat einen eigenen Einstiegspunkt, damit eine App ihn nach dem Start laden kann, etwa mit `@defer`:
+
+| bisher                                                                       | jetzt                                               |
+| ---------------------------------------------------------------------------- | --------------------------------------------------- |
+| `AppearanceSwitcher`, `AppearanceLabels` aus `angular-service-kit/molecules` | `angular-service-kit/molecules/appearance-switcher` |
+
 ## 0.9.0 — 2026-12-29
 
 - `angular-service-kit/organisms/account-manager`: `AccountManager` — Konten auflisten, anlegen, ändern, sperren und löschen, mit Startpasswort zum

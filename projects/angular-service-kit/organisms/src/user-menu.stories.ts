@@ -4,7 +4,7 @@ import {
   moduleMetadata,
   type StoryObj,
 } from '@storybook/angular-vite';
-import { AppearanceSwitcher } from 'angular-service-kit/molecules';
+import { AppearanceSwitcher } from 'angular-service-kit/molecules/appearance-switcher';
 import { APPEARANCE, MENU } from '../../example/example-texts';
 import { storySession } from '../../example/story-session';
 import { UserMenu } from './user-menu';
