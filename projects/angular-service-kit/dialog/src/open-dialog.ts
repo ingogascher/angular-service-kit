@@ -3,12 +3,17 @@ import { DestroyRef, type Injector } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { DialogEntry } from 'angular-service-kit/dialog/dialog-entry';
 
+/** An element of the page or a button of Angular Material. */
+export interface Focusable {
+  focus(): void;
+}
+
 /** What a dialog gets from the component that opens it. */
 export interface DialogOrigin {
   /** Found in the dialog under `MAT_DIALOG_DATA`. */
   readonly data?: unknown;
   /** Gets the focus back; needed when what was pressed is gone by then, such as a point of a menu. */
-  readonly focusAfterwards?: HTMLElement;
+  readonly focusAfterwards?: Focusable;
 }
 
 /**
@@ -30,7 +35,7 @@ export function openDialog(
   const dialog = dialogs.open(content, {
     data,
     injector: opener,
-    restoreFocus: focusAfterwards ?? true,
+    restoreFocus: focusAfterwards === undefined,
   });
   const forget = life.onDestroy(() => {
     if (dialog.disableClose !== true) {
@@ -40,5 +45,6 @@ export function openDialog(
   dialog.afterClosed().subscribe(() => {
     forget();
     entry.remove();
+    focusAfterwards?.focus();
   });
 }

@@ -8,6 +8,7 @@ import {
   type OnInit,
   type Type,
 } from '@angular/core';
+import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { applicationConfig, moduleMetadata } from '@storybook/angular-vite';
 import { type Account, AccountsStore } from 'angular-service-kit/accounts';
 import { openDialog } from 'angular-service-kit/dialog';
@@ -29,12 +30,18 @@ export function storyAccounts(server = new ExampleServer()): ApplicationConfig {
     providers: [
       ...storySession().providers,
       provideHttpClient(withInterceptors([server.interceptor])),
+      // The check of the contrast would otherwise meet a dialog that is still half transparent.
+      { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
     ],
   };
 }
 
-/** Opens a dialog as soon as the entry is shown. */
-@Component({ selector: 'kit-story-dialog', template: '', providers: [AccountsStore] })
+/** Opens a dialog as soon as the entry is shown, above a page: without one the entry has no height and counts as hidden. */
+@Component({
+  selector: 'kit-story-dialog',
+  template: '<p>The page below the dialog</p>',
+  providers: [AccountsStore],
+})
 class StoryDialog implements OnInit {
   readonly content = input.required<Type<unknown>>();
   readonly data = input<unknown>();

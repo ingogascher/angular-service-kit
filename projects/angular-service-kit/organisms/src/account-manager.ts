@@ -1,13 +1,92 @@
-import { Component, input } from '@angular/core';
-import type { AccountRole } from 'angular-service-kit/accounts';
-import type { AccountManagerLabels } from './account-labels';
+import { Component, computed, inject, Injector, input, signal } from '@angular/core';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import {
+  type Account,
+  type AccountFailure,
+  type AccountRole,
+  AccountsStore,
+} from 'angular-service-kit/accounts';
+import { type Focusable, openDialog } from 'angular-service-kit/dialog';
+import { Notice, RetryMessage } from 'angular-service-kit/molecules';
+import {
+  type AccountDialogData,
+  type AccountManagerLabels,
+  textForFailure,
+} from './account-labels';
+import { type CreateAccountData, CreateAccountDialog } from './create-account-dialog';
+import { DeleteAccountDialog } from './delete-account-dialog';
+import { ResetPasswordDialog } from './reset-password-dialog';
 
 export type { AccountManagerLabels } from './account-labels';
 
-/** Lists the accounts of an app, creates new ones and changes them. */
-@Component({ selector: 'kit-account-manager', template: '' })
+/** Lists the accounts of an app, creates new ones and changes them. The server decides who may do that. */
+@Component({
+  selector: 'kit-account-manager',
+  imports: [
+    MatButton,
+    MatIconButton,
+    MatMenu,
+    MatMenuItem,
+    MatMenuTrigger,
+    MatProgressBar,
+    Notice,
+    RetryMessage,
+  ],
+  templateUrl: './account-manager.html',
+  styleUrls: ['../../molecules/src/line-icon.css', './account-manager.css'],
+  providers: [AccountsStore],
+})
 export class AccountManager {
   readonly labels = input.required<AccountManagerLabels>();
   /** The first one is chosen for a new account. */
   readonly roles = input.required<readonly AccountRole[]>();
+
+  protected readonly store = inject(AccountsStore);
+  private readonly injector = inject(Injector);
+  protected readonly roleTexts = computed(
+    () => new Map(this.roles().map(({ value, text }) => [value, text])),
+  );
+  /** What went wrong with the last change, shown at its account. */
+  protected readonly failure = signal<{ readonly id: string; readonly text: string } | undefined>(
+    undefined,
+  );
+
+  protected openForm(): void {
+    const data: CreateAccountData = { labels: this.labels(), roles: this.roles() };
+    openDialog(this.injector, CreateAccountDialog, { data });
+  }
+
+  protected changeRole(account: Account, { value }: AccountRole): Promise<void> {
+    return this.follow(account, this.store.changeRole(account, value));
+  }
+
+  protected toggleBlock(account: Account): Promise<void> {
+    return this.follow(
+      account,
+      account.active ? this.store.block(account) : this.store.unblock(account),
+    );
+  }
+
+  protected askToReset(account: Account, focusAfterwards: Focusable): void {
+    openDialog(this.injector, ResetPasswordDialog, { data: this.about(account), focusAfterwards });
+  }
+
+  protected askToDelete(account: Account, focusAfterwards: Focusable): void {
+    openDialog(this.injector, DeleteAccountDialog, { data: this.about(account), focusAfterwards });
+  }
+
+  private about(account: Account): AccountDialogData {
+    this.failure.set(undefined);
+    return { labels: this.labels(), account };
+  }
+
+  private async follow(account: Account, change: Promise<AccountFailure | undefined>) {
+    this.failure.set(undefined);
+    const failure = await change;
+    if (failure !== undefined) {
+      this.failure.set({ id: account.id, text: textForFailure(failure, this.labels()) });
+    }
+  }
 }

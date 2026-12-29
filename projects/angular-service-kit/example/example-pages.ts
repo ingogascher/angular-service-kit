@@ -53,6 +53,7 @@ export function openApp(
   items: readonly NavigationItem[] = [],
 ): void {
   TestBed.resetTestingModule();
+  sessionStorage.clear();
   TestBed.configureTestingModule({
     providers: [
       ...exampleProviders(server, items),

@@ -222,7 +222,13 @@ describe('Accounts', () => {
 
     it('015 TC-005: copied, exactly this one is in the clipboard', async () => {
       // given
-      await cdp().send('Browser.grantPermissions', { permissions: ['clipboardReadWrite'] });
+      const { targetInfo } = await cdp().send('Target.getTargetInfo');
+      await cdp().send('Browser.grantPermissions', {
+        permissions: ['clipboardReadWrite'],
+        ...(targetInfo.browserContextId !== undefined && {
+          browserContextId: targetInfo.browserContextId,
+        }),
+      });
 
       // when
       await copy.click();
