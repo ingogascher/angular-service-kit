@@ -1,6 +1,6 @@
 {
   "name": "angular-service-kit",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "description": "Anmeldung, Farbschema, App-Rahmen, Umschalter für die Darstellung und die Einstellungen des Gates für Angular-Apps",
   "license": "MIT",
   "repository": {
@@ -60,6 +60,7 @@
     "./organisms": "./organisms/src/public-api.ts",
     "./organisms/account-manager": "./organisms/src/account-manager.ts",
     "./organisms/carousel": "./organisms/src/carousel.ts",
+    "./organisms/link-items": "./organisms/src/link-items.ts",
     "./organisms/login-form": "./organisms/src/login-form.ts",
     "./organisms/new-password-form": "./organisms/src/new-password-form.ts",
     "./organisms/password-dialog": "./organisms/src/password-dialog.ts",

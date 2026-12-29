@@ -12,7 +12,7 @@ Angular 22, Angular Material, TypeScript 6.0, Node ≥ 26 (nur zum Bauen und Pr�
 Das Paket liegt nicht auf npm. Jede Version hängt als Datei am GitHub-Release; npm installiert sie ohne Zugangsdaten:
 
 ```sh
-npm install --save-exact https://github.com/ingogascher/angular-service-kit/releases/download/v0.10.1/angular-service-kit-0.10.1.tgz
+npm install --save-exact https://github.com/ingogascher/angular-service-kit/releases/download/v0.10.2/angular-service-kit-0.10.2.tgz
 ```
 
 Dazu gehören als Peer-Pakete `@angular/core`, `@angular/common`, `@angular/cdk`, `@angular/forms`, `@angular/material`,
@@ -149,6 +149,7 @@ readonly navigationLabels: NavigationLabels = {
 - `home` macht Icon und Name zum Link; das Bild bekommt dann `alt=""`, der Name benennt den Link.
 - Kopfzeile und Navigation bleiben beim Scrollen stehen. `base.css` und `styles.css` halten darum oben Platz frei, wenn ein Element den Fokus bekommt oder
   ein Link im Browser zu einer Stelle springt. Der `ViewportScroller` von Angular beachtet das nicht: Dort setzt die App `setOffset`.
+- Die Links kommen gleich nach dem Start der App, damit sie dessen JavaScript nicht vergrößern. Ihr Platz ist von Anfang an frei.
 - Der Rahmen braucht `provideRouter`.
 
 ### Einrastende Liste

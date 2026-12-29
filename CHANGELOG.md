@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.2 — 2026-12-29
+
+- `NavigationBar` und `LinkList` laden ihre Links gleich nach dem Start der App nach. Die Listen von Angular Material und `@angular/forms` liegen damit
+  nicht mehr im anfänglichen JavaScript. Ein Test, der die Links liest, wartet auf sie.
+
 ## 0.10.1 — 2026-12-29
 
 - `AccountManager`: Ein Doppelklick auf „Zurücksetzen“ setzt nur noch ein Startpasswort, und genau das wird angezeigt.

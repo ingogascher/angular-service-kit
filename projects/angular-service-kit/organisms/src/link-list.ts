@@ -1,30 +1,18 @@
 import { Component, input } from '@angular/core';
-import { MatListItem, MatListItemIcon, MatListItemMeta, MatNavList } from '@angular/material/list';
-import { RouterLink } from '@angular/router';
+import {
+  type AppLink,
+  LinkItems,
+  type LinkListLabels,
+} from 'angular-service-kit/organisms/link-items';
 
-/** A link with an icon. */
-export interface AppLink {
-  readonly text: string;
-  /** A page of the app, or with `newTab` any address. */
-  readonly address: string;
-  /** A line drawing in a field of 24 by 24: the `d` of an SVG path. */
-  readonly icon: string;
-  /** Leaves the app and opens in a new tab. */
-  readonly newTab?: boolean;
-}
+export type { AppLink, LinkListLabels };
 
-/** The texts of the list in the language of the app. */
-export interface LinkListLabels {
-  /** Follows the text of a link that opens in a new tab, read by screen readers. */
-  readonly newTab: string;
-}
-
-/** Links of the app, one below the other. */
+/** Links of the app, one below the other. They come right after the start of the app, not with it. */
 @Component({
   selector: 'kit-link-list',
-  imports: [MatListItem, MatListItemIcon, MatListItemMeta, MatNavList, RouterLink],
+  imports: [LinkItems],
   templateUrl: './link-list.html',
-  styleUrls: ['../../molecules/src/line-icon.css', './link-list.css'],
+  styleUrl: './link-list.css',
 })
 export class LinkList {
   readonly links = input.required<readonly AppLink[]>();

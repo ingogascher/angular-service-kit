@@ -47,7 +47,7 @@ describe('Navigation', () => {
 
     // then
     await expect.element(startPage).toBeVisible();
-    expect(links()).toEqual(expected);
+    await expect.poll(links).toEqual(expected);
     expect(navigation.elements()).toHaveLength(expected.length > 0 ? 1 : 0);
   });
 });
