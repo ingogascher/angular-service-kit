@@ -1,3 +1,5 @@
+import { fieldsOf } from 'angular-service-kit/session';
+
 /** An account of the app, as the server names it. */
 export interface Account {
   readonly id: string;
@@ -14,11 +16,6 @@ export interface AccountRole {
   readonly text: string;
   /** Gives the role to an account: a point of its menu. */
   readonly assign: string;
-}
-
-/** The fields of an object in an answer, whatever they are. */
-function fieldsOf(content: unknown): Partial<Record<string, unknown>> {
-  return typeof content === 'object' && content !== null ? { ...content } : {};
 }
 
 /** The account in an answer of the server; an error when a field is missing or has another type. */

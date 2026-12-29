@@ -1,4 +1,4 @@
-import { Component, computed, inject, Injector, input, signal } from '@angular/core';
+import { Component, computed, inject, Injector, input, signal, viewChild } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatProgressBar } from '@angular/material/progress-bar';
@@ -45,6 +45,7 @@ export class AccountManager {
 
   protected readonly store = inject(AccountsStore);
   private readonly injector = inject(Injector);
+  private readonly create = viewChild<MatButton>('create');
   protected readonly roleTexts = computed(
     () => new Map(this.roles().map(({ value, text }) => [value, text])),
   );
@@ -73,7 +74,13 @@ export class AccountManager {
     openDialog(this.injector, ResetPasswordDialog, { data: this.about(account), focusAfterwards });
   }
 
-  protected askToDelete(account: Account, focusAfterwards: Focusable): void {
+  protected askToDelete(account: Account, menu: Focusable): void {
+    const focusAfterwards = {
+      focus: () => {
+        const isListed = this.store.accounts()?.some(({ id }) => id === account.id) === true;
+        (isListed ? menu : this.create())?.focus();
+      },
+    };
     openDialog(this.injector, DeleteAccountDialog, { data: this.about(account), focusAfterwards });
   }
 

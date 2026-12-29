@@ -1,4 +1,4 @@
-import { afterNextRender, Component, inject, input, signal } from '@angular/core';
+import { afterNextRender, Component, ElementRef, inject, input, signal } from '@angular/core';
 import { form, FormRoot, pattern, required } from '@angular/forms/signals';
 import { BusyButton, Notice } from 'angular-service-kit/molecules';
 import { NameField } from 'angular-service-kit/molecules/name-field';
@@ -31,6 +31,7 @@ export class LoginForm {
   readonly labels = input.required<LoginLabels>();
 
   protected readonly session = inject(SessionStore);
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly credentials = signal({ name: '', password: '' });
   protected readonly failure = new FormFailure(this.labels);
 
@@ -48,10 +49,15 @@ export class LoginForm {
   constructor() {
     afterNextRender(() => {
       // The page the person was working on is gone, and the focus with it.
-      if (this.session.ended()) {
+      if (this.session.ended() && !this.isCovered()) {
         this.fields.name().focusBoundControl();
       }
     });
+  }
+
+  /** By a dialog that outlives the page, such as one with a start password. */
+  private isCovered(): boolean {
+    return this.element.nativeElement.closest('[aria-hidden="true"]') !== null;
   }
 
   private async signIn(): Promise<undefined> {

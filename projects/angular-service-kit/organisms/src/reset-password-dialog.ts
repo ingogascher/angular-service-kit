@@ -23,7 +23,8 @@ export class ResetPasswordDialog {
 
   protected async reset(): Promise<void> {
     const password = createStartPassword();
-    this.failure.set(undefined);
+    // Empty, the message keeps its place, and the same one is read again.
+    this.failure.update((text) => text && '');
     this.busy.set(true);
     const failure = await this.accounts.resetPassword(this.data.account, password);
     this.busy.set(false);

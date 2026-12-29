@@ -93,7 +93,7 @@ erzeugen sein. In `src/styles.css`:
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `angular-service-kit/theme`                       | `AppearanceStore`: `appearance()` ist `'light'` oder `'dark'`, wie die Seite gerade aussieht; `choice()` die Auswahl (`'light'`, `'dark'`, `'device'`); `choose(…)` wählt und merkt sich die Auswahl auf dem Gerät                                                                                                                                                                                                                                |
 | `angular-service-kit/session`                     | Anmeldestatus, Schutz der Seiten, `sessionInterceptor`: _Anmeldung_                                                                                                                                                                                                                                                                                                                                                                               |
-| `angular-service-kit/accounts`                    | `AccountsStore`, `createStartPassword()`: _Konten verwalten_                                                                                                                                                                                                                                                                                                                                                                                      |
+| `angular-service-kit/accounts`                    | `AccountRole`, die Rollen für `AccountManager`: _Konten verwalten_                                                                                                                                                                                                                                                                                                                                                                                |
 | `angular-service-kit/dialog`                      | `openDialog(…)`: _Dialoge_                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `angular-service-kit/molecules`                   | `AppearanceSwitcher`, `<kit-appearance-switcher [labels]>`: Umschalter für die Darstellung; `RetryMessage`, `<kit-retry-message [labels] [busy] [tone] (retry)>`: Meldung mit „Erneut versuchen“, mit `tone="hint"` als neutraler Hinweis; `Notice`, `<kit-notice [text] [tone]>`: Meldung, angekündigt für Vorleseprogramme; `BusyButton`, `<kit-busy-button [text] [busy] [disabled] (pressed)>`: gesperrt mit Fortschritt, solange etwas läuft |
 | `angular-service-kit/molecules/password-field`    | `PasswordField`, `<kit-password-field [field] [label] [labels] [autocomplete] [hint]>`, alles außer `hint` Pflicht: Feld für ein Passwort mit Anzeigen und Verdecken, auf Wunsch mit Hinweis darunter                                                                                                                                                                                                                                             |
@@ -196,7 +196,8 @@ readonly navigationLabels: NavigationLabels = {
 `openDialog(injector, Baustein, { data, focusAfterwards })` öffnet einen Dialog von Angular Material, den auch „Zurück“ von Browser oder
 Betriebssystem schließt, ohne die Seite zu verlassen. Er schließt sich mit dem Baustein, der ihn öffnet, und findet dessen Dienste. `focusAfterwards`
 nennt, was danach den Fokus bekommt, wenn der gedrückte Knopf dann nicht mehr da ist, etwa ein Menüpunkt. Der Rahmen der App ist `AppShell`; er räumt
-beim Start auf, was ein offener Dialog im Verlauf hinterlassen hat.
+beim Start auf, was ein offener Dialog im Verlauf hinterlassen hat. Mit `withInMemoryScrolling` und `scrollPositionRestoration` springt die Seite beim
+Schließen nach oben; die App verzichtet darauf.
 
 Das eigene Passwort im Benutzermenü ändern:
 
@@ -212,7 +213,10 @@ protected async changePassword(): Promise<void> {
     import('angular-service-kit/dialog'),
     import('angular-service-kit/organisms/password-dialog'),
   ]);
-  openDialog(this.injector, PasswordDialog, { data: PASSWORD_LABELS });
+  // Erst muss das Menü weg sein: Es gibt den Fokus an seinen Knopf zurück.
+  afterNextRender(() => openDialog(this.injector, PasswordDialog, { data: PASSWORD_LABELS }), {
+    injector: this.injector,
+  });
 }
 ```
 
@@ -234,7 +238,7 @@ readonly roles: AccountRole[] = [
 
 - Liste der Konten nach Namen, je Konto ein Menü: Rolle ändern, sperren, entsperren, Passwort zurücksetzen, löschen. Die erste Rolle ist beim Anlegen
   vorgewählt.
-- Gebaut für die Wege unter `/auth/users` aus dem Dienst `auth` von `go-service-kit`; wer sie benutzen darf, entscheidet der Server. Die Seite
+- Gebaut für die Wege unter `/auth/users` aus dem Dienst `auth` von `go-service-kit`, zum Löschen `DELETE /auth/users/{id}`; wer sie benutzen darf, entscheidet der Server. Die Seite
   schützt die App mit einem eigenen Guard, damit andere sie nicht sehen.
 - Das Startpasswort erzeugt der Browser: 16 zufällige Zeichen ohne leicht verwechselbare. Es steht nur in dem Dialog; geschlossen ist es weg.
 

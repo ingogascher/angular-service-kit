@@ -76,15 +76,18 @@ export class CreateAccountDialog {
     const { role, ...entered } = this.wanted();
     const name = entered.name.trim();
     const password = createStartPassword();
-    this.failure.set(undefined);
+    // Empty, the message keeps its place, and the same one is read again.
+    this.failure.update((text) => text && '');
     const failure = await this.accounts.create({ name, role, password });
     switch (failure) {
       case undefined:
         this.created.set({ name, password });
         return undefined;
       case 'name_taken':
+        this.failure.set(undefined);
         return hintAt(fields.name, this.texts.nameTaken);
       case 'invalid_name':
+        this.failure.set(undefined);
         return hintAt(fields.name, this.texts.nameInvalid);
       case 'last_admin':
       case 'failed':

@@ -8,6 +8,7 @@ import {
   MatDialogRef,
   MatDialogTitle,
 } from '@angular/material/dialog';
+import { keepOpen } from 'angular-service-kit/dialog';
 import { Notice } from 'angular-service-kit/molecules';
 import type { StartPasswordLabels } from './account-labels';
 
@@ -32,7 +33,7 @@ export class StartPassword {
   private readonly copy = viewChild.required<MatButton>('copy');
 
   constructor() {
-    inject(MatDialogRef).disableClose = true;
+    keepOpen(inject(MatDialogRef));
     // The button that led here is gone, and the focus with it.
     afterNextRender(() => {
       this.copy().focus();

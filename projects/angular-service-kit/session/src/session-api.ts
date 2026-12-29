@@ -7,6 +7,7 @@ import {
 } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { fieldsOf } from './fields';
 import { parsePerson, type Person } from './person';
 
 const TIMEOUT_MS = 10_000;
@@ -39,10 +40,7 @@ export const OWN_REQUEST = new HttpContextToken(() => false);
 
 /** The code in the answer to a request that failed, nothing when it is missing. */
 export function textOf(content: unknown, field: 'error' | 'reason'): string | undefined {
-  if (typeof content !== 'object' || content === null) {
-    return undefined;
-  }
-  const { [field]: text }: Partial<Record<string, unknown>> = { ...content };
+  const { [field]: text } = fieldsOf(content);
   return typeof text === 'string' ? text : undefined;
 }
 

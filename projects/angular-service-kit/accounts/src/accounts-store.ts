@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/http';
 import { computed, inject, linkedSignal, Service } from '@angular/core';
-import { textOf } from 'angular-service-kit/session';
-import { firstValueFrom, map, type Observable } from 'rxjs';
+import { fieldsOf } from 'angular-service-kit/session';
+import { catchError, firstValueFrom, map, type Observable, of, throwError } from 'rxjs';
 import { type Account, parseAccount, parseAccounts } from './account';
 
 const TIMEOUT_MS = 10_000;
@@ -19,11 +19,9 @@ export interface NewAccount {
 }
 
 function failureOf(error: unknown): AccountFailure {
-  const content: unknown = error instanceof HttpErrorResponse ? error.error : undefined;
+  const answer = fieldsOf(error instanceof HttpErrorResponse ? error.error : undefined);
   return (
-    REASONS.find(
-      (known) => known === textOf(content, 'reason') || known === textOf(content, 'error'),
-    ) ?? 'failed'
+    REASONS.find((known) => known === answer['reason'] || known === answer['error']) ?? 'failed'
   );
 }
 
@@ -79,7 +77,15 @@ export class AccountsStore {
   }
 
   delete({ id }: Account): Promise<AccountFailure | undefined> {
-    return this.follow(this.http.delete(addressOf(id), { timeout: TIMEOUT_MS }), () => {
+    const deletion = this.http.delete(addressOf(id), { timeout: TIMEOUT_MS }).pipe(
+      // Deleted before, by another admin or by an attempt whose answer got lost.
+      catchError((error: unknown) =>
+        error instanceof HttpErrorResponse && error.status === 404
+          ? of(null)
+          : throwError(() => error),
+      ),
+    );
+    return this.follow(deletion, () => {
       this.edit((accounts) => accounts.filter((other) => other.id !== id));
     });
   }

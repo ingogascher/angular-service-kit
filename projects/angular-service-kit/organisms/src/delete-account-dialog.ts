@@ -32,7 +32,8 @@ export class DeleteAccountDialog {
   });
 
   private async delete(): Promise<undefined> {
-    this.failure.set(undefined);
+    // Empty, the message keeps its place, and the same one is read again.
+    this.failure.update((text) => text && '');
     const failure = await this.accounts.delete(this.data.account);
     if (failure === undefined) {
       this.dialog.close();

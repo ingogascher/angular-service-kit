@@ -1,5 +1,5 @@
 @if (store.accounts(); as accounts) {
-<button matButton="filled" type="button" (click)="openForm()">{{ labels().create }}</button>
+<button #create matButton="filled" type="button" (click)="openForm()">{{ labels().create }}</button>
 <ul>
   @for (account of accounts; track account.id) {
   <li>

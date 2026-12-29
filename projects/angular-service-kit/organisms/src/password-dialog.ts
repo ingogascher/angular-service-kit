@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, viewChild } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import {
   MAT_DIALOG_DATA,
@@ -12,6 +12,7 @@ import {
   NewPasswordForm,
   type NewPasswordLabels,
 } from 'angular-service-kit/organisms/new-password-form';
+import { keepOpenWhile } from './keep-open';
 
 /** How long the message stays; it asks for nothing. */
 const MESSAGE_MS = 5000;
@@ -31,8 +32,10 @@ export interface PasswordDialogLabels extends NewPasswordLabels {
   template: `
     <h2 mat-dialog-title>{{ labels.title }}</h2>
     <mat-dialog-content>
-      <kit-new-password-form [labels]="labels" (changed)="finish()">
-        <button matButton type="button" mat-dialog-close>{{ labels.cancel }}</button>
+      <kit-new-password-form #form [labels]="labels" (changed)="finish()">
+        <button matButton type="button" mat-dialog-close [disabled]="form.busy()">
+          {{ labels.cancel }}
+        </button>
       </kit-new-password-form>
     </mat-dialog-content>
   `,
@@ -42,6 +45,11 @@ export class PasswordDialog {
   protected readonly labels = inject<PasswordDialogLabels>(MAT_DIALOG_DATA);
   private readonly dialog = inject(MatDialogRef);
   private readonly messages = inject(MatSnackBar);
+  private readonly passwords = viewChild.required(NewPasswordForm);
+
+  constructor() {
+    keepOpenWhile(() => this.passwords().busy());
+  }
 
   protected finish(): void {
     this.dialog.close();

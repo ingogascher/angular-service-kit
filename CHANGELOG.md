@@ -3,7 +3,7 @@
 ## 0.9.0 — 2026-12-29
 
 - `angular-service-kit/organisms/account-manager`: `AccountManager` — Konten auflisten, anlegen, ändern, sperren und löschen, mit Startpasswort zum
-  Weitergeben. Den Zugriff darunter gibt es auch einzeln: `AccountsStore` und `createStartPassword()` in `angular-service-kit/accounts`.
+  Weitergeben.
 - `angular-service-kit/organisms/password-dialog`: `PasswordDialog` — das eigene Passwort von jeder Seite aus ändern.
 - `angular-service-kit/dialog`: `openDialog` — „Zurück“ schließt nur den Dialog. `AppShell` räumt beim Start auf, was davon im Verlauf übrig ist.
 - `SessionStore.changePassword` führt nur noch nach einem Startpasswort zur Startseite, sonst bleibt die Seite.

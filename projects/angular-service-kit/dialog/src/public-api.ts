@@ -1,1 +1,1 @@
-export { type DialogOrigin, type Focusable, openDialog } from './open-dialog';
+export { type DialogOrigin, type Focusable, keepOpen, openDialog } from './open-dialog';

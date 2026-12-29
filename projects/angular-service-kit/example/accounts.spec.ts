@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { cdp, page } from 'vitest/browser';
+import { cdp, page, userEvent } from 'vitest/browser';
 import { alert, button, login, openApp, returnToApp } from './example-pages';
 import {
   CARLA,
@@ -36,7 +36,7 @@ const deletionOf = ({ user_id }: ExampleAccount) => `DELETE /auth/users/${user_i
 const rows = page
   .getByRole('main', { includeHidden: true })
   .getByRole('listitem', { includeHidden: true });
-/** What the list says about each account, without the messages. */
+/** What the list says about each account, with the message at an account whose change failed. */
 const shownAccounts = () =>
   rows
     .elements()
@@ -291,6 +291,25 @@ describe('Accounts', () => {
       expect(count(changeOf(BERND, 'password'))).toBe(0);
     });
 
+    it('015 TC-006: reset under way, Escape and cancelling do not hide the new password', async () => {
+      // given
+      server.answers.set(changeOf(BERND, 'password'), {
+        status: 200,
+        after: new Promise(() => undefined),
+      });
+      await openQuestion(BERND);
+      await button(resetDialog.reset).click();
+      await expect.element(cancel).toBeDisabled();
+
+      // when
+      // eslint-disable-next-line @angular-eslint/no-experimental -- userEvent belongs to Vitest, not to Angular
+      await userEvent.keyboard('{Escape}');
+
+      // then
+      await expect.element(dialog.getByText(resetDialog.question)).toBeVisible();
+      expect(count(changeOf(BERND, 'password'))).toBe(1);
+    });
+
     it('015 TC-006: the own password reset, the new one stays although the session is over', async () => {
       // given
       await openQuestion(OWN);
@@ -341,6 +360,7 @@ describe('Accounts', () => {
       // then
       await expect.element(dialog).not.toBeInTheDocument();
       expect(shownAccounts()).toEqual([`carla ${ADMIN}`]);
+      await expect.element(button(ACCOUNTS.create)).toHaveFocus();
     });
 
     it('015 TC-007: the name differs in one letter, locked and nothing is sent', async () => {

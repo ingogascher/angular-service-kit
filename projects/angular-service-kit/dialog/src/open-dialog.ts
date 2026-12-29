@@ -1,6 +1,6 @@
 import type { ComponentType } from '@angular/cdk/overlay';
 import { DestroyRef, type Injector } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, type MatDialogRef } from '@angular/material/dialog';
 import { DialogEntry } from 'angular-service-kit/dialog/dialog-entry';
 
 /** An element of the page or a button of Angular Material. */
@@ -16,9 +16,17 @@ export interface DialogOrigin {
   readonly focusAfterwards?: Focusable;
 }
 
+const kept = new WeakSet<MatDialogRef<unknown>>();
+
+/** From now on only the dialog itself and going back close it, not even the end of the component that opened it. */
+export function keepOpen(dialog: MatDialogRef<unknown>): void {
+  dialog.disableClose = true;
+  kept.add(dialog);
+}
+
 /**
  * Opens a dialog that going back closes. It finds the services of the component that opens it, and closes together with
- * that one, unless it has `disableClose`. Nothing happens while another dialog is open.
+ * that one, unless it was kept with `keepOpen`. Nothing happens while another dialog is open.
  */
 export function openDialog(
   opener: Injector,
@@ -38,7 +46,7 @@ export function openDialog(
     restoreFocus: focusAfterwards === undefined,
   });
   const forget = life.onDestroy(() => {
-    if (dialog.disableClose !== true) {
+    if (!kept.has(dialog)) {
       dialog.close();
     }
   });

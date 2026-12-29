@@ -15,7 +15,7 @@ export class DialogEntry {
       return;
     }
     this.location.go(this.location.path(true), '', { [DIALOG]: true });
-    this.window?.sessionStorage.setItem(DIALOG, this.key());
+    this.window?.sessionStorage.setItem(DIALOG, this.place());
   }
 
   /** After the dialog was closed, by going back or in another way. */
@@ -25,10 +25,13 @@ export class DialogEntry {
     }
   }
 
-  /** Takes away the entry where the page starts in its place: loaded anew, or after the login at the end of a session. */
+  /**
+   * Takes away the entry where the page below the dialog starts in its place: loaded anew, or after the login at the end of
+   * a session. Another page there, such as the start page, stays.
+   */
   tidyUp(): void {
     const left = this.window?.sessionStorage.getItem(DIALOG);
-    if (this.isCurrent() || (left !== '' && left === this.key())) {
+    if (this.isCurrent() || (this.key() !== '' && left === this.place())) {
       this.location.back();
     }
     this.window?.sessionStorage.removeItem(DIALOG);
@@ -37,6 +40,11 @@ export class DialogEntry {
   private isCurrent(): boolean {
     const state: unknown = this.location.getState();
     return typeof state === 'object' && state !== null && DIALOG in state;
+  }
+
+  /** The place in the history and what is shown there. */
+  private place(): string {
+    return `${this.key()} ${this.location.path(true)}`;
   }
 
   /** Names the place in the history, also after another page has replaced what is there. Older browsers do not know it. */

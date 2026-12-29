@@ -1,3 +1,5 @@
+import { fieldsOf } from './fields';
+
 /** The person who is signed in, as the server names them. */
 export interface Person {
   readonly id: string;
@@ -9,12 +11,7 @@ export interface Person {
 
 /** The person in an answer of the server; nothing when a field is missing or has another type. */
 export function parsePerson(content: unknown): Person | undefined {
-  if (typeof content !== 'object' || content === null) {
-    return undefined;
-  }
-  const { user_id, name, role, must_change_password }: Partial<Record<string, unknown>> = {
-    ...content,
-  };
+  const { user_id, name, role, must_change_password } = fieldsOf(content);
   if (
     typeof user_id !== 'string' ||
     typeof name !== 'string' ||
