@@ -18,11 +18,20 @@ export class DialogEntry {
     this.window?.sessionStorage.setItem(DIALOG, this.place());
   }
 
-  /** After the dialog was closed, by going back or in another way. */
-  remove(): void {
-    if (this.isCurrent()) {
-      this.location.back();
+  /**
+   * After the dialog was closed, by going back or in another way. Then `afterwards`, when the browser has put the page back
+   * to where it was scrolled: a focus set before would be scrolled out of sight.
+   */
+  remove(afterwards: () => void): void {
+    if (!this.isCurrent()) {
+      afterwards();
+      return;
     }
+    const arrival = this.location.subscribe(() => {
+      arrival.unsubscribe();
+      requestAnimationFrame(afterwards);
+    });
+    this.location.back();
   }
 
   /**

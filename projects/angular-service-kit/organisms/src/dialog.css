@@ -2,6 +2,7 @@
 [mat-dialog-title],
 mat-dialog-content {
   overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 /* The label of the first field lies half above it. */

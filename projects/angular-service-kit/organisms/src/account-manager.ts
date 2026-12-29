@@ -1,3 +1,4 @@
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Component, computed, inject, Injector, input, signal, viewChild } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
@@ -45,10 +46,13 @@ export class AccountManager {
 
   protected readonly store = inject(AccountsStore);
   private readonly injector = inject(Injector);
+  private readonly announcer = inject(LiveAnnouncer);
   private readonly create = viewChild<MatButton>('create');
   protected readonly roleTexts = computed(
     () => new Map(this.roles().map(({ value, text }) => [value, text])),
   );
+  /** A change is under way; until it is done, no other one starts. */
+  protected readonly changing = signal(false);
   /** What went wrong with the last change, shown at its account. */
   protected readonly failure = signal<{ readonly id: string; readonly text: string } | undefined>(
     undefined,
@@ -91,9 +95,23 @@ export class AccountManager {
 
   private async follow(account: Account, change: Promise<AccountFailure | undefined>) {
     this.failure.set(undefined);
+    this.changing.set(true);
     const failure = await change;
-    if (failure !== undefined) {
+    this.changing.set(false);
+    if (failure === undefined) {
+      await this.announce(account.id);
+    } else {
       this.failure.set({ id: account.id, text: textForFailure(failure, this.labels()) });
+    }
+  }
+
+  /** The change shows only in the row, away from the focus: screen readers read what the row says now. */
+  private async announce(changed: string): Promise<void> {
+    const account = this.store.accounts()?.find(({ id }) => id === changed);
+    if (account !== undefined) {
+      const role = this.roleTexts().get(account.role) ?? account.role;
+      const state = account.active ? [role] : [role, this.labels().blocked];
+      await this.announcer.announce([account.name, ...state].join(', '));
     }
   }
 }

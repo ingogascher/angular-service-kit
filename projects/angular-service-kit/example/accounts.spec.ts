@@ -265,6 +265,37 @@ describe('Accounts', () => {
       await expect.poll(shownAccounts).toEqual([then, `carla ${ADMIN}`]);
     });
 
+    it('015 TC-006: blocking under way, the menu is locked', async () => {
+      // given
+      server.answers.set(changeOf(BERND, 'deactivate'), {
+        status: 200,
+        after: new Promise(() => undefined),
+      });
+      await openAccounts(OWN, BERND);
+      await choose(BERND, ACCOUNTS.block);
+
+      // when
+      await menuOf(BERND).click({ force: true });
+
+      // then
+      await expect.element(menuOf(BERND)).toBeDisabled();
+      await expect.element(action(ACCOUNTS.block)).not.toBeInTheDocument();
+      expect(count(changeOf(BERND, 'deactivate'))).toBe(1);
+    });
+
+    it('015 TC-006: blocked, screen readers read what the account is now', async () => {
+      // given
+      await openAccounts(OWN, BERND);
+
+      // when
+      await choose(BERND, ACCOUNTS.block);
+
+      // then
+      await expect
+        .element(page.getByText(`bernd, ${PERSON}, ${ACCOUNTS.blocked}`, { exact: true }))
+        .toBeInTheDocument();
+    });
+
     it('015 TC-006: reset and confirmed, the new start password is shown', async () => {
       // given
       await openQuestion(BERND);

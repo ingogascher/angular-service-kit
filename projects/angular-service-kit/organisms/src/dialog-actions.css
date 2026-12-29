@@ -1,0 +1,4 @@
+/* Material sets buttons apart only when they are direct neighbours. */
+mat-dialog-actions {
+  gap: 0.5rem;
+}

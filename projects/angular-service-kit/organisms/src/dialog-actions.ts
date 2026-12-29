@@ -20,6 +20,7 @@ import { keepOpenWhile } from './keep-open';
       />
     </mat-dialog-actions>
   `,
+  styleUrl: './dialog-actions.css',
 })
 export class DialogActions {
   readonly cancel = input.required<string>();

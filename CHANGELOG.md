@@ -3,6 +3,8 @@
 ## 0.10.1 — 2026-12-29
 
 - `AccountManager`: Ein Doppelklick auf „Zurücksetzen“ setzt nur noch ein Startpasswort, und genau das wird angezeigt.
+- `AccountManager`: Solange eine Änderung läuft, sind die Menüs gesperrt; danach lesen Bildschirmleser den neuen Stand der Zeile.
+- Dialoge: Nach dem Löschen bleibt der Fokus im Bild, die Knöpfe haben Abstand, lange Wörter werden getrennt.
 
 ## 0.10.0 — 2026-12-29
 

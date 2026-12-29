@@ -16,6 +16,8 @@
       #more
       matIconButton
       type="button"
+      disabledInteractive
+      [disabled]="changing()"
       [matMenuTriggerFor]="menu"
       [attr.aria-label]="labels().menu(account.name)"
       [title]="labels().menu(account.name)"

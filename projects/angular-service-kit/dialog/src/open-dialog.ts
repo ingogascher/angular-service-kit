@@ -52,7 +52,8 @@ export function openDialog(
   });
   dialog.afterClosed().subscribe(() => {
     forget();
-    entry.remove();
-    focusAfterwards?.focus();
+    entry.remove(() => {
+      focusAfterwards?.focus();
+    });
   });
 }
