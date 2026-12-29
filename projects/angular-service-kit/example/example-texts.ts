@@ -1,4 +1,5 @@
 // The texts of the example app and of the catalogue.
+import type { NavigationItem, NavigationLabels } from 'angular-service-kit/organisms';
 import type { LoginLabels } from 'angular-service-kit/organisms/login-form';
 import type { NewPasswordLabels } from 'angular-service-kit/organisms/new-password-form';
 
@@ -51,11 +52,31 @@ export const APPEARANCE = {
   device: 'Like the device',
 };
 
-export const NAVIGATION = {
+export const OVERVIEW: NavigationItem = {
+  text: 'Overview',
+  address: '/',
+  icon: 'M4 11 12 4l8 7v9H4z',
+};
+export const OPERATIONS: NavigationItem = {
+  text: 'Operations',
+  address: '/operations/',
+  icon: 'M4 20V10M10 20V4M16 20v-8M22 20H2',
+  newTab: true,
+  role: 'admin',
+};
+
+export const NAVIGATION: {
+  readonly items: readonly NavigationItem[];
+  readonly labels: NavigationLabels;
+} = {
   items: [
-    { text: 'Overview', address: '/' },
-    { text: 'Settings', address: '/settings' },
-    { text: 'Operations', address: '/operations/', newTab: true, role: 'admin' },
+    OVERVIEW,
+    {
+      text: 'Settings',
+      address: '/settings',
+      icon: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',
+    },
+    OPERATIONS,
   ],
-  labels: { navigation: 'Main', newTab: 'opens in a new tab' },
+  labels: { navigation: 'Main', menu: 'Open navigation', newTab: 'opens in a new tab' },
 };

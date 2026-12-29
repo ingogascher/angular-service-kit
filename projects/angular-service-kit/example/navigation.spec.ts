@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { page } from 'vitest/browser';
 import { navigation, openApp, startPage } from './example-pages';
 import { CARLA, ExampleServer } from './example-server';
-import { NAVIGATION } from './example-texts';
-
-const FOR_ALL = { text: 'Overview', address: '/' };
-const FOR_ADMINS = { text: 'Operations', address: '/operations/', newTab: true, role: 'admin' };
+import { NAVIGATION, OPERATIONS as FOR_ADMINS, OVERVIEW as FOR_ALL } from './example-texts';
 
 describe('Navigation', () => {
   const links = () =>
@@ -40,6 +38,7 @@ describe('Navigation', () => {
     },
   ])('002 TC-037: $name', async ({ role, items, expected }) => {
     // given
+    await page.viewport(1024, 768);
     const server = new ExampleServer();
     server.signedIn = { ...CARLA, role };
 

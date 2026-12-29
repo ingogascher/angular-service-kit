@@ -2,17 +2,22 @@ import { Component, input, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { NavigationBar } from 'angular-service-kit/organisms';
 import { SnapItem, SnapList } from 'angular-service-kit/organisms/snap-list';
 import { AppShell } from 'angular-service-kit/templates';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { cdp, page } from 'vitest/browser';
 import { press } from './device-keys';
+import { NAVIGATION } from './example-texts';
+import { storySession } from './story-session';
 
 /** Something in an entry, higher or lower than the page. */
 interface Entry {
   readonly name: string;
   /** The height of its content in heights of the list. */
   readonly height: number;
+  /** The margin above its content. */
+  readonly margin?: number;
 }
 
 const LOW = 0.2;
@@ -24,31 +29,43 @@ class ExampleDialog {}
 @Component({
   selector: 'kit-example-entry',
   template: `
-    <div [style.block-size.px]="height()">
-      <button type="button">{{ name() }}</button>
+    <div
+      [style.block-size.px]="entry().height * pageHeight()"
+      [style.margin-block-start.px]="entry().margin ?? 0"
+    >
+      <button type="button">{{ entry().name }}</button>
     </div>
   `,
 })
 class ExampleEntry {
-  readonly name = input.required<string>();
-  readonly height = input.required<number>();
+  readonly entry = input.required<Entry>();
+  readonly pageHeight = input.required<number>();
 }
 
 @Component({
   selector: 'kit-example-snap-page',
-  imports: [AppShell, ExampleEntry, MatMenu, MatMenuItem, MatMenuTrigger, SnapItem, SnapList],
+  imports: [
+    AppShell,
+    ExampleEntry,
+    MatMenu,
+    MatMenuItem,
+    MatMenuTrigger,
+    NavigationBar,
+    SnapItem,
+    SnapList,
+  ],
   template: `
     <kit-app-shell>
       <span kitAppName>Name</span>
       <button kitAppActions type="button" [matMenuTriggerFor]="menu">Menu</button>
       <mat-menu #menu><button mat-menu-item type="button">Point</button></mat-menu>
       @if (withNavigation()) {
-        <nav kitAppNavigation>Navigation</nav>
+        <kit-navigation-bar kitAppNavigation [items]="items" [labels]="navigation" />
       }
       <kit-snap-list (shown)="shown.set($event)" (moving)="movements.push($event)">
         @for (entry of entries(); track entry.name) {
           <kit-snap-item>
-            <kit-example-entry [name]="entry.name" [height]="entry.height * pageHeight()" />
+            <kit-example-entry [entry]="entry" [pageHeight]="pageHeight()" />
           </kit-snap-item>
         }
       </kit-snap-list>
@@ -56,6 +73,8 @@ class ExampleEntry {
   `,
 })
 class SnapPage {
+  protected readonly items = NAVIGATION.items;
+  protected readonly navigation = NAVIGATION.labels;
   readonly entries = signal<readonly Entry[]>([]);
   readonly withNavigation = signal(false);
   readonly movements: boolean[] = [];
@@ -83,13 +102,15 @@ function found(selector: string): HTMLElement {
 async function openPage(
   heights: readonly number[],
   withNavigation = false,
+  margin = 0,
 ): Promise<ComponentFixture<SnapPage>> {
+  TestBed.configureTestingModule(storySession());
   const fixture = TestBed.createComponent(SnapPage);
-  fixture.componentInstance.entries.set(named(heights));
+  fixture.componentInstance.entries.set(named(heights).map((entry) => ({ ...entry, margin })));
   fixture.componentInstance.withNavigation.set(withNavigation);
   await fixture.whenStable();
   fixture.componentInstance.pageHeight.set(
-    PHONE.height - found('header').getBoundingClientRect().height,
+    PHONE.height - found('mat-toolbar').getBoundingClientRect().height,
   );
   await fixture.whenStable();
   if (heights.length > 1) {
@@ -172,26 +193,47 @@ describe('SnapList', () => {
   });
 
   it.each([
-    { content: 'low', height: LOW, withNavigation: false, inLists: 1 },
-    { content: 'low, below a navigation', height: LOW, withNavigation: true, inLists: 1 },
+    { width: PHONE.width, content: 'low', height: LOW, margin: 0, inLists: 1 },
+    { width: 1024, content: 'low', height: LOW, margin: 0, inLists: 1 },
     {
+      width: PHONE.width,
       content: 'one and a half times the page',
       height: TALL,
-      withNavigation: false,
+      margin: 0,
       inLists: TALL,
     },
-  ])('007 TC-003: content $content', async ({ height, withNavigation, inLists }) => {
-    // when
-    await openPage([height, LOW], withNavigation);
+    {
+      width: PHONE.width,
+      content: 'low with a margin of its own',
+      height: LOW,
+      margin: 20,
+      inLists: 1,
+    },
+  ])(
+    '053 TC-009 (replaces 007 TC-003): $width px, content $content',
+    async ({ width, height, margin, inLists }) => {
+      // given
+      await page.viewport(width, PHONE.height);
 
-    // then
-    const place = list().getBoundingClientRect();
-    const header = found('header').getBoundingClientRect();
-    expect(place.top).toBeCloseTo(header.bottom, 0);
-    expect(place.bottom).toBeCloseTo(PHONE.height, 0);
-    expect(entryNumber(1).getBoundingClientRect().height).toBeCloseTo(place.height * inLists, 0);
-    expect(document.documentElement.scrollHeight).toBe(PHONE.height);
-  });
+      // when
+      await openPage([height, LOW], true, margin);
+
+      // then
+      const place = list().getBoundingClientRect();
+      const [navigation] = page.getByRole('navigation').elements();
+      expect(navigation !== undefined).toBe(width === 1024);
+      expect(place.left).toBeCloseTo(navigation?.getBoundingClientRect().right ?? 0, 0);
+      expect(place.right).toBeCloseTo(width, 0);
+      expect(place.top).toBeCloseTo(found('mat-toolbar').getBoundingClientRect().bottom, 0);
+      expect(place.bottom).toBeCloseTo(PHONE.height, 0);
+      const entry = entryNumber(1).getBoundingClientRect();
+      expect(entry.top).toBeCloseTo(place.top, 0);
+      expect(entry.height).toBeCloseTo(place.height * inLists, 0);
+      const content = found('kit-example-entry div').getBoundingClientRect();
+      expect(content.top).toBeCloseTo(entry.top + margin, 0);
+      expect(document.documentElement.scrollHeight).toBe(PHONE.height);
+    },
+  );
 
   /** Three entries, the second is one and a half pages high: places in heights of the list. */
   it.each([
@@ -291,19 +333,6 @@ describe('SnapList', () => {
     await vi.waitFor(() => {
       expect(box.scrollTop).toBeGreaterThan(0);
     });
-    expect(list().scrollTop).toBe(0);
-  });
-
-  it('007 TC-003: content with a margin of its own begins below the edge', async () => {
-    // given
-    await openPage([LOW, LOW]);
-
-    // when
-    entryNumber(1).querySelector('div')?.style.setProperty('margin-block-start', '20px');
-
-    // then
-    await atRest();
-    expect(offsetOf(1)).toBe(0);
     expect(list().scrollTop).toBe(0);
   });
 

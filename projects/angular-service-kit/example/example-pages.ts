@@ -11,18 +11,22 @@ import { page } from 'vitest/browser';
 import type { NavigationItem } from 'angular-service-kit/organisms';
 import { ExampleApp, exampleProviders } from './example-app';
 import type { ExampleServer } from './example-server';
-import { LOGIN, MENU, NEW_PASSWORD, RETRY } from './example-texts';
+import { LOGIN, MENU, NAVIGATION, NEW_PASSWORD, RETRY } from './example-texts';
 
 export const button = (name: string) => page.getByRole('button', { name, exact: true });
 
 export const startPage = page.getByRole('heading', { name: 'Start page' });
 export const secondPage = page.getByRole('heading', { name: 'Second page' });
+/** Three times as high as the window. */
+export const longPage = page.getByRole('heading', { name: 'Long page' });
 /** Needs nobody who is signed in. */
 export const openPage = page.getByRole('heading', { name: 'Open page' });
 export const loadNotes = button('Load notes');
 export const loadForeignNotes = button('Load foreign notes');
 export const noNotes = page.getByText('no notes');
+export const header = page.getByRole('banner');
 export const navigation = page.getByRole('navigation');
+export const openNavigation = button(NAVIGATION.labels.menu);
 export const retry = button(RETRY.retry);
 export const menu = button(MENU.menu);
 export const signOut = button(MENU.signOut);

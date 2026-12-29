@@ -1,4 +1,4 @@
-// A small app with a login, a page for a new password and two pages behind them, as an app builds it from the kit.
+// A small app with a login, a page for a new password and pages behind them, as an app builds it from the kit.
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   Component,
@@ -77,6 +77,14 @@ class SecondPage {
 }
 
 @Component({
+  selector: 'kit-example-long-page',
+  template: '<div [style.block-size.px]="height"><h1>Long page</h1></div>',
+})
+class LongPage {
+  protected readonly height = 3 * innerHeight;
+}
+
+@Component({
   selector: 'kit-example-open-page',
   template: '<h1>Open page</h1>',
 })
@@ -132,6 +140,7 @@ const ROUTES: Routes = [
     children: [
       { path: '', pathMatch: 'full', component: StartPage },
       { path: 'second', component: SecondPage },
+      { path: 'long', component: LongPage },
     ],
   },
 ];
