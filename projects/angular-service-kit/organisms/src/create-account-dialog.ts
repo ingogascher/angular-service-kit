@@ -57,7 +57,7 @@ interface Created {
 export class CreateAccountDialog {
   private readonly accounts = inject(AccountsStore);
   protected readonly data = inject<CreateAccountData>(MAT_DIALOG_DATA);
-  protected readonly texts = this.data.labels.createDialog;
+  protected readonly texts: AccountManagerLabels['createDialog'] = this.data.labels.createDialog;
   private readonly wanted = signal<Wanted>({ name: '', role: this.data.roles[0]?.value ?? '' });
   protected readonly failure = signal<string | undefined>(undefined);
   protected readonly created = signal<Created | undefined>(undefined);

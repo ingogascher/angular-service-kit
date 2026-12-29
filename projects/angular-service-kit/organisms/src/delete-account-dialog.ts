@@ -23,7 +23,8 @@ export class DeleteAccountDialog {
   private readonly accounts = inject(AccountsStore);
   private readonly dialog = inject(MatDialogRef);
   protected readonly data = inject<AccountDialogData>(MAT_DIALOG_DATA);
-  protected readonly texts = this.data.labels.deleteDialog;
+  protected readonly texts: AccountDialogData['labels']['deleteDialog'] =
+    this.data.labels.deleteDialog;
   protected readonly entered = signal({ name: '' });
   protected readonly failure = signal<string | undefined>(undefined);
 

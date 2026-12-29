@@ -16,7 +16,8 @@ import { StartPassword } from './start-password';
 export class ResetPasswordDialog {
   private readonly accounts = inject(AccountsStore);
   protected readonly data = inject<AccountDialogData>(MAT_DIALOG_DATA);
-  protected readonly texts = this.data.labels.resetDialog;
+  protected readonly texts: AccountDialogData['labels']['resetDialog'] =
+    this.data.labels.resetDialog;
   protected readonly busy = signal(false);
   protected readonly failure = signal<string | undefined>(undefined);
   protected readonly password = signal<string | undefined>(undefined);
