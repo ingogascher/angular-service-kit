@@ -1,5 +1,7 @@
-import { afterNextRender, Component, ElementRef, inject, input, signal } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, inject, input, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { form, FormRoot, pattern, required } from '@angular/forms/signals';
+import { MatDialog } from '@angular/material/dialog';
 import { BusyButton, Notice } from 'angular-service-kit/molecules';
 import { NameField } from 'angular-service-kit/molecules/name-field';
 import {
@@ -7,6 +9,7 @@ import {
   type PasswordFieldLabels,
 } from 'angular-service-kit/molecules/password-field';
 import { SessionStore } from 'angular-service-kit/session';
+import { take } from 'rxjs';
 import { type FailureLabels, focusFirstError, FormFailure, NOT_ONLY_SPACES } from './form-failures';
 
 /** The texts of the form in the language of the app. */
@@ -31,7 +34,6 @@ export class LoginForm {
   readonly labels = input.required<LoginLabels>();
 
   protected readonly session = inject(SessionStore);
-  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly credentials = signal({ name: '', password: '' });
   protected readonly failure = new FormFailure(this.labels);
 
@@ -47,17 +49,17 @@ export class LoginForm {
   );
 
   constructor() {
+    const dialogs = inject(MatDialog);
+    const life = inject(DestroyRef);
     afterNextRender(() => {
       // The page the person was working on is gone, and the focus with it.
-      if (this.session.ended() && !this.isCovered()) {
-        this.fields.name().focusBoundControl();
+      if (this.session.ended()) {
+        // At once without a dialog; one with a start password outlives the page and keeps the focus until it is closed.
+        dialogs.afterAllClosed.pipe(take(1), takeUntilDestroyed(life)).subscribe(() => {
+          this.fields.name().focusBoundControl();
+        });
       }
     });
-  }
-
-  /** By a dialog that outlives the page, such as one with a start password. */
-  private isCovered(): boolean {
-    return this.element.nativeElement.closest('[aria-hidden="true"]') !== null;
   }
 
   private async signIn(): Promise<undefined> {

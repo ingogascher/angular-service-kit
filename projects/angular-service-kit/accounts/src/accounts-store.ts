@@ -78,15 +78,20 @@ export class AccountsStore {
 
   delete({ id }: Account): Promise<AccountFailure | undefined> {
     const deletion = this.http.delete(addressOf(id), { timeout: TIMEOUT_MS }).pipe(
-      // Deleted before, by another admin or by an attempt whose answer got lost.
+      map(() => true),
+      // Deleted before, by another admin or by an attempt whose answer got lost: the server knows what is left.
       catchError((error: unknown) =>
         error instanceof HttpErrorResponse && error.status === 404
-          ? of(null)
+          ? of(false)
           : throwError(() => error),
       ),
     );
-    return this.follow(deletion, () => {
-      this.edit((accounts) => accounts.filter((other) => other.id !== id));
+    return this.follow(deletion, (isDeleted) => {
+      if (isDeleted) {
+        this.edit((accounts) => accounts.filter((other) => other.id !== id));
+      } else {
+        this.loadAgain();
+      }
     });
   }
 
