@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.3 — 2026-12-29
+
+- Die Links von `NavigationBar` und `LinkList` erscheinen auch in den Tests einer App (`ng test`). Mit 0.10.2 blieben sie dort leer; gebaute
+  Apps waren nicht betroffen.
+
 ## 0.10.2 — 2026-12-29
 
 - `NavigationBar` und `LinkList` laden ihre Links gleich nach dem Start der App nach. Die Listen von Angular Material und `@angular/forms` liegen damit

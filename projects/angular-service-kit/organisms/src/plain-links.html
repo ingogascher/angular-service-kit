@@ -1,0 +1,13 @@
+<ul>
+  @for (link of links(); track link.address) {
+  <li>
+    <a
+      rel="noopener"
+      [href]="addressOf(link)"
+      [attr.target]="link.newTab ? '_blank' : null"
+      [attr.aria-label]="link.newTab ? link.text + ', ' + labels().newTab : null"
+      >{{ link.text }}</a
+    >
+  </li>
+  }
+</ul>

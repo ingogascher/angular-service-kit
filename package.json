@@ -28,7 +28,7 @@
     "test-catalog": "npm run build-storybook && vitest run --project catalog",
     "storybook": "ng run angular-service-kit:storybook",
     "build-storybook": "ng run angular-service-kit:build-storybook",
-    "build": "ng build && tsc -p projects/angular-service-kit/tools/tsconfig.build.json"
+    "build": "ng build && tsc -p projects/angular-service-kit/tools/tsconfig.build.json && node scripts/package-check.ts"
   },
   "devDependencies": {
     "@analogjs/vite-plugin-angular": "3.2.0",
