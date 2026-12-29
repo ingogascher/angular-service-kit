@@ -11,7 +11,7 @@ import {
   startPage,
 } from './example-pages';
 import { CARLA, ExampleServer } from './example-server';
-import { OPERATIONS, OVERVIEW } from './example-texts';
+import { NAVIGATION, OPERATIONS, OVERVIEW } from './example-texts';
 
 const SECOND = { text: 'Second', address: '/second', icon: 'M5 4h14v16H5z' };
 /** From this width on the navigation stands beside the page. */
@@ -20,7 +20,11 @@ const HEIGHT = 700;
 const PHONE = 360;
 
 /** One that opens in a new tab says so after its name. */
-const point = (name: string) => navigation.getByRole('link', { name, exact: false });
+const point = (text: string) =>
+  navigation.getByRole('link', {
+    name: text === OPERATIONS.text ? `${text}, ${NAVIGATION.labels.newTab}` : text,
+    exact: true,
+  });
 const placeOf = (element: Element) => element.getBoundingClientRect();
 
 /** An admin opens a page of the app with two points for everybody and one for admins. */
