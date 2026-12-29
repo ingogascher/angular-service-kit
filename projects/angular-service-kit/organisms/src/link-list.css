@@ -13,3 +13,12 @@ ul {
   inline-size: 1.125rem;
   block-size: 1.125rem;
 }
+
+/* Material only changes the background; with more contrast its text would be lost on it. */
+a[aria-current] {
+  --mat-list-list-item-label-text-color: var(--mat-sys-on-secondary-container);
+  --mat-list-list-item-hover-label-text-color: var(--mat-sys-on-secondary-container);
+  --mat-list-list-item-focus-label-text-color: var(--mat-sys-on-secondary-container);
+  --mat-list-list-item-leading-icon-color: var(--mat-sys-on-secondary-container);
+  --mat-list-list-item-hover-leading-icon-color: var(--mat-sys-on-secondary-container);
+}
