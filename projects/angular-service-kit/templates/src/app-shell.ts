@@ -1,6 +1,6 @@
 import { Dialog, type DialogRef } from '@angular/cdk/dialog';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { createGlobalPositionStrategy } from '@angular/cdk/overlay';
+import { createGlobalPositionStrategy, createNoopScrollStrategy } from '@angular/cdk/overlay';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
@@ -11,6 +11,7 @@ import {
   inject,
   Injector,
   input,
+  signal,
   type TemplateRef,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -44,7 +45,7 @@ export class AppShell {
   private readonly content = contentChild(NavigationBar);
   private readonly dialog = inject(Dialog);
   private readonly injector = inject(Injector);
-  private opened: DialogRef | undefined;
+  private readonly opened = signal<DialogRef | undefined>(undefined);
   /** The navigation, if it has a point for the person. */
   protected readonly navigation = computed(() => {
     const navigation = this.content();
@@ -59,8 +60,9 @@ export class AppShell {
 
   constructor() {
     effect(() => {
-      if (this.isWide() || this.navigation() === undefined) {
-        this.close();
+      const opened = this.opened();
+      if (opened !== undefined && (this.isWide() || this.navigation() === undefined)) {
+        opened.close();
       }
     });
     inject(DestroyRef).onDestroy(() => {
@@ -69,10 +71,14 @@ export class AppShell {
   }
 
   protected open(navigation: TemplateRef<unknown>, ariaLabel: string): void {
-    this.opened = this.dialog.open(navigation, {
-      ariaLabel,
-      positionStrategy: createGlobalPositionStrategy(this.injector).start().top(),
-    });
+    this.opened.set(
+      this.dialog.open(navigation, {
+        ariaLabel,
+        positionStrategy: createGlobalPositionStrategy(this.injector).start().top(),
+        // Blocked by the CDK, the page would stand at 0 for whoever keeps its place when a point is chosen.
+        scrollStrategy: createNoopScrollStrategy(),
+      }),
+    );
   }
 
   protected closeAfter({ target }: Event): void {
@@ -82,6 +88,6 @@ export class AppShell {
   }
 
   private close(): void {
-    this.opened?.close();
+    this.opened()?.close();
   }
 }
