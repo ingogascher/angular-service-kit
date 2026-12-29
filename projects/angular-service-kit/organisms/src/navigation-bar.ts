@@ -60,8 +60,8 @@ export class NavigationBar {
     const shown = newTab
       ? []
       : [address, ...alsoAt]
-          // As the link does it, which forgives a slash at the end.
-          .map((place) => this.router.createUrlTree([place]))
+          // As the link does it, which forgives a slash at the end, but never with the query of the page shown.
+          .map((place) => this.router.createUrlTree([place], { queryParamsHandling: 'replace' }))
           .map((tree) => ({ tree, path: this.router.serializeUrl(tree) }))
           .filter(({ tree, path }) => this.isShown(tree, path));
     return Math.max(0, ...shown.map(({ path }) => path.length));
