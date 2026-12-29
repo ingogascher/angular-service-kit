@@ -140,6 +140,8 @@ const ROUTES: Routes = [
     children: [
       { path: '', pathMatch: 'full', component: StartPage },
       { path: 'second', component: SecondPage },
+      { path: 'second/long', component: LongPage },
+      { path: 'second/more/long', component: LongPage },
       { path: 'long', component: LongPage },
     ],
   },
