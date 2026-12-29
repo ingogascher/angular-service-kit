@@ -1,6 +1,6 @@
 // The built catalogue in a browser without a window, shared by the tests of a file.
 import { type Browser, chromium, type Page } from 'playwright';
-import { afterAll, beforeAll } from 'vitest';
+import { afterAll, afterEach, beforeAll } from 'vitest';
 import { isJsonObject, readJsonObject } from '../../projects/angular-service-kit/tools/json.ts';
 import { serve } from './static-server.ts';
 
@@ -25,6 +25,11 @@ export function useCatalog() {
   beforeAll(async () => {
     server = await serve(CATALOG);
     browser = await chromium.launch();
+  });
+
+  // Left open, the pages of a file fill the memory, and every further one is slower.
+  afterEach(async () => {
+    await Promise.all(browser.contexts().map((context) => context.close()));
   });
 
   afterAll(async () => {
