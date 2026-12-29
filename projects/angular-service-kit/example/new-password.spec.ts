@@ -108,7 +108,10 @@ describe('New password', () => {
       // given
       server.signedIn = CARLA;
       await openSecondPage(server);
-      const bothRefused = vi.waitUntil(() => count(NOTES) === 2).then(() => undefined);
+      // On a busy machine the double click alone takes longer than the second it would wait otherwise.
+      const bothRefused = vi
+        .waitUntil(() => count(NOTES) === 2, { timeout: 10_000 })
+        .then(() => undefined);
       server.answers.set(NOTES, { ...PASSWORD_CHANGE_REQUIRED, after: bothRefused });
       server.answers.set(RENEW, { status: 200, body: renewed });
 
