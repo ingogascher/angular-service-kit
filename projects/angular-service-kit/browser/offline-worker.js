@@ -71,7 +71,8 @@ self.addEventListener('install', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const { origin, pathname } = new URL(request.url);
-  if (origin !== self.location.origin) {
+  // Sent on from here, the form of a foreign page would look to the server like one of the app, with the session of the user.
+  if (origin !== self.location.origin || request.method !== 'GET') {
     return;
   }
   if (pathname.startsWith(FOLDER)) {

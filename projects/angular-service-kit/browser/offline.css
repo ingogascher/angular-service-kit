@@ -1,17 +1,20 @@
 /* The page `/offline/index.html` of an app, in the colours and type of its theme. It looks like StandalonePage with a
    RetryMessage. Images with the class `light` or `dark` show only in that appearance. */
 body {
+  margin: 0;
+  background: var(--mat-sys-background);
+  color: var(--mat-sys-on-background);
+  font: var(--mat-sys-body-large);
+}
+
+main {
   display: grid;
   place-content: center;
   grid-template-columns: minmax(0, 22rem);
   gap: 1rem;
   box-sizing: border-box;
   min-block-size: 100dvh;
-  margin: 0;
   padding: 1rem;
-  background: var(--mat-sys-background);
-  color: var(--mat-sys-on-background);
-  font: var(--mat-sys-body-large);
 }
 
 html[data-appearance='light'] .dark,
@@ -39,7 +42,14 @@ p {
   overflow-wrap: anywhere;
 }
 
+/* While the page is tried again: the place stays, so that nothing jumps. */
+p:empty {
+  visibility: hidden;
+  min-block-size: 1lh;
+}
+
 button {
+  position: relative;
   min-block-size: 2.5rem;
   padding: 0.5rem 1.5rem;
   border: 0;
@@ -56,7 +66,42 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
+/* A finger needs more room than the eye, as with every button of Angular Material. */
+button::before {
+  content: '';
+  position: absolute;
+  inset-block: -0.25rem;
+  inset-inline: 0;
+}
+
+/* As in BusyButton: the progress takes the place of the text. */
 button:disabled {
-  opacity: 0.6;
+  color: transparent;
   cursor: progress;
+}
+
+button:disabled::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: auto;
+  border: 2px solid var(--mat-sys-on-primary);
+  border-block-start-color: transparent;
+  border-radius: 50%;
+  animation: turn 1s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:disabled::after {
+    animation: none;
+  }
 }

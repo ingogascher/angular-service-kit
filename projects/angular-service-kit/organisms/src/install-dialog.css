@@ -22,6 +22,11 @@ svg {
   margin-block: calc((1lh - 1.5rem) / 2);
 }
 
+.no-icon {
+  flex: none;
+  inline-size: 1.5rem;
+}
+
 .step > :not(svg) {
   align-self: baseline;
 }

@@ -9,6 +9,7 @@ mat-dialog-content {
 mat-dialog-content {
   display: grid;
   gap: 1rem;
+  max-block-size: none; /* the height of the screen is the limit, so that the buttons can be reached on any screen */
   padding-block-start: 0.5rem;
 }
 

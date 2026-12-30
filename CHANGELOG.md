@@ -2,9 +2,12 @@
 
 ## 0.11.1 — 2026-12-30
 
+- `offline-worker.js` fasst nur GET an, Formulare gehen unberührt zum Server.
 - `offline-worker.js`: Blieb eine Anfrage ohne Antwort, führt „Erneut versuchen“ wieder sofort zur App. Bisher hielt die alte Anfrage die neue
   bis zu 20 Sekunden auf.
 - `InstallPrompt`: Die Symbole der Anleitung für das iPhone stehen auf der Höhe ihrer Zeile.
+- Dialoge, die höher sind als der Bildschirm, scrollen in sich, etwa bei sehr großer Schrift. Bisher war der Knopf nicht erreichbar.
+- Seite ohne Netz: Fortschritt beim erneuten Versuch, größere Trefferfläche, Farbe des Geräterahmens. Ihr Inhalt liegt jetzt in `<main>`.
 
 ## 0.11.0 — 2026-12-30
 

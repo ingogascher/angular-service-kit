@@ -46,6 +46,7 @@ export function openDialog(
   const dialog = dialogs.open(content, {
     data,
     injector: opener,
+    maxHeight: '100dvh',
     restoreFocus: focusAfterwards === undefined,
   });
   const forget = life.onDestroy(() => {

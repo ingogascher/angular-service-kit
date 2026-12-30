@@ -254,7 +254,8 @@ registerOfflinePage({ notPages: ['/api', '/auth'] });
   `offline.css` und `appearance.js` nach `/offline/`, dazu die `theme.generated.css` der App.
 - Die Seite nennt jede Datei in `href` oder `src` mit voller Adresse (`/offline/…`), eine Schrift über `<link rel="preload">`. Genau diese Dateien liegen
   danach auf dem Gerät, sonst nichts. Ein `<base>` darf sie nicht haben.
-- Ihr einziger Knopf versucht es erneut. Bilder mit der Klasse `light` oder `dark` erscheinen nur in dieser Darstellung.
+- Ihr Inhalt liegt in `<main>`: `<h1>`, die Meldung als `<p>` und ein Knopf, der es erneut versucht. Ein leeres `<meta name="theme-color">` bekommt die Farbe
+  der Seite. Bilder mit der Klasse `light` oder `dark` erscheinen nur in dieser Darstellung.
 - Tests mit Playwright, die Antworten nachstellen, brauchen `serviceWorkers: 'block'`.
 
 **Neue Version.** `provideNewVersion()` fragt alle 15 Minuten nach der `index.html`, nach längerer Pause sofort bei der Rückkehr. Nennt sie andere Dateien als
