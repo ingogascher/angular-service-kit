@@ -1,10 +1,10 @@
-/* The page `/offline/index.html` of an app, in the colours and type of its theme. Images with the class `light` or `dark`
-   show only in that appearance. */
+/* The page `/offline/index.html` of an app, in the colours and type of its theme. It looks like StandalonePage with a
+   RetryMessage. Images with the class `light` or `dark` show only in that appearance. */
 body {
   display: grid;
   place-content: center;
   grid-template-columns: minmax(0, 22rem);
-  gap: 1.5rem;
+  gap: 1rem;
   box-sizing: border-box;
   min-block-size: 100dvh;
   margin: 0;
@@ -19,25 +19,35 @@ html[data-appearance='dark'] .light {
   display: none;
 }
 
-h1,
-p {
-  margin: 0;
+h1 {
+  margin: 0 0 0.5rem;
 }
 
 img {
   display: block;
-  inline-size: 6rem;
+  inline-size: 5rem;
   margin-inline: auto;
+  border-radius: var(--mat-sys-corner-small);
+}
+
+p {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--mat-sys-corner-small);
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+  overflow-wrap: anywhere;
 }
 
 button {
-  min-block-size: 3rem;
+  min-block-size: 2.5rem;
   padding: 0.5rem 1.5rem;
   border: 0;
-  border-radius: 1.5rem;
+  border-radius: var(--mat-sys-corner-full);
   background: var(--mat-sys-primary);
   color: var(--mat-sys-on-primary);
   font: var(--mat-sys-label-large);
+  letter-spacing: var(--mat-sys-label-large-tracking);
   cursor: pointer;
 }
 
