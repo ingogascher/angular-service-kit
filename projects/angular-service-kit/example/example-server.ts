@@ -37,7 +37,7 @@ export type ExampleAccount = Omit<ExampleIdentity, 'must_change_password'> & {
 export interface ExampleAnswer {
   /** 0: no connection. */
   readonly status: number;
-  readonly body?: object;
+  readonly body?: object | string;
   readonly retryAfter?: string;
   /** The answer comes only after this has settled. */
   readonly after?: Promise<void>;

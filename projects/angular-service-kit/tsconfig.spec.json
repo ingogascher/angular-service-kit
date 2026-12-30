@@ -17,6 +17,8 @@
     "session/**/*.ts",
     "accounts/**/*.ts",
     "dialog/**/*.ts",
+    "install/**/*.ts",
+    "update/**/*.ts",
     "molecules/**/*.ts",
     "organisms/**/*.ts",
     "templates/**/*.ts",

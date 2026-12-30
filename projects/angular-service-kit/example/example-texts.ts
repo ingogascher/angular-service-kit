@@ -2,6 +2,7 @@
 import type { AccountRole } from 'angular-service-kit/accounts';
 import type { NavigationItem, NavigationLabels } from 'angular-service-kit/organisms';
 import type { AccountManagerLabels } from 'angular-service-kit/organisms/account-manager';
+import type { InstallLabels } from 'angular-service-kit/organisms/install-prompt';
 import type { LoginLabels } from 'angular-service-kit/organisms/login-form';
 import type { NewPasswordLabels } from 'angular-service-kit/organisms/new-password-form';
 import type { PasswordDialogLabels } from 'angular-service-kit/organisms/password-dialog';
@@ -51,6 +52,20 @@ export const MENU = {
   menu: 'User menu',
   signOut: 'Sign out',
   signOutFailed: 'Signing out does not work at the moment.',
+};
+
+export const INSTALL: InstallLabels = {
+  title: 'Put the app on your home screen',
+  close: 'Close',
+  iphone: {
+    introduction: 'It then opens like any other app:',
+    share: 'Tap “Share”.',
+    shareHidden: 'You do not see it? It is behind the button next to the address.',
+    addToHomeScreen: 'Choose “Add to Home Screen”.',
+    add: 'Tap “Add”.',
+    signInAgain: 'You sign in there once more.',
+  },
+  android: { introduction: 'It then opens like any other app.', install: 'Install' },
 };
 
 export const RETRY = { message: 'The server does not answer.', retry: 'Try again' };

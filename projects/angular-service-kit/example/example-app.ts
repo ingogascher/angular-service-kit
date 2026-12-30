@@ -10,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { provideRouter, RouterOutlet, type Routes } from '@angular/router';
+import { provideInstallOffer } from 'angular-service-kit/install';
 import { RetryMessage } from 'angular-service-kit/molecules';
 import {
   NavigationBar,
@@ -18,6 +19,7 @@ import {
   UserMenu,
 } from 'angular-service-kit/organisms';
 import { AccountManager } from 'angular-service-kit/organisms/account-manager';
+import { InstallPrompt } from 'angular-service-kit/organisms/install-prompt';
 import { LoginForm } from 'angular-service-kit/organisms/login-form';
 import { NewPasswordForm } from 'angular-service-kit/organisms/new-password-form';
 import {
@@ -28,8 +30,18 @@ import {
   signedInGuard,
 } from 'angular-service-kit/session';
 import { AppShell } from 'angular-service-kit/templates';
+import { provideNewVersion } from 'angular-service-kit/update';
 import type { ExampleServer } from './example-server';
-import { ACCOUNTS, LOGIN, MENU, NAVIGATION, NEW_PASSWORD, RETRY, ROLES } from './example-texts';
+import {
+  ACCOUNTS,
+  INSTALL,
+  LOGIN,
+  MENU,
+  NAVIGATION,
+  NEW_PASSWORD,
+  RETRY,
+  ROLES,
+} from './example-texts';
 
 /** Belongs to somebody else, who knows nothing about the session. */
 export const FOREIGN_NOTES = 'https://service.example/notes';
@@ -57,9 +69,15 @@ class Notes {
 
 @Component({
   selector: 'kit-example-start-page',
-  template: '<h1>Start page</h1><p>{{ notes.text() }}</p>',
+  imports: [InstallPrompt],
+  template: `
+    <h1>Start page</h1>
+    <p>{{ notes.text() }}</p>
+    <kit-install-prompt [labels]="install" />
+  `,
 })
 class StartPage {
+  protected readonly install = INSTALL;
   protected readonly notes = inject(Notes);
 }
 
@@ -184,6 +202,8 @@ export function exampleProviders(
   return [
     { provide: ITEMS, useValue: items },
     provideRouter(ROUTES),
+    provideInstallOffer(),
+    provideNewVersion(),
     provideHttpClient(withInterceptors([sessionInterceptor, server.interceptor])),
   ];
 }
