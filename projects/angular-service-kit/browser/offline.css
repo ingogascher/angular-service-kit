@@ -1,20 +1,22 @@
 /* The page `/offline/index.html` of an app, in the colours and type of its theme. It looks like StandalonePage with a
    RetryMessage. Images with the class `light` or `dark` show only in that appearance. */
 body {
-  margin: 0;
-  background: var(--mat-sys-background);
-  color: var(--mat-sys-on-background);
-  font: var(--mat-sys-body-large);
-}
-
-main {
   display: grid;
   place-content: center;
   grid-template-columns: minmax(0, 22rem);
   gap: 1rem;
   box-sizing: border-box;
   min-block-size: 100dvh;
+  margin: 0;
   padding: 1rem;
+  background: var(--mat-sys-background);
+  color: var(--mat-sys-on-background);
+  font: var(--mat-sys-body-large);
+}
+
+/* Names the content for screen readers, the grid is the one of the page. */
+main {
+  display: contents;
 }
 
 html[data-appearance='light'] .dark,
