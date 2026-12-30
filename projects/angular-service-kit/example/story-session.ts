@@ -1,6 +1,7 @@
 import { LocationStrategy } from '@angular/common';
 import { MockLocationStrategy } from '@angular/common/testing';
 import { type ApplicationConfig, signal } from '@angular/core';
+import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { provideRouter } from '@angular/router';
 import { type Person, SessionStore } from 'angular-service-kit/session';
 
@@ -20,6 +21,8 @@ export function storySession({ ended = false } = {}): ApplicationConfig {
     providers: [
       provideRouter([{ path: '**', children: [] }]),
       { provide: LocationStrategy, useClass: MockLocationStrategy },
+      // The check of the contrast would otherwise meet a dialog or a message that is still half transparent.
+      { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
       {
         provide: SessionStore,
         useValue: {

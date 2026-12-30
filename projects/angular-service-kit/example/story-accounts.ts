@@ -8,7 +8,6 @@ import {
   type OnInit,
   type Type,
 } from '@angular/core';
-import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { applicationConfig, moduleMetadata } from '@storybook/angular-vite';
 import { type Account, AccountsStore } from 'angular-service-kit/accounts';
 import { openDialog } from 'angular-service-kit/dialog';
@@ -30,8 +29,6 @@ export function storyAccounts(server = new ExampleServer()): ApplicationConfig {
     providers: [
       ...storySession().providers,
       provideHttpClient(withInterceptors([server.interceptor])),
-      // The check of the contrast would otherwise meet a dialog that is still half transparent.
-      { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
     ],
   };
 }
