@@ -1,0 +1,52 @@
+/* The page `/offline/index.html` of an app, in the colours and type of its theme. Images with the class `light` or `dark`
+   show only in that appearance. */
+body {
+  display: grid;
+  place-content: center;
+  grid-template-columns: minmax(0, 22rem);
+  gap: 1.5rem;
+  box-sizing: border-box;
+  min-block-size: 100dvh;
+  margin: 0;
+  padding: 1rem;
+  background: var(--mat-sys-background);
+  color: var(--mat-sys-on-background);
+  font: var(--mat-sys-body-large);
+}
+
+html[data-appearance='light'] .dark,
+html[data-appearance='dark'] .light {
+  display: none;
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+img {
+  display: block;
+  inline-size: 6rem;
+  margin-inline: auto;
+}
+
+button {
+  min-block-size: 3rem;
+  padding: 0.5rem 1.5rem;
+  border: 0;
+  border-radius: 1.5rem;
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+  font: var(--mat-sys-label-large);
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--mat-sys-secondary);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}

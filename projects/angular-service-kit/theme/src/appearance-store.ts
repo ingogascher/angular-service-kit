@@ -42,6 +42,8 @@ export class AppearanceStore {
   constructor() {
     effect(() => {
       this.document.documentElement.style.colorScheme = COLOR_SCHEMES[this.chosen()];
+      this.appearance(); // the device may have changed
+      this.colorFrameOfDevice();
     });
   }
 
@@ -53,6 +55,12 @@ export class AppearanceStore {
     } catch {
       // The browser forbids or has no room for storage: the choice holds until the page is left.
     }
+  }
+
+  /** Android paints the bar with clock and battery in this colour, and the signs in it so that they can be read. */
+  private colorFrameOfDevice(): void {
+    const color = this.window?.getComputedStyle(this.document.body).backgroundColor;
+    this.document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color ?? '');
   }
 
   private readChoice(): AppearanceChoice {

@@ -11,6 +11,7 @@
     "accounts/**/*.ts",
     "dialog/**/*.ts",
     "install/**/*.ts",
+    "offline/**/*.ts",
     "update/**/*.ts",
     "molecules/**/*.ts",
     "organisms/**/*.ts",

@@ -12,7 +12,7 @@ Angular 22, Angular Material, TypeScript 6.0, Node ≥ 26 (nur zum Bauen und Pr�
 Das Paket liegt nicht auf npm. Jede Version hängt als Datei am GitHub-Release; npm installiert sie ohne Zugangsdaten:
 
 ```sh
-npm install --save-exact https://github.com/ingogascher/angular-service-kit/releases/download/v0.10.3/angular-service-kit-0.10.3.tgz
+npm install --save-exact https://github.com/ingogascher/angular-service-kit/releases/download/v0.11.0/angular-service-kit-0.11.0.tgz
 ```
 
 Dazu gehören als Peer-Pakete `@angular/core`, `@angular/common`, `@angular/cdk`, `@angular/forms`, `@angular/material`,
@@ -224,6 +224,50 @@ protected async changePassword(): Promise<void> {
 ```
 
 Danach bleibt die Person auf ihrer Seite und dieses Gerät angemeldet.
+
+### Installieren, Start ohne Netz, neue Version
+
+**Installieren.** Die App bringt Manifest und Icons mit, das Kit den Dialog. Auf der Seite, auf der er erscheinen soll:
+
+```html
+<kit-install-prompt [labels]="installLabels" />
+```
+
+```ts
+// app.config.ts: hört von Anfang an zu, weil Chrome die Installation schon beim Login anbieten kann
+providers: [provideInstallOffer()];
+```
+
+- iPhone in Safari: die Schritte „Teilen“, „Zum Home-Bildschirm“, „Hinzufügen“. Android in Chrome: ein Knopf, sobald Chrome die Installation anbietet. Andere
+  Browser und die installierte App: kein Dialog.
+- Einmal geschlossen, kommt er in diesem Browser nicht wieder; verlässt man nur die Seite, schon.
+
+**Start ohne Netz.** Ist der Server beim Öffnen nicht erreichbar, antwortet er mit einem Fehler oder 10 Sekunden lang gar nicht, erscheint
+`/offline/index.html` der App.
+
+```ts
+// main.ts: was keine Seite der App ist, bleibt unberührt
+registerOfflinePage({ notPages: ['/api', '/auth'] });
+```
+
+- Seite, Bilder, Schrift und Texte liefert die App, alles unter `/offline/`. Aus `browser/` des Kits kopiert `angular.json` `offline-worker.js` nach `/`, `offline.js`,
+  `offline.css` und `appearance.js` nach `/offline/`, dazu die `theme.generated.css` der App.
+- Die Seite nennt jede Datei in `href` oder `src` mit voller Adresse (`/offline/…`), eine Schrift über `<link rel="preload">`. Genau diese Dateien liegen
+  danach auf dem Gerät, sonst nichts. Ein `<base>` darf sie nicht haben.
+- Ihr einziger Knopf versucht es erneut. Bilder mit der Klasse `light` oder `dark` erscheinen nur in dieser Darstellung.
+- Tests mit Playwright, die Antworten nachstellen, brauchen `serviceWorkers: 'block'`.
+
+**Neue Version.** `provideNewVersion()` fragt alle 15 Minuten nach der `index.html`, nach längerer Pause sofort bei der Rückkehr. Nennt sie andere Dateien als
+die offene Seite, ist `NewVersion.available()` wahr. Wann geladen wird, entscheidet die App, etwa in einem Guard:
+
+```ts
+if (newVersion.available()) {
+  newVersion.open(state.url);
+  return false;
+}
+```
+
+Voraussetzung sind Dateinamen mit Hash (`outputHashing`) und ein Server, der die `index.html` nicht veralten lässt (`Cache-Control: no-cache`).
 
 ### Konten verwalten
 

@@ -10,4 +10,10 @@ const meta: Meta<InstallPrompt> = {
 
 export default meta;
 
-export const NothingToInstall: StoryObj<InstallPrompt> = {};
+/** This browser has nothing to tell about: only the page around it is there. */
+export const NothingToInstall: StoryObj<InstallPrompt> = {
+  render: (args) => ({
+    props: args,
+    template: '<p>The page with the prompt</p><kit-install-prompt [labels]="labels" />',
+  }),
+};

@@ -10,6 +10,13 @@ export class DialogEntry {
   private readonly location = inject(Location);
   private readonly window = inject(DOCUMENT).defaultView;
 
+  private leaving: Promise<void> = Promise.resolve();
+
+  /** Settles when nothing is left to tidy up. A dialog opened before would be closed by going back. */
+  get tidied(): Promise<void> {
+    return this.leaving;
+  }
+
   add(): void {
     if (this.isCurrent()) {
       return;
@@ -41,6 +48,12 @@ export class DialogEntry {
   tidyUp(): void {
     const left = this.window?.sessionStorage.getItem(DIALOG);
     if (this.isCurrent() || (this.key() !== '' && left === this.place())) {
+      this.leaving = new Promise((resolve) => {
+        const arrival = this.location.subscribe(() => {
+          arrival.unsubscribe();
+          resolve();
+        });
+      });
       this.location.back();
     }
     this.window?.sessionStorage.removeItem(DIALOG);

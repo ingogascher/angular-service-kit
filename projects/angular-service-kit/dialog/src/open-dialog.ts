@@ -14,6 +14,8 @@ export interface DialogOrigin {
   readonly data?: unknown;
   /** Gets the focus back; needed when what was pressed is gone by then, such as a point of a menu. */
   readonly focusAfterwards?: Focusable;
+  /** Somebody closed the dialog; not called when it goes together with the component that opened it. */
+  readonly closed?: () => void;
 }
 
 const kept = new WeakSet<MatDialogRef<unknown>>();
@@ -31,7 +33,7 @@ export function keepOpen(dialog: MatDialogRef<unknown>): void {
 export function openDialog(
   opener: Injector,
   content: ComponentType<unknown>,
-  { data, focusAfterwards }: DialogOrigin = {},
+  { data, focusAfterwards, closed }: DialogOrigin = {},
 ): void {
   const dialogs = opener.get(MatDialog);
   const life = opener.get(DestroyRef);
@@ -51,6 +53,9 @@ export function openDialog(
     }
   });
   dialog.afterClosed().subscribe(() => {
+    if (!life.destroyed) {
+      closed?.();
+    }
     forget();
     entry.remove(() => {
       focusAfterwards?.focus();

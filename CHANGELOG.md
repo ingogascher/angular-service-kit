@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.11.0 — 2026-12-30
+
+- `angular-service-kit/organisms/install-prompt`: `InstallPrompt` — Dialog, wie die App auf den Home-Bildschirm kommt: die Schritte auf dem iPhone in Safari,
+  ein Knopf „Installieren“ auf Android in Chrome. Dazu `provideInstallOffer` aus `angular-service-kit/install`.
+- `angular-service-kit/update`: `NewVersion` — fragt alle 15 Minuten, ob der Server eine neuere Fassung der App hat, und lädt sie, wenn die App es will.
+- `angular-service-kit/offline`: `registerOfflinePage` — eigene Seite, wenn der Server beim Öffnen nicht erreichbar ist, mit `browser/offline-worker.js`,
+  `browser/offline.js` und `browser/offline.css`.
+- `AppearanceStore`: Hat die Seite ein `<meta name="theme-color">`, folgt es der Darstellung; danach richtet Android Uhrzeit und Akku.
+- `openDialog`: `closed` meldet, dass jemand den Dialog geschlossen hat.
+
 ## 0.10.3 — 2026-12-29
 
 - Die Links von `NavigationBar` und `LinkList` erscheinen auch in den Tests einer App (`ng test`). Mit 0.10.2 blieben sie dort leer; gebaute

@@ -22,6 +22,9 @@
         "tools/{cli,eslint,stylelint,dependency-cruiser}.ts",
         // Loaded by the index.html of an app.
         "browser/appearance.js",
+        "browser/offline.js",
+        // Started in the browser by offline/.
+        "browser/offline-worker.js",
       ],
       "ignoreDependencies": [
         // Imported by styles/styles.css.

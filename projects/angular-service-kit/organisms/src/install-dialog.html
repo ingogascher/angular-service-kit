@@ -1,0 +1,40 @@
+<h2 mat-dialog-title>{{ labels.title }}</h2>
+@if (way === 'iphone') {
+<mat-dialog-content>
+  <p>{{ labels.iphone.introduction }}</p>
+  <ol>
+    <li>
+      <div class="step">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 15V3M8 7l4-4 4 4M8 10H5v11h14V10h-3" />
+        </svg>
+        <div>
+          <p>{{ labels.iphone.share }}</p>
+          <p class="hint">{{ labels.iphone.shareHidden }}</p>
+        </div>
+      </div>
+    </li>
+    <li>
+      <div class="step">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM12 8v8M8 12h8" /></svg>
+        <p>{{ labels.iphone.addToHomeScreen }}</p>
+      </div>
+    </li>
+    <li>{{ labels.iphone.add }}</li>
+  </ol>
+  <p>{{ labels.iphone.signInAgain }}</p>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button matButton="filled" type="button" mat-dialog-close>{{ labels.close }}</button>
+</mat-dialog-actions>
+} @else {
+<mat-dialog-content>
+  <p>{{ labels.android.introduction }}</p>
+</mat-dialog-content>
+<kit-dialog-actions
+  [cancel]="labels.close"
+  [text]="labels.android.install"
+  [busy]="busy()"
+  (pressed)="install()"
+/>
+}

@@ -2,7 +2,7 @@
 import type { AccountRole } from 'angular-service-kit/accounts';
 import type { NavigationItem, NavigationLabels } from 'angular-service-kit/organisms';
 import type { AccountManagerLabels } from 'angular-service-kit/organisms/account-manager';
-import type { InstallLabels } from 'angular-service-kit/organisms/install-prompt';
+import type { InstallLabels } from 'angular-service-kit/organisms/install-dialog';
 import type { LoginLabels } from 'angular-service-kit/organisms/login-form';
 import type { NewPasswordLabels } from 'angular-service-kit/organisms/new-password-form';
 import type { PasswordDialogLabels } from 'angular-service-kit/organisms/password-dialog';
