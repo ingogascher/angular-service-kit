@@ -3,7 +3,7 @@
 //
 // Stored are that page and the files it names in `href` and `src`, all of them below `/offline/`; what a style needs, such
 // as a font, the page names in a link with `rel="preload"`.
-/* global self, caches, clearTimeout, fetch, Request, Response, setTimeout, URL */
+/* global self, AbortController, caches, clearTimeout, fetch, Request, Response, setTimeout, URL */
 const FOLDER = '/offline/';
 const PAGE = `${FOLDER}index.html`;
 const CACHE = 'offline-page';
@@ -38,13 +38,16 @@ async function store() {
   await Promise.all(stored.filter(({ url }) => !kept.has(url)).map((file) => cache.delete(file)));
 }
 
-/** The answer of the server; nothing if there is none in time. */
+/**
+ * The answer of the server; nothing if there is none in time. Then the question is taken back: left open, it would keep the
+ * next one for the same page waiting in the cache of the browser.
+ */
 async function askServer(request) {
-  let timer;
-  const patience = new Promise((resolve) => {
-    timer = setTimeout(resolve, PATIENCE_MS);
-  });
-  const answer = await Promise.race([fetch(request).catch(() => undefined), patience]);
+  const patience = new AbortController();
+  const timer = setTimeout(() => {
+    patience.abort();
+  }, PATIENCE_MS);
+  const answer = await fetch(request, { signal: patience.signal }).catch(() => undefined);
   clearTimeout(timer);
   return answer;
 }

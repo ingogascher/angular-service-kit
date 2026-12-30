@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.1 — 2026-12-30
+
+- `offline-worker.js`: Blieb eine Anfrage ohne Antwort, führt „Erneut versuchen“ wieder sofort zur App. Bisher hielt die alte Anfrage die neue
+  bis zu 20 Sekunden auf.
+- `InstallPrompt`: Die Symbole der Anleitung für das iPhone stehen auf der Höhe ihrer Zeile.
+
 ## 0.11.0 — 2026-12-30
 
 - `angular-service-kit/organisms/install-prompt`: `InstallPrompt` — Dialog, wie die App auf den Home-Bildschirm kommt: die Schritte auf dem iPhone in Safari,
