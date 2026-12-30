@@ -34,11 +34,9 @@ export class DialogEntry {
       afterwards();
       return;
     }
-    const arrival = this.location.subscribe(() => {
-      arrival.unsubscribe();
+    this.leave(() => {
       requestAnimationFrame(afterwards);
     });
-    this.location.back();
   }
 
   /**
@@ -48,15 +46,20 @@ export class DialogEntry {
   tidyUp(): void {
     const left = this.window?.sessionStorage.getItem(DIALOG);
     if (this.isCurrent() || (this.key() !== '' && left === this.place())) {
-      this.leaving = new Promise((resolve) => {
-        const arrival = this.location.subscribe(() => {
-          arrival.unsubscribe();
-          resolve();
-        });
-      });
-      this.location.back();
+      this.leave();
     }
     this.window?.sessionStorage.removeItem(DIALOG);
+  }
+
+  private leave(afterwards: () => void = () => undefined): void {
+    this.leaving = new Promise((resolve) => {
+      const arrival = this.location.subscribe(() => {
+        arrival.unsubscribe();
+        afterwards();
+        resolve();
+      });
+    });
+    this.location.back();
   }
 
   private isCurrent(): boolean {

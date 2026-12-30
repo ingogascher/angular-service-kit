@@ -1,3 +1,7 @@
+import { Component, Injector } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { MatDialogClose } from '@angular/material/dialog';
+import { openDialog as openOtherDialog } from 'angular-service-kit/dialog';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { offerInstallation, openFromHomeScreen, USER_AGENTS, useBrowser } from './device';
@@ -7,6 +11,13 @@ import { INSTALL } from './example-texts';
 
 const dialog = page.getByRole('dialog', { name: INSTALL.title });
 const install = button(INSTALL.android.install);
+
+@Component({
+  selector: 'kit-example-other-dialog',
+  imports: [MatDialogClose],
+  template: '<button type="button" mat-dialog-close>Done</button>',
+})
+class OtherDialog {}
 
 describe('Installing the app', () => {
   let server: ExampleServer;
@@ -21,11 +32,18 @@ describe('Installing the app', () => {
     vi.restoreAllMocks();
   });
 
+  /** Until a dialog would be there; its code is loaded already. */
+  async function reacted(): Promise<void> {
+    await settled();
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+
   /** Opens the start page and waits until a dialog would be there. */
   async function openStartPage(): Promise<void> {
+    await import('angular-service-kit/organisms/install-dialog');
     openApp(server);
     await expect.element(startPage).toBeInTheDocument();
-    await settled();
+    await reacted();
   }
 
   it.each([
@@ -55,7 +73,7 @@ describe('Installing the app', () => {
       offerInstallation();
 
       // then
-      await settled();
+      await reacted();
       if (isShown) {
         await expect.element(dialog.getByText(INSTALL.iphone.share)).toBeVisible();
       } else {
@@ -112,6 +130,21 @@ describe('Installing the app', () => {
       await expect.element(install).toBeVisible();
     });
 
+    it('016 TC-006: an offer during another dialog opens the dialog after that one', async () => {
+      // given
+      await openStartPage();
+      openOtherDialog(TestBed.inject(Injector), OtherDialog);
+      await expect.element(button('Done')).toBeVisible();
+      offerInstallation();
+      await reacted();
+
+      // when
+      await button('Done').click();
+
+      // then
+      await expect.element(install).toBeVisible();
+    });
+
     it('016 TC-006: the button opens the question of the browser once', async () => {
       // given
       const offer = await openDialog();
@@ -157,7 +190,7 @@ describe('Installing the app', () => {
       offerInstallation();
 
       // then
-      await settled();
+      await reacted();
       await expect.element(dialog).not.toBeInTheDocument();
     });
   });

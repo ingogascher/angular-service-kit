@@ -267,6 +267,9 @@ if (newVersion.available()) {
 }
 ```
 
+Von selbst lädt das Kit nur in einem Fall: Holt der Browser nach „Zurück“ die für die neue Version verlassene Seite aus seinem Zwischenspeicher, öffnet es
+sie neu.
+
 Voraussetzung sind Dateinamen mit Hash (`outputHashing`) und ein Server, der die `index.html` nicht veralten lässt (`Cache-Control: no-cache`).
 
 ### Konten verwalten

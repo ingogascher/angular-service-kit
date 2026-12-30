@@ -5,6 +5,8 @@ import { openApp, returnToApp, settled, startPage } from './example-pages';
 import { CARLA, ExampleServer, NO_CONNECTION } from './example-server';
 
 const ASK = 'GET index.html';
+/** Asked once at every start of the app. */
+const WHO = 'GET /auth/me';
 const NEW_PAGE = { status: 200, body: '<script src="main-NEWNEW22.js" type="module"></script>' };
 
 const passMinutes = async (minutes: number) => {
@@ -77,5 +79,24 @@ describe('Asking for a new version', () => {
     await settled();
     await expect.poll(() => TestBed.inject(NewVersion).available()).toBe(knows);
     expect(document.body.textContent).toBe(before);
+  });
+
+  it('016 TC-008: the browser brings the old page back, the app is opened anew once', async () => {
+    // given
+    await passMinutes(15);
+    const old = TestBed.inject(NewVersion);
+    await expect.poll(() => old.available()).toBe(true);
+    const starts = () => server.requests.filter((request) => request === WHO).length;
+    const before = starts();
+
+    // when
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+
+    // then
+    await expect.poll(starts).toBe(before + 1);
+    await expect.element(startPage).toBeVisible();
+    await settled();
+    expect(starts()).toBe(before + 1);
+    expect(TestBed.inject(NewVersion)).not.toBe(old);
   });
 });

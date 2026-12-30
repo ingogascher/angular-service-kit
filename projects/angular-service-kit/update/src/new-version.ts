@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import {
   DOCUMENT,
@@ -8,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { OPEN_ANEW } from 'angular-service-kit/session';
 import {
   catchError,
   EMPTY,
@@ -41,6 +43,8 @@ function startFilesOf(page: Document): string[] {
 export class NewVersion {
   private readonly http = inject(HttpClient);
   private readonly document = inject(DOCUMENT);
+  private readonly location = inject(Location);
+  private readonly openAnew = inject(OPEN_ANEW);
   private readonly found = signal(false);
   private lastAsked = Date.now();
 
@@ -87,7 +91,7 @@ export class NewVersion {
     );
   }
 
-  /** Going back may bring the page back as it was left, in the old version. */
+  /** Going back may bring the page back as it was left for the new version, which must not go on in the old one. */
   private followReturn(): void {
     const { defaultView } = this.document;
     if (defaultView !== null) {
@@ -97,7 +101,7 @@ export class NewVersion {
           takeUntilDestroyed(),
         )
         .subscribe(() => {
-          defaultView.location.reload();
+          this.openAnew(this.location.prepareExternalUrl(this.location.path()));
         });
     }
   }

@@ -8,7 +8,7 @@
 - `angular-service-kit/offline`: `registerOfflinePage` — eigene Seite, wenn der Server beim Öffnen nicht erreichbar ist, mit `browser/offline-worker.js`,
   `browser/offline.js` und `browser/offline.css`.
 - `AppearanceStore`: Hat die Seite ein `<meta name="theme-color">`, folgt es der Darstellung; danach richtet Android Uhrzeit und Akku.
-- `openDialog`: `closed` meldet, dass jemand den Dialog geschlossen hat.
+- `openDialog`: `closed` meldet, dass jemand den Dialog geschlossen hat. `openDialogNext` wartet, bis ein offener Dialog zu ist.
 
 ## 0.10.3 — 2026-12-29
 

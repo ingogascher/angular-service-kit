@@ -1,6 +1,7 @@
 import type { ComponentType } from '@angular/cdk/overlay';
 import { DestroyRef, type Injector } from '@angular/core';
 import { MatDialog, type MatDialogRef } from '@angular/material/dialog';
+import { firstValueFrom } from 'rxjs';
 import { DialogEntry } from 'angular-service-kit/dialog/dialog-entry';
 
 /** An element of the page or a button of Angular Material. */
@@ -61,4 +62,19 @@ export function openDialog(
       focusAfterwards?.focus();
     });
   });
+}
+
+/** Like `openDialog`, but after a dialog that is open now, for one that nobody asked for just now. */
+export async function openDialogNext(
+  opener: Injector,
+  content: ComponentType<unknown>,
+  origin: DialogOrigin = {},
+): Promise<void> {
+  const entry = opener.get(DialogEntry);
+  const dialogs = opener.get(MatDialog);
+  if (dialogs.openDialogs.length > 0) {
+    await firstValueFrom(dialogs.afterAllClosed);
+  }
+  await entry.tidied;
+  openDialog(opener, content, origin);
 }

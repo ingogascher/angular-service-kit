@@ -1,16 +1,13 @@
-// The behaviour of the page `/offline/index.html` of an app: it shows itself as light or dark as the app, and the button
-// tries again. Key and values are the ones of AppearanceStore, as in appearance.js.
-/* global document, localStorage, location, matchMedia */
+// The behaviour of the page `/offline/index.html` of an app: it shows the images of its appearance, and the button tries
+// again. appearance.js stands before it and has set what was chosen on this device.
+/* global document, location, matchMedia */
 {
-  let choice = null;
-  try {
-    choice = localStorage.getItem('appearance');
-  } catch {
-    // The browser forbids storage: the page follows the device.
-  }
-  const isDark =
-    choice === 'dark' || (choice !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.documentElement.dataset.appearance = isDark ? 'dark' : 'light';
+  const { dataset, style } = document.documentElement;
+  dataset.appearance = ['light', 'dark'].includes(style.colorScheme)
+    ? style.colorScheme
+    : matchMedia('(prefers-color-scheme: dark)').matches
+      ? 'dark'
+      : 'light';
 
   document.querySelector('button').addEventListener('click', ({ currentTarget }) => {
     currentTarget.disabled = true; // until the server answers or the page comes again
