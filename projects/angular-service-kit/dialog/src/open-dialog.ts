@@ -72,9 +72,10 @@ export async function openDialogNext(
 ): Promise<void> {
   const entry = opener.get(DialogEntry);
   const dialogs = opener.get(MatDialog);
-  if (dialogs.openDialogs.length > 0) {
-    await firstValueFrom(dialogs.afterAllClosed);
-  }
   await entry.tidied;
+  while (dialogs.openDialogs.length > 0) {
+    await firstValueFrom(dialogs.afterAllClosed);
+    await entry.tidied;
+  }
   openDialog(opener, content, origin);
 }

@@ -1,1 +1,1 @@
-export { NewVersion, provideNewVersion } from './new-version';
+export { NewVersion, provideNewVersion, RELOAD } from './new-version';

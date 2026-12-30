@@ -1,15 +1,14 @@
-import { Location } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import {
   DOCUMENT,
   type EnvironmentProviders,
   inject,
+  InjectionToken,
   provideEnvironmentInitializer,
   Service,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { OPEN_ANEW } from 'angular-service-kit/session';
 import {
   catchError,
   EMPTY,
@@ -28,6 +27,19 @@ const ANSWER_WITHIN_MS = 10_000;
 /** The page of the app names its files after their content: another version has another name. */
 const PAGE = 'index.html';
 
+/**
+ * Loads the open page from scratch. Unlike `OPEN_ANEW` it keeps the entry in the browser history with all that the app has
+ * noted there, such as the place in a text. Replaceable for tests.
+ */
+export const RELOAD = new InjectionToken<() => void>('RELOAD', {
+  factory: () => {
+    const { location } = inject(DOCUMENT);
+    return () => {
+      location.reload();
+    };
+  },
+});
+
 /** The files a page of the app starts with. */
 function startFilesOf(page: Document): string[] {
   return [
@@ -43,8 +55,7 @@ function startFilesOf(page: Document): string[] {
 export class NewVersion {
   private readonly http = inject(HttpClient);
   private readonly document = inject(DOCUMENT);
-  private readonly location = inject(Location);
-  private readonly openAnew = inject(OPEN_ANEW);
+  private readonly reload = inject(RELOAD);
   private readonly found = signal(false);
   private lastAsked = Date.now();
 
@@ -101,7 +112,7 @@ export class NewVersion {
           takeUntilDestroyed(),
         )
         .subscribe(() => {
-          this.openAnew(this.location.prepareExternalUrl(this.location.path()));
+          this.reload();
         });
     }
   }

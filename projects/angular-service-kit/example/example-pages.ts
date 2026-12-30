@@ -6,6 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import { createApplication } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { OPEN_ANEW, SessionStore } from 'angular-service-kit/session';
+import { RELOAD } from 'angular-service-kit/update';
 import { expect } from 'vitest';
 import { page } from 'vitest/browser';
 import type { NavigationItem } from 'angular-service-kit/organisms';
@@ -64,6 +65,15 @@ export function openApp(
             openApp(server, next, items);
           });
         },
+      },
+      {
+        provide: RELOAD,
+        useFactory: (location: Location) => () => {
+          setTimeout(() => {
+            openApp(server, location.path(true), items);
+          });
+        },
+        deps: [Location],
       },
     ],
   });
