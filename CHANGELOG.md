@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.2 — 2027-01-02
+
+- Roboto kommt aus `@fontsource/roboto` 6.0.0. Für Apps mit eigener Schrift ändert sich nichts.
+
 ## 0.11.1 — 2026-12-30
 
 - `offline-worker.js` fasst nur GET an, Formulare gehen unberührt zum Server.

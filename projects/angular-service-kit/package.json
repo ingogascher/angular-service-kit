@@ -1,6 +1,6 @@
 {
   "name": "angular-service-kit",
-  "version": "0.11.1",
+  "version": "0.11.2",
   "description": "Anmeldung, Farbschema, App-Rahmen, Umschalter für die Darstellung und die Einstellungen des Gates für Angular-Apps",
   "license": "MIT",
   "repository": {
@@ -18,7 +18,7 @@
     "@angular-devkit/schematics": "22.3.2",
     "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
     "@eslint/js": "10.0.1",
-    "@fontsource/roboto": "5.3.1",
+    "@fontsource/roboto": "6.0.0",
     "angular-eslint": "22.9.0",
     "stylelint-config-standard": "41.1.0",
     "tslib": "2.9.1",

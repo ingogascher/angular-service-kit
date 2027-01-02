@@ -1,3 +1,1 @@
-{
-  "GHSA-p9q2-3w37-w9wr": "minimatch, only in eslint and typescript-eslint, which read patterns of our own; the fixed 11.0.25 is younger than 7 days (.npmrc) until 2027-01-01, then update and remove this line"
-}
+{}
